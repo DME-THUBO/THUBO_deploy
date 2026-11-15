@@ -1,0 +1,4 @@
+model: models/dme_thubo_flat_velocity/policy.onnx
+model_config: models/dme_thubo_flat_velocity/model_config.yaml
+mode: mock
+policy_hz: 50

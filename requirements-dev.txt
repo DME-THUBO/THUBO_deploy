@@ -1,0 +1,5 @@
+-r requirements.txt
+torch>=2.6
+onnx>=1.17
+pytest>=8
+mjlab>=1.4

@@ -1,0 +1,15 @@
+hardware_calibrated: false
+joint_names:
+- left_hip_yaw
+- left_hip_roll
+- left_hip_pitch
+- left_knee_pitch
+- left_ankle_pitch
+- left_ankle_roll
+- right_hip_yaw
+- right_hip_roll
+- right_hip_pitch
+- right_knee_pitch
+- right_ankle_pitch
+- right_ankle_roll
+mapping: identity_mock_only
