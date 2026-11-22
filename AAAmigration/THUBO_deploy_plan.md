@@ -321,6 +321,10 @@ Orange Pi 5：硬件验证
 
 ## 5.1 STS3250 Driver
 
+From Feetech wiki :
+git clone --recurse-submodules https://github.com/ftservo/ftservo-wiki.git
+That gives you docs + memory tables + SDK references.
+
 - [ ] 5.1.1 确认 STS3250 官方通信协议
 - [ ] 5.1.2 确认使用的串口转接硬件
 - [ ] 5.1.3 确认 TTL 半双工收发方向控制方式
