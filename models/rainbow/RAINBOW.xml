@@ -1,0 +1,863 @@
+<mujoco model="THUBO_RAINBOW_I26">
+  <compiler angle="radian" />
+  <option timestep=".002" integrator="implicitfast" iterations="80" gravity="0 0 -9.81" />
+  <size njmax="2048" nconmax="64" />
+  <visual>
+    <global offwidth="1200" offheight="900" />
+  </visual>
+  <default>
+    <joint damping=".03" armature=".002" />
+    <geom friction=".8 .01 .002" condim="3" solref=".01 1" solimp=".95 .99 .001" />
+  </default>
+  <asset>
+    <mesh name="L1_frame_visual" file="rainbow/visual/L1_frame.stl" scale=".001 .001 .001" />
+    <mesh name="L1_frame_contact_0" file="rainbow/collision/L1_frame_000.stl" />
+    <mesh name="L1_frame_contact_1" file="rainbow/collision/L1_frame_001.stl" />
+    <mesh name="L1_frame_contact_2" file="rainbow/collision/L1_frame_002.stl" />
+    <mesh name="L1_frame_contact_3" file="rainbow/collision/L1_frame_003.stl" />
+    <mesh name="L1_frame_contact_4" file="rainbow/collision/L1_frame_004.stl" />
+    <mesh name="L1_frame_contact_5" file="rainbow/collision/L1_frame_005.stl" />
+    <mesh name="L1_frame_contact_6" file="rainbow/collision/L1_frame_006.stl" />
+    <mesh name="L1_frame_contact_7" file="rainbow/collision/L1_frame_007.stl" />
+    <mesh name="L1_frame_contact_8" file="rainbow/collision/L1_frame_008.stl" />
+    <mesh name="L1_frame_contact_9" file="rainbow/collision/L1_frame_009.stl" />
+    <mesh name="L1_frame_contact_10" file="rainbow/collision/L1_frame_010.stl" />
+    <mesh name="L1_frame_contact_11" file="rainbow/collision/L1_frame_011.stl" />
+    <mesh name="L1_frame_contact_12" file="rainbow/collision/L1_frame_012.stl" />
+    <mesh name="L1_frame_contact_13" file="rainbow/collision/L1_frame_013.stl" />
+    <mesh name="L1_frame_contact_14" file="rainbow/collision/L1_frame_014.stl" />
+    <mesh name="L1_frame_contact_15" file="rainbow/collision/L1_frame_015.stl" />
+    <mesh name="L1_frame_contact_16" file="rainbow/collision/L1_frame_016.stl" />
+    <mesh name="L1_frame_contact_17" file="rainbow/collision/L1_frame_017.stl" />
+    <mesh name="L1_frame_contact_18" file="rainbow/collision/L1_frame_018.stl" />
+    <mesh name="L1_frame_contact_19" file="rainbow/collision/L1_frame_019.stl" />
+    <mesh name="L1_frame_contact_20" file="rainbow/collision/L1_frame_020.stl" />
+    <mesh name="L1_frame_contact_21" file="rainbow/collision/L1_frame_021.stl" />
+    <mesh name="L1_frame_contact_22" file="rainbow/collision/L1_frame_022.stl" />
+    <mesh name="L1_frame_contact_23" file="rainbow/collision/L1_frame_023.stl" />
+    <mesh name="R1_frame_visual" file="rainbow/visual/R1_frame.stl" scale=".001 .001 .001" />
+    <mesh name="R1_frame_contact_0" file="rainbow/collision/R1_frame_000.stl" />
+    <mesh name="R1_frame_contact_1" file="rainbow/collision/R1_frame_001.stl" />
+    <mesh name="R1_frame_contact_2" file="rainbow/collision/R1_frame_002.stl" />
+    <mesh name="R1_frame_contact_3" file="rainbow/collision/R1_frame_003.stl" />
+    <mesh name="R1_frame_contact_4" file="rainbow/collision/R1_frame_004.stl" />
+    <mesh name="R1_frame_contact_5" file="rainbow/collision/R1_frame_005.stl" />
+    <mesh name="R1_frame_contact_6" file="rainbow/collision/R1_frame_006.stl" />
+    <mesh name="R1_frame_contact_7" file="rainbow/collision/R1_frame_007.stl" />
+    <mesh name="R1_frame_contact_8" file="rainbow/collision/R1_frame_008.stl" />
+    <mesh name="R1_frame_contact_9" file="rainbow/collision/R1_frame_009.stl" />
+    <mesh name="R1_frame_contact_10" file="rainbow/collision/R1_frame_010.stl" />
+    <mesh name="R1_frame_contact_11" file="rainbow/collision/R1_frame_011.stl" />
+    <mesh name="R1_frame_contact_12" file="rainbow/collision/R1_frame_012.stl" />
+    <mesh name="R1_frame_contact_13" file="rainbow/collision/R1_frame_013.stl" />
+    <mesh name="R1_frame_contact_14" file="rainbow/collision/R1_frame_014.stl" />
+    <mesh name="R1_frame_contact_15" file="rainbow/collision/R1_frame_015.stl" />
+    <mesh name="R1_frame_contact_16" file="rainbow/collision/R1_frame_016.stl" />
+    <mesh name="R1_frame_contact_17" file="rainbow/collision/R1_frame_017.stl" />
+    <mesh name="R1_frame_contact_18" file="rainbow/collision/R1_frame_018.stl" />
+    <mesh name="R1_frame_contact_19" file="rainbow/collision/R1_frame_019.stl" />
+    <mesh name="R1_frame_contact_20" file="rainbow/collision/R1_frame_020.stl" />
+    <mesh name="R1_frame_contact_21" file="rainbow/collision/R1_frame_021.stl" />
+    <mesh name="R1_frame_contact_22" file="rainbow/collision/R1_frame_022.stl" />
+    <mesh name="R1_frame_contact_23" file="rainbow/collision/R1_frame_023.stl" />
+    <mesh name="L2_frame_visual" file="rainbow/visual/L2_frame.stl" scale=".001 .001 .001" />
+    <mesh name="L2_frame_contact_0" file="rainbow/collision/L2_frame_000.stl" />
+    <mesh name="L2_frame_contact_1" file="rainbow/collision/L2_frame_001.stl" />
+    <mesh name="L2_frame_contact_2" file="rainbow/collision/L2_frame_002.stl" />
+    <mesh name="L2_frame_contact_3" file="rainbow/collision/L2_frame_003.stl" />
+    <mesh name="L2_frame_contact_4" file="rainbow/collision/L2_frame_004.stl" />
+    <mesh name="L2_frame_contact_5" file="rainbow/collision/L2_frame_005.stl" />
+    <mesh name="L2_frame_contact_6" file="rainbow/collision/L2_frame_006.stl" />
+    <mesh name="L2_frame_contact_7" file="rainbow/collision/L2_frame_007.stl" />
+    <mesh name="L2_frame_contact_8" file="rainbow/collision/L2_frame_008.stl" />
+    <mesh name="L2_frame_contact_9" file="rainbow/collision/L2_frame_009.stl" />
+    <mesh name="L2_frame_contact_10" file="rainbow/collision/L2_frame_010.stl" />
+    <mesh name="L2_frame_contact_11" file="rainbow/collision/L2_frame_011.stl" />
+    <mesh name="L2_frame_contact_12" file="rainbow/collision/L2_frame_012.stl" />
+    <mesh name="L2_frame_contact_13" file="rainbow/collision/L2_frame_013.stl" />
+    <mesh name="L2_frame_contact_14" file="rainbow/collision/L2_frame_014.stl" />
+    <mesh name="L2_frame_contact_15" file="rainbow/collision/L2_frame_015.stl" />
+    <mesh name="L2_frame_contact_16" file="rainbow/collision/L2_frame_016.stl" />
+    <mesh name="L2_frame_contact_17" file="rainbow/collision/L2_frame_017.stl" />
+    <mesh name="L2_frame_contact_18" file="rainbow/collision/L2_frame_018.stl" />
+    <mesh name="L2_frame_contact_19" file="rainbow/collision/L2_frame_019.stl" />
+    <mesh name="L2_frame_contact_20" file="rainbow/collision/L2_frame_020.stl" />
+    <mesh name="L2_frame_contact_21" file="rainbow/collision/L2_frame_021.stl" />
+    <mesh name="L2_frame_contact_22" file="rainbow/collision/L2_frame_022.stl" />
+    <mesh name="L2_frame_contact_23" file="rainbow/collision/L2_frame_023.stl" />
+    <mesh name="R2_frame_visual" file="rainbow/visual/R2_frame.stl" scale=".001 .001 .001" />
+    <mesh name="R2_frame_contact_0" file="rainbow/collision/R2_frame_000.stl" />
+    <mesh name="R2_frame_contact_1" file="rainbow/collision/R2_frame_001.stl" />
+    <mesh name="R2_frame_contact_2" file="rainbow/collision/R2_frame_002.stl" />
+    <mesh name="R2_frame_contact_3" file="rainbow/collision/R2_frame_003.stl" />
+    <mesh name="R2_frame_contact_4" file="rainbow/collision/R2_frame_004.stl" />
+    <mesh name="R2_frame_contact_5" file="rainbow/collision/R2_frame_005.stl" />
+    <mesh name="R2_frame_contact_6" file="rainbow/collision/R2_frame_006.stl" />
+    <mesh name="R2_frame_contact_7" file="rainbow/collision/R2_frame_007.stl" />
+    <mesh name="R2_frame_contact_8" file="rainbow/collision/R2_frame_008.stl" />
+    <mesh name="R2_frame_contact_9" file="rainbow/collision/R2_frame_009.stl" />
+    <mesh name="R2_frame_contact_10" file="rainbow/collision/R2_frame_010.stl" />
+    <mesh name="R2_frame_contact_11" file="rainbow/collision/R2_frame_011.stl" />
+    <mesh name="R2_frame_contact_12" file="rainbow/collision/R2_frame_012.stl" />
+    <mesh name="R2_frame_contact_13" file="rainbow/collision/R2_frame_013.stl" />
+    <mesh name="R2_frame_contact_14" file="rainbow/collision/R2_frame_014.stl" />
+    <mesh name="R2_frame_contact_15" file="rainbow/collision/R2_frame_015.stl" />
+    <mesh name="R2_frame_contact_16" file="rainbow/collision/R2_frame_016.stl" />
+    <mesh name="R2_frame_contact_17" file="rainbow/collision/R2_frame_017.stl" />
+    <mesh name="R2_frame_contact_18" file="rainbow/collision/R2_frame_018.stl" />
+    <mesh name="R2_frame_contact_19" file="rainbow/collision/R2_frame_019.stl" />
+    <mesh name="R2_frame_contact_20" file="rainbow/collision/R2_frame_020.stl" />
+    <mesh name="R2_frame_contact_21" file="rainbow/collision/R2_frame_021.stl" />
+    <mesh name="R2_frame_contact_22" file="rainbow/collision/R2_frame_022.stl" />
+    <mesh name="R2_frame_contact_23" file="rainbow/collision/R2_frame_023.stl" />
+    <mesh name="L3_frame_visual" file="rainbow/visual/L3_frame.stl" scale=".001 .001 .001" />
+    <mesh name="L3_frame_contact_0" file="rainbow/collision/L3_frame_000.stl" />
+    <mesh name="L3_frame_contact_1" file="rainbow/collision/L3_frame_001.stl" />
+    <mesh name="L3_frame_contact_2" file="rainbow/collision/L3_frame_002.stl" />
+    <mesh name="L3_frame_contact_3" file="rainbow/collision/L3_frame_003.stl" />
+    <mesh name="L3_frame_contact_4" file="rainbow/collision/L3_frame_004.stl" />
+    <mesh name="L3_frame_contact_5" file="rainbow/collision/L3_frame_005.stl" />
+    <mesh name="L3_frame_contact_6" file="rainbow/collision/L3_frame_006.stl" />
+    <mesh name="L3_frame_contact_7" file="rainbow/collision/L3_frame_007.stl" />
+    <mesh name="L3_frame_contact_8" file="rainbow/collision/L3_frame_008.stl" />
+    <mesh name="L3_frame_contact_9" file="rainbow/collision/L3_frame_009.stl" />
+    <mesh name="L3_frame_contact_10" file="rainbow/collision/L3_frame_010.stl" />
+    <mesh name="L3_frame_contact_11" file="rainbow/collision/L3_frame_011.stl" />
+    <mesh name="L3_frame_contact_12" file="rainbow/collision/L3_frame_012.stl" />
+    <mesh name="L3_frame_contact_13" file="rainbow/collision/L3_frame_013.stl" />
+    <mesh name="L3_frame_contact_14" file="rainbow/collision/L3_frame_014.stl" />
+    <mesh name="L3_frame_contact_15" file="rainbow/collision/L3_frame_015.stl" />
+    <mesh name="L3_frame_contact_16" file="rainbow/collision/L3_frame_016.stl" />
+    <mesh name="L3_frame_contact_17" file="rainbow/collision/L3_frame_017.stl" />
+    <mesh name="L3_frame_contact_18" file="rainbow/collision/L3_frame_018.stl" />
+    <mesh name="L3_frame_contact_19" file="rainbow/collision/L3_frame_019.stl" />
+    <mesh name="L3_frame_contact_20" file="rainbow/collision/L3_frame_020.stl" />
+    <mesh name="L3_frame_contact_21" file="rainbow/collision/L3_frame_021.stl" />
+    <mesh name="L3_frame_contact_22" file="rainbow/collision/L3_frame_022.stl" />
+    <mesh name="L3_frame_contact_23" file="rainbow/collision/L3_frame_023.stl" />
+    <mesh name="R3_frame_visual" file="rainbow/visual/R3_frame.stl" scale=".001 .001 .001" />
+    <mesh name="R3_frame_contact_0" file="rainbow/collision/R3_frame_000.stl" />
+    <mesh name="R3_frame_contact_1" file="rainbow/collision/R3_frame_001.stl" />
+    <mesh name="R3_frame_contact_2" file="rainbow/collision/R3_frame_002.stl" />
+    <mesh name="R3_frame_contact_3" file="rainbow/collision/R3_frame_003.stl" />
+    <mesh name="R3_frame_contact_4" file="rainbow/collision/R3_frame_004.stl" />
+    <mesh name="R3_frame_contact_5" file="rainbow/collision/R3_frame_005.stl" />
+    <mesh name="R3_frame_contact_6" file="rainbow/collision/R3_frame_006.stl" />
+    <mesh name="R3_frame_contact_7" file="rainbow/collision/R3_frame_007.stl" />
+    <mesh name="R3_frame_contact_8" file="rainbow/collision/R3_frame_008.stl" />
+    <mesh name="R3_frame_contact_9" file="rainbow/collision/R3_frame_009.stl" />
+    <mesh name="R3_frame_contact_10" file="rainbow/collision/R3_frame_010.stl" />
+    <mesh name="R3_frame_contact_11" file="rainbow/collision/R3_frame_011.stl" />
+    <mesh name="R3_frame_contact_12" file="rainbow/collision/R3_frame_012.stl" />
+    <mesh name="R3_frame_contact_13" file="rainbow/collision/R3_frame_013.stl" />
+    <mesh name="R3_frame_contact_14" file="rainbow/collision/R3_frame_014.stl" />
+    <mesh name="R3_frame_contact_15" file="rainbow/collision/R3_frame_015.stl" />
+    <mesh name="R3_frame_contact_16" file="rainbow/collision/R3_frame_016.stl" />
+    <mesh name="R3_frame_contact_17" file="rainbow/collision/R3_frame_017.stl" />
+    <mesh name="R3_frame_contact_18" file="rainbow/collision/R3_frame_018.stl" />
+    <mesh name="R3_frame_contact_19" file="rainbow/collision/R3_frame_019.stl" />
+    <mesh name="R3_frame_contact_20" file="rainbow/collision/R3_frame_020.stl" />
+    <mesh name="R3_frame_contact_21" file="rainbow/collision/R3_frame_021.stl" />
+    <mesh name="R3_frame_contact_22" file="rainbow/collision/R3_frame_022.stl" />
+    <mesh name="R3_frame_contact_23" file="rainbow/collision/R3_frame_023.stl" />
+    <mesh name="L4_frame_visual" file="rainbow/visual/L4_frame.stl" scale=".001 .001 .001" />
+    <mesh name="L4_frame_contact_0" file="rainbow/collision/L4_frame_000.stl" />
+    <mesh name="L4_frame_contact_1" file="rainbow/collision/L4_frame_001.stl" />
+    <mesh name="L4_frame_contact_2" file="rainbow/collision/L4_frame_002.stl" />
+    <mesh name="L4_frame_contact_3" file="rainbow/collision/L4_frame_003.stl" />
+    <mesh name="L4_frame_contact_4" file="rainbow/collision/L4_frame_004.stl" />
+    <mesh name="L4_frame_contact_5" file="rainbow/collision/L4_frame_005.stl" />
+    <mesh name="L4_frame_contact_6" file="rainbow/collision/L4_frame_006.stl" />
+    <mesh name="L4_frame_contact_7" file="rainbow/collision/L4_frame_007.stl" />
+    <mesh name="L4_frame_contact_8" file="rainbow/collision/L4_frame_008.stl" />
+    <mesh name="L4_frame_contact_9" file="rainbow/collision/L4_frame_009.stl" />
+    <mesh name="L4_frame_contact_10" file="rainbow/collision/L4_frame_010.stl" />
+    <mesh name="L4_frame_contact_11" file="rainbow/collision/L4_frame_011.stl" />
+    <mesh name="L4_frame_contact_12" file="rainbow/collision/L4_frame_012.stl" />
+    <mesh name="L4_frame_contact_13" file="rainbow/collision/L4_frame_013.stl" />
+    <mesh name="L4_frame_contact_14" file="rainbow/collision/L4_frame_014.stl" />
+    <mesh name="L4_frame_contact_15" file="rainbow/collision/L4_frame_015.stl" />
+    <mesh name="L4_frame_contact_16" file="rainbow/collision/L4_frame_016.stl" />
+    <mesh name="L4_frame_contact_17" file="rainbow/collision/L4_frame_017.stl" />
+    <mesh name="L4_frame_contact_18" file="rainbow/collision/L4_frame_018.stl" />
+    <mesh name="L4_frame_contact_19" file="rainbow/collision/L4_frame_019.stl" />
+    <mesh name="L4_frame_contact_20" file="rainbow/collision/L4_frame_020.stl" />
+    <mesh name="L4_frame_contact_21" file="rainbow/collision/L4_frame_021.stl" />
+    <mesh name="L4_frame_contact_22" file="rainbow/collision/L4_frame_022.stl" />
+    <mesh name="L4_frame_contact_23" file="rainbow/collision/L4_frame_023.stl" />
+    <mesh name="R4_frame_visual" file="rainbow/visual/R4_frame.stl" scale=".001 .001 .001" />
+    <mesh name="R4_frame_contact_0" file="rainbow/collision/R4_frame_000.stl" />
+    <mesh name="R4_frame_contact_1" file="rainbow/collision/R4_frame_001.stl" />
+    <mesh name="R4_frame_contact_2" file="rainbow/collision/R4_frame_002.stl" />
+    <mesh name="R4_frame_contact_3" file="rainbow/collision/R4_frame_003.stl" />
+    <mesh name="R4_frame_contact_4" file="rainbow/collision/R4_frame_004.stl" />
+    <mesh name="R4_frame_contact_5" file="rainbow/collision/R4_frame_005.stl" />
+    <mesh name="R4_frame_contact_6" file="rainbow/collision/R4_frame_006.stl" />
+    <mesh name="R4_frame_contact_7" file="rainbow/collision/R4_frame_007.stl" />
+    <mesh name="R4_frame_contact_8" file="rainbow/collision/R4_frame_008.stl" />
+    <mesh name="R4_frame_contact_9" file="rainbow/collision/R4_frame_009.stl" />
+    <mesh name="R4_frame_contact_10" file="rainbow/collision/R4_frame_010.stl" />
+    <mesh name="R4_frame_contact_11" file="rainbow/collision/R4_frame_011.stl" />
+    <mesh name="R4_frame_contact_12" file="rainbow/collision/R4_frame_012.stl" />
+    <mesh name="R4_frame_contact_13" file="rainbow/collision/R4_frame_013.stl" />
+    <mesh name="R4_frame_contact_14" file="rainbow/collision/R4_frame_014.stl" />
+    <mesh name="R4_frame_contact_15" file="rainbow/collision/R4_frame_015.stl" />
+    <mesh name="R4_frame_contact_16" file="rainbow/collision/R4_frame_016.stl" />
+    <mesh name="R4_frame_contact_17" file="rainbow/collision/R4_frame_017.stl" />
+    <mesh name="R4_frame_contact_18" file="rainbow/collision/R4_frame_018.stl" />
+    <mesh name="R4_frame_contact_19" file="rainbow/collision/R4_frame_019.stl" />
+    <mesh name="R4_frame_contact_20" file="rainbow/collision/R4_frame_020.stl" />
+    <mesh name="R4_frame_contact_21" file="rainbow/collision/R4_frame_021.stl" />
+    <mesh name="R4_frame_contact_22" file="rainbow/collision/R4_frame_022.stl" />
+    <mesh name="R4_frame_contact_23" file="rainbow/collision/R4_frame_023.stl" />
+    <mesh name="L5_frame_visual" file="rainbow/visual/L5_frame.stl" scale=".001 .001 .001" />
+    <mesh name="L5_frame_contact_0" file="rainbow/collision/L5_frame_000.stl" />
+    <mesh name="L5_frame_contact_1" file="rainbow/collision/L5_frame_001.stl" />
+    <mesh name="L5_frame_contact_2" file="rainbow/collision/L5_frame_002.stl" />
+    <mesh name="L5_frame_contact_3" file="rainbow/collision/L5_frame_003.stl" />
+    <mesh name="L5_frame_contact_4" file="rainbow/collision/L5_frame_004.stl" />
+    <mesh name="L5_frame_contact_5" file="rainbow/collision/L5_frame_005.stl" />
+    <mesh name="L5_frame_contact_6" file="rainbow/collision/L5_frame_006.stl" />
+    <mesh name="L5_frame_contact_7" file="rainbow/collision/L5_frame_007.stl" />
+    <mesh name="L5_frame_contact_8" file="rainbow/collision/L5_frame_008.stl" />
+    <mesh name="L5_frame_contact_9" file="rainbow/collision/L5_frame_009.stl" />
+    <mesh name="L5_frame_contact_10" file="rainbow/collision/L5_frame_010.stl" />
+    <mesh name="L5_frame_contact_11" file="rainbow/collision/L5_frame_011.stl" />
+    <mesh name="L5_frame_contact_12" file="rainbow/collision/L5_frame_012.stl" />
+    <mesh name="L5_frame_contact_13" file="rainbow/collision/L5_frame_013.stl" />
+    <mesh name="L5_frame_contact_14" file="rainbow/collision/L5_frame_014.stl" />
+    <mesh name="L5_frame_contact_15" file="rainbow/collision/L5_frame_015.stl" />
+    <mesh name="L5_frame_contact_16" file="rainbow/collision/L5_frame_016.stl" />
+    <mesh name="L5_frame_contact_17" file="rainbow/collision/L5_frame_017.stl" />
+    <mesh name="L5_frame_contact_18" file="rainbow/collision/L5_frame_018.stl" />
+    <mesh name="L5_frame_contact_19" file="rainbow/collision/L5_frame_019.stl" />
+    <mesh name="L5_frame_contact_20" file="rainbow/collision/L5_frame_020.stl" />
+    <mesh name="L5_frame_contact_21" file="rainbow/collision/L5_frame_021.stl" />
+    <mesh name="L5_frame_contact_22" file="rainbow/collision/L5_frame_022.stl" />
+    <mesh name="L5_frame_contact_23" file="rainbow/collision/L5_frame_023.stl" />
+    <mesh name="R5_frame_visual" file="rainbow/visual/R5_frame.stl" scale=".001 .001 .001" />
+    <mesh name="R5_frame_contact_0" file="rainbow/collision/R5_frame_000.stl" />
+    <mesh name="R5_frame_contact_1" file="rainbow/collision/R5_frame_001.stl" />
+    <mesh name="R5_frame_contact_2" file="rainbow/collision/R5_frame_002.stl" />
+    <mesh name="R5_frame_contact_3" file="rainbow/collision/R5_frame_003.stl" />
+    <mesh name="R5_frame_contact_4" file="rainbow/collision/R5_frame_004.stl" />
+    <mesh name="R5_frame_contact_5" file="rainbow/collision/R5_frame_005.stl" />
+    <mesh name="R5_frame_contact_6" file="rainbow/collision/R5_frame_006.stl" />
+    <mesh name="R5_frame_contact_7" file="rainbow/collision/R5_frame_007.stl" />
+    <mesh name="R5_frame_contact_8" file="rainbow/collision/R5_frame_008.stl" />
+    <mesh name="R5_frame_contact_9" file="rainbow/collision/R5_frame_009.stl" />
+    <mesh name="R5_frame_contact_10" file="rainbow/collision/R5_frame_010.stl" />
+    <mesh name="R5_frame_contact_11" file="rainbow/collision/R5_frame_011.stl" />
+    <mesh name="R5_frame_contact_12" file="rainbow/collision/R5_frame_012.stl" />
+    <mesh name="R5_frame_contact_13" file="rainbow/collision/R5_frame_013.stl" />
+    <mesh name="R5_frame_contact_14" file="rainbow/collision/R5_frame_014.stl" />
+    <mesh name="R5_frame_contact_15" file="rainbow/collision/R5_frame_015.stl" />
+    <mesh name="R5_frame_contact_16" file="rainbow/collision/R5_frame_016.stl" />
+    <mesh name="R5_frame_contact_17" file="rainbow/collision/R5_frame_017.stl" />
+    <mesh name="R5_frame_contact_18" file="rainbow/collision/R5_frame_018.stl" />
+    <mesh name="R5_frame_contact_19" file="rainbow/collision/R5_frame_019.stl" />
+    <mesh name="R5_frame_contact_20" file="rainbow/collision/R5_frame_020.stl" />
+    <mesh name="R5_frame_contact_21" file="rainbow/collision/R5_frame_021.stl" />
+    <mesh name="R5_frame_contact_22" file="rainbow/collision/R5_frame_022.stl" />
+    <mesh name="R5_frame_contact_23" file="rainbow/collision/R5_frame_023.stl" />
+    <mesh name="P0_pelvis_structure_visual" file="rainbow/visual/P0_pelvis_structure.stl" scale=".001 .001 .001" />
+    <mesh name="P0_pelvis_structure_contact_0" file="rainbow/collision/P0_pelvis_structure_000.stl" />
+    <mesh name="P0_pelvis_structure_contact_1" file="rainbow/collision/P0_pelvis_structure_001.stl" />
+    <mesh name="P0_pelvis_structure_contact_2" file="rainbow/collision/P0_pelvis_structure_002.stl" />
+    <mesh name="P0_pelvis_structure_contact_3" file="rainbow/collision/P0_pelvis_structure_003.stl" />
+    <mesh name="P0_pelvis_structure_contact_4" file="rainbow/collision/P0_pelvis_structure_004.stl" />
+    <mesh name="P0_pelvis_structure_contact_5" file="rainbow/collision/P0_pelvis_structure_005.stl" />
+    <mesh name="P0_pelvis_structure_contact_6" file="rainbow/collision/P0_pelvis_structure_006.stl" />
+    <mesh name="P0_pelvis_structure_contact_7" file="rainbow/collision/P0_pelvis_structure_007.stl" />
+    <mesh name="P0_pelvis_structure_contact_8" file="rainbow/collision/P0_pelvis_structure_008.stl" />
+    <mesh name="P0_pelvis_structure_contact_9" file="rainbow/collision/P0_pelvis_structure_009.stl" />
+    <mesh name="P0_pelvis_structure_contact_10" file="rainbow/collision/P0_pelvis_structure_010.stl" />
+    <mesh name="P0_pelvis_structure_contact_11" file="rainbow/collision/P0_pelvis_structure_011.stl" />
+    <mesh name="P0_pelvis_structure_contact_12" file="rainbow/collision/P0_pelvis_structure_012.stl" />
+    <mesh name="P0_pelvis_structure_contact_13" file="rainbow/collision/P0_pelvis_structure_013.stl" />
+    <mesh name="P0_pelvis_structure_contact_14" file="rainbow/collision/P0_pelvis_structure_014.stl" />
+    <mesh name="P0_pelvis_structure_contact_15" file="rainbow/collision/P0_pelvis_structure_015.stl" />
+    <mesh name="P0_pelvis_structure_contact_16" file="rainbow/collision/P0_pelvis_structure_016.stl" />
+    <mesh name="P0_pelvis_structure_contact_17" file="rainbow/collision/P0_pelvis_structure_017.stl" />
+    <mesh name="P0_pelvis_structure_contact_18" file="rainbow/collision/P0_pelvis_structure_018.stl" />
+    <mesh name="P0_pelvis_structure_contact_19" file="rainbow/collision/P0_pelvis_structure_019.stl" />
+    <mesh name="P0_pelvis_structure_contact_20" file="rainbow/collision/P0_pelvis_structure_020.stl" />
+    <mesh name="P0_pelvis_structure_contact_21" file="rainbow/collision/P0_pelvis_structure_021.stl" />
+    <mesh name="P0_pelvis_structure_contact_22" file="rainbow/collision/P0_pelvis_structure_022.stl" />
+    <mesh name="P0_pelvis_structure_contact_23" file="rainbow/collision/P0_pelvis_structure_023.stl" />
+    <mesh name="B1_OrangePi5_tray_visual" file="rainbow/visual/B1_OrangePi5_tray.stl" scale=".001 .001 .001" />
+    <mesh name="B1_OrangePi5_tray_contact_0" file="rainbow/collision/B1_OrangePi5_tray_000.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_1" file="rainbow/collision/B1_OrangePi5_tray_001.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_2" file="rainbow/collision/B1_OrangePi5_tray_002.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_3" file="rainbow/collision/B1_OrangePi5_tray_003.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_4" file="rainbow/collision/B1_OrangePi5_tray_004.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_5" file="rainbow/collision/B1_OrangePi5_tray_005.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_6" file="rainbow/collision/B1_OrangePi5_tray_006.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_7" file="rainbow/collision/B1_OrangePi5_tray_007.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_8" file="rainbow/collision/B1_OrangePi5_tray_008.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_9" file="rainbow/collision/B1_OrangePi5_tray_009.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_10" file="rainbow/collision/B1_OrangePi5_tray_010.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_11" file="rainbow/collision/B1_OrangePi5_tray_011.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_12" file="rainbow/collision/B1_OrangePi5_tray_012.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_13" file="rainbow/collision/B1_OrangePi5_tray_013.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_14" file="rainbow/collision/B1_OrangePi5_tray_014.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_15" file="rainbow/collision/B1_OrangePi5_tray_015.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_16" file="rainbow/collision/B1_OrangePi5_tray_016.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_17" file="rainbow/collision/B1_OrangePi5_tray_017.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_18" file="rainbow/collision/B1_OrangePi5_tray_018.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_19" file="rainbow/collision/B1_OrangePi5_tray_019.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_20" file="rainbow/collision/B1_OrangePi5_tray_020.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_21" file="rainbow/collision/B1_OrangePi5_tray_021.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_22" file="rainbow/collision/B1_OrangePi5_tray_022.stl" />
+    <mesh name="B1_OrangePi5_tray_contact_23" file="rainbow/collision/B1_OrangePi5_tray_023.stl" />
+    <mesh name="N1_front_nameplate_visual" file="rainbow/visual/N1_front_nameplate.stl" scale=".001 .001 .001" />
+    <mesh name="N1_front_nameplate_contact_0" file="rainbow/collision/N1_front_nameplate_000.stl" />
+    <mesh name="N1_front_nameplate_contact_1" file="rainbow/collision/N1_front_nameplate_001.stl" />
+    <mesh name="N1_front_nameplate_contact_2" file="rainbow/collision/N1_front_nameplate_002.stl" />
+    <mesh name="N1_front_nameplate_contact_3" file="rainbow/collision/N1_front_nameplate_003.stl" />
+    <mesh name="N1_front_nameplate_contact_4" file="rainbow/collision/N1_front_nameplate_004.stl" />
+    <mesh name="N1_front_nameplate_contact_5" file="rainbow/collision/N1_front_nameplate_005.stl" />
+    <mesh name="N1_front_nameplate_contact_6" file="rainbow/collision/N1_front_nameplate_006.stl" />
+    <mesh name="N1_front_nameplate_contact_7" file="rainbow/collision/N1_front_nameplate_007.stl" />
+    <mesh name="N1_front_nameplate_contact_8" file="rainbow/collision/N1_front_nameplate_008.stl" />
+    <mesh name="N1_front_nameplate_contact_9" file="rainbow/collision/N1_front_nameplate_009.stl" />
+    <mesh name="N1_front_nameplate_contact_10" file="rainbow/collision/N1_front_nameplate_010.stl" />
+    <mesh name="N1_front_nameplate_contact_11" file="rainbow/collision/N1_front_nameplate_011.stl" />
+    <mesh name="N1_front_nameplate_contact_12" file="rainbow/collision/N1_front_nameplate_012.stl" />
+    <mesh name="N1_front_nameplate_contact_13" file="rainbow/collision/N1_front_nameplate_013.stl" />
+    <mesh name="L6_integrated_frame_visual" file="rainbow/visual/L6_integrated_frame.stl" scale=".001 .001 .001" />
+    <mesh name="L6_integrated_frame_contact_0" file="rainbow/collision/L6_integrated_frame_000.stl" />
+    <mesh name="L6_integrated_frame_contact_1" file="rainbow/collision/L6_integrated_frame_001.stl" />
+    <mesh name="L6_integrated_frame_contact_2" file="rainbow/collision/L6_integrated_frame_002.stl" />
+    <mesh name="L6_integrated_frame_contact_3" file="rainbow/collision/L6_integrated_frame_003.stl" />
+    <mesh name="L6_integrated_frame_contact_4" file="rainbow/collision/L6_integrated_frame_004.stl" />
+    <mesh name="L6_integrated_frame_contact_5" file="rainbow/collision/L6_integrated_frame_005.stl" />
+    <mesh name="L6_integrated_frame_contact_6" file="rainbow/collision/L6_integrated_frame_006.stl" />
+    <mesh name="L6_integrated_frame_contact_7" file="rainbow/collision/L6_integrated_frame_007.stl" />
+    <mesh name="L6_integrated_frame_contact_8" file="rainbow/collision/L6_integrated_frame_008.stl" />
+    <mesh name="L6_integrated_frame_contact_9" file="rainbow/collision/L6_integrated_frame_009.stl" />
+    <mesh name="L6_integrated_frame_contact_10" file="rainbow/collision/L6_integrated_frame_010.stl" />
+    <mesh name="L6_integrated_frame_contact_11" file="rainbow/collision/L6_integrated_frame_011.stl" />
+    <mesh name="L6_integrated_frame_contact_12" file="rainbow/collision/L6_integrated_frame_012.stl" />
+    <mesh name="L6_integrated_frame_contact_13" file="rainbow/collision/L6_integrated_frame_013.stl" />
+    <mesh name="L6_integrated_frame_contact_14" file="rainbow/collision/L6_integrated_frame_014.stl" />
+    <mesh name="L6_integrated_frame_contact_15" file="rainbow/collision/L6_integrated_frame_015.stl" />
+    <mesh name="L6_integrated_frame_contact_16" file="rainbow/collision/L6_integrated_frame_016.stl" />
+    <mesh name="L6_integrated_frame_contact_17" file="rainbow/collision/L6_integrated_frame_017.stl" />
+    <mesh name="L6_integrated_frame_contact_18" file="rainbow/collision/L6_integrated_frame_018.stl" />
+    <mesh name="L6_integrated_frame_contact_19" file="rainbow/collision/L6_integrated_frame_019.stl" />
+    <mesh name="L6_integrated_frame_contact_20" file="rainbow/collision/L6_integrated_frame_020.stl" />
+    <mesh name="L6_integrated_frame_contact_21" file="rainbow/collision/L6_integrated_frame_021.stl" />
+    <mesh name="L6_integrated_frame_contact_22" file="rainbow/collision/L6_integrated_frame_022.stl" />
+    <mesh name="L6_integrated_frame_contact_23" file="rainbow/collision/L6_integrated_frame_023.stl" />
+    <mesh name="R6_integrated_frame_visual" file="rainbow/visual/R6_integrated_frame.stl" scale=".001 .001 .001" />
+    <mesh name="R6_integrated_frame_contact_0" file="rainbow/collision/R6_integrated_frame_000.stl" />
+    <mesh name="R6_integrated_frame_contact_1" file="rainbow/collision/R6_integrated_frame_001.stl" />
+    <mesh name="R6_integrated_frame_contact_2" file="rainbow/collision/R6_integrated_frame_002.stl" />
+    <mesh name="R6_integrated_frame_contact_3" file="rainbow/collision/R6_integrated_frame_003.stl" />
+    <mesh name="R6_integrated_frame_contact_4" file="rainbow/collision/R6_integrated_frame_004.stl" />
+    <mesh name="R6_integrated_frame_contact_5" file="rainbow/collision/R6_integrated_frame_005.stl" />
+    <mesh name="R6_integrated_frame_contact_6" file="rainbow/collision/R6_integrated_frame_006.stl" />
+    <mesh name="R6_integrated_frame_contact_7" file="rainbow/collision/R6_integrated_frame_007.stl" />
+    <mesh name="R6_integrated_frame_contact_8" file="rainbow/collision/R6_integrated_frame_008.stl" />
+    <mesh name="R6_integrated_frame_contact_9" file="rainbow/collision/R6_integrated_frame_009.stl" />
+    <mesh name="R6_integrated_frame_contact_10" file="rainbow/collision/R6_integrated_frame_010.stl" />
+    <mesh name="R6_integrated_frame_contact_11" file="rainbow/collision/R6_integrated_frame_011.stl" />
+    <mesh name="R6_integrated_frame_contact_12" file="rainbow/collision/R6_integrated_frame_012.stl" />
+    <mesh name="R6_integrated_frame_contact_13" file="rainbow/collision/R6_integrated_frame_013.stl" />
+    <mesh name="R6_integrated_frame_contact_14" file="rainbow/collision/R6_integrated_frame_014.stl" />
+    <mesh name="R6_integrated_frame_contact_15" file="rainbow/collision/R6_integrated_frame_015.stl" />
+    <mesh name="R6_integrated_frame_contact_16" file="rainbow/collision/R6_integrated_frame_016.stl" />
+    <mesh name="R6_integrated_frame_contact_17" file="rainbow/collision/R6_integrated_frame_017.stl" />
+    <mesh name="R6_integrated_frame_contact_18" file="rainbow/collision/R6_integrated_frame_018.stl" />
+    <mesh name="R6_integrated_frame_contact_19" file="rainbow/collision/R6_integrated_frame_019.stl" />
+    <mesh name="R6_integrated_frame_contact_20" file="rainbow/collision/R6_integrated_frame_020.stl" />
+    <mesh name="R6_integrated_frame_contact_21" file="rainbow/collision/R6_integrated_frame_021.stl" />
+    <mesh name="R6_integrated_frame_contact_22" file="rainbow/collision/R6_integrated_frame_022.stl" />
+    <mesh name="R6_integrated_frame_contact_23" file="rainbow/collision/R6_integrated_frame_023.stl" />
+  </asset>
+  <worldbody>
+    <light pos="1 -2 3" dir="-1 2 -3" diffuse=".8 .8 .8" />
+    <geom name="floor" type="plane" size="3 3 .1" rgba=".9 .92 .94 1" contype="1" conaffinity="2" />
+    <body name="pelvis" pos="0 0 .410">
+      <freejoint name="root" />
+      <body name="left_hip_yaw" pos="-0.05 0.055 0.043">
+        <joint name="left_hip_yaw" axis="0 0 1" range="-0.2617993878 0.2617993878" limited="true" />
+        <body name="left_hip_roll" pos="0.05 -0.016 -0.043">
+          <joint name="left_hip_roll" axis="1 0 0" range="-0.5235987756 0.5235987756" limited="true" />
+          <body name="left_hip_pitch" pos="0 0.032 -0.075">
+            <joint name="left_hip_pitch" axis="0 1 0" range="-0.7853981634 0.7853981634" limited="true" />
+            <body name="left_knee_pitch" pos="0 0 -0.1">
+              <joint name="left_knee_pitch" axis="0 1 0" range="0 1.570796327" limited="true" />
+              <body name="left_ankle_pitch" pos="0 0 -0.1">
+                <joint name="left_ankle_pitch" axis="0 1 0" range="-0.5235987756 0.5235987756" limited="true" />
+                <body name="left_ankle_roll" pos="0 0 -0.075">
+                  <joint name="left_ankle_roll" axis="1 0 0" range="-0.5235987756 0.5235987756" limited="true" />
+                  <geom name="L6_integrated_frame_visual" type="mesh" mesh="L6_integrated_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".49 .51 .54 1" />
+                  <geom name="L6_integrated_frame_contact_0" type="mesh" mesh="L6_integrated_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_1" type="mesh" mesh="L6_integrated_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_2" type="mesh" mesh="L6_integrated_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_3" type="mesh" mesh="L6_integrated_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_4" type="mesh" mesh="L6_integrated_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_5" type="mesh" mesh="L6_integrated_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_6" type="mesh" mesh="L6_integrated_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_7" type="mesh" mesh="L6_integrated_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_8" type="mesh" mesh="L6_integrated_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_9" type="mesh" mesh="L6_integrated_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_10" type="mesh" mesh="L6_integrated_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_11" type="mesh" mesh="L6_integrated_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_12" type="mesh" mesh="L6_integrated_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_13" type="mesh" mesh="L6_integrated_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_14" type="mesh" mesh="L6_integrated_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_15" type="mesh" mesh="L6_integrated_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_16" type="mesh" mesh="L6_integrated_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_17" type="mesh" mesh="L6_integrated_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_18" type="mesh" mesh="L6_integrated_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_19" type="mesh" mesh="L6_integrated_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_20" type="mesh" mesh="L6_integrated_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_21" type="mesh" mesh="L6_integrated_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_22" type="mesh" mesh="L6_integrated_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="L6_integrated_frame_contact_23" type="mesh" mesh="L6_integrated_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="left_sole_collision" type="box" pos="0.02 0 -0.055" size="0.08 0.044 0.002" quat="1 0 0 0" rgba=".15 .15 .15 0" mass="0" contype="2" conaffinity="3" group="3" />
+                  <site name="left_sole" pos=".020 0 -.057" size=".003" rgba="0 0 0 0" />
+                  <geom name="left_ankle_roll_wheel_visual" type="cylinder" fromto="0.0178 0 0 0.0223 0 0" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+                  <inertial mass="0.09749939727783204" pos="0.01946325788 -3.606285085e-08 -0.04355589656" fullinertia="7.607638989e-05 0.0001613002968 0.0001677024965 1.61751394e-10 -5.679375039e-06 -3.097333697e-11" />
+                </body>
+                <geom name="L5_frame_visual" type="mesh" mesh="L5_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".36 .60 .68 1" />
+                <geom name="L5_frame_contact_0" type="mesh" mesh="L5_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_1" type="mesh" mesh="L5_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_2" type="mesh" mesh="L5_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_3" type="mesh" mesh="L5_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_4" type="mesh" mesh="L5_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_5" type="mesh" mesh="L5_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_6" type="mesh" mesh="L5_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_7" type="mesh" mesh="L5_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_8" type="mesh" mesh="L5_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_9" type="mesh" mesh="L5_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_10" type="mesh" mesh="L5_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_11" type="mesh" mesh="L5_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_12" type="mesh" mesh="L5_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_13" type="mesh" mesh="L5_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_14" type="mesh" mesh="L5_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_15" type="mesh" mesh="L5_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_16" type="mesh" mesh="L5_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_17" type="mesh" mesh="L5_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_18" type="mesh" mesh="L5_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_19" type="mesh" mesh="L5_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_20" type="mesh" mesh="L5_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_21" type="mesh" mesh="L5_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_22" type="mesh" mesh="L5_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="L5_frame_contact_23" type="mesh" mesh="L5_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="left_ankle_pitch_wheel_visual" type="cylinder" fromto="0 0.0178 0 0 0.0223 0" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+                <geom name="left_ankle_roll_servo_visual" type="box" pos="0.00274999 0 -0.0875" size="0.01785005 0.01236003 0.02261003" quat="1 0 0 0" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+                <geom name="left_ankle_roll_servo_collision" type="box" pos="0.00274999 0 -0.0875" size="0.01785005 0.01236003 0.02261003" quat="1 0 0 0" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+                <inertial mass="0.14498744583129883" pos="0.0003223975023 0.005933600415 -0.06850556457" fullinertia="0.0001690552401 0.0001608688254 4.622795669e-05 2.773577874e-07 7.938410344e-07 -4.065646076e-05" />
+              </body>
+              <geom name="L4_frame_visual" type="mesh" mesh="L4_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".36 .60 .68 1" />
+              <geom name="L4_frame_contact_0" type="mesh" mesh="L4_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_1" type="mesh" mesh="L4_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_2" type="mesh" mesh="L4_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_3" type="mesh" mesh="L4_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_4" type="mesh" mesh="L4_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_5" type="mesh" mesh="L4_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_6" type="mesh" mesh="L4_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_7" type="mesh" mesh="L4_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_8" type="mesh" mesh="L4_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_9" type="mesh" mesh="L4_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_10" type="mesh" mesh="L4_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_11" type="mesh" mesh="L4_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_12" type="mesh" mesh="L4_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_13" type="mesh" mesh="L4_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_14" type="mesh" mesh="L4_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_15" type="mesh" mesh="L4_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_16" type="mesh" mesh="L4_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_17" type="mesh" mesh="L4_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_18" type="mesh" mesh="L4_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_19" type="mesh" mesh="L4_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_20" type="mesh" mesh="L4_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_21" type="mesh" mesh="L4_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_22" type="mesh" mesh="L4_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="L4_frame_contact_23" type="mesh" mesh="L4_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="left_knee_pitch_wheel_visual" type="cylinder" fromto="0 0.0178 0 0 0.0223 0" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+              <geom name="left_ankle_pitch_servo_visual" type="box" pos="0 0.00274999 -0.1125" size="0.01785005 0.01236003 0.02261003" quat="0.7071067812 0 0 0.7071067812" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+              <geom name="left_ankle_pitch_servo_collision" type="box" pos="0 0.00274999 -0.1125" size="0.01785005 0.01236003 0.02261003" quat="0.7071067812 0 0 0.7071067812" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+              <inertial mass="0.1551394271850586" pos="2.352173737e-08 0.005845891472 -0.08472288449" fullinertia="0.0002858796785 0.000268953096 4.852379823e-05 -1.805001798e-11 -1.755475433e-10 -5.339666726e-05" />
+            </body>
+            <geom name="L3_frame_visual" type="mesh" mesh="L3_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".36 .60 .68 1" />
+            <geom name="L3_frame_contact_0" type="mesh" mesh="L3_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_1" type="mesh" mesh="L3_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_2" type="mesh" mesh="L3_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_3" type="mesh" mesh="L3_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_4" type="mesh" mesh="L3_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_5" type="mesh" mesh="L3_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_6" type="mesh" mesh="L3_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_7" type="mesh" mesh="L3_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_8" type="mesh" mesh="L3_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_9" type="mesh" mesh="L3_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_10" type="mesh" mesh="L3_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_11" type="mesh" mesh="L3_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_12" type="mesh" mesh="L3_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_13" type="mesh" mesh="L3_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_14" type="mesh" mesh="L3_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_15" type="mesh" mesh="L3_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_16" type="mesh" mesh="L3_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_17" type="mesh" mesh="L3_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_18" type="mesh" mesh="L3_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_19" type="mesh" mesh="L3_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_20" type="mesh" mesh="L3_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_21" type="mesh" mesh="L3_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_22" type="mesh" mesh="L3_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="L3_frame_contact_23" type="mesh" mesh="L3_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="left_hip_pitch_wheel_visual" type="cylinder" fromto="0 0.0178 0 0 0.0223 0" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+            <geom name="left_knee_pitch_servo_visual" type="box" pos="0 0.00274999 -0.1125" size="0.01785005 0.01236003 0.02261003" quat="0.7071067812 0 0 0.7071067812" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+            <geom name="left_knee_pitch_servo_collision" type="box" pos="0 0.00274999 -0.1125" size="0.01785005 0.01236003 0.02261003" quat="0.7071067812 0 0 0.7071067812" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+            <inertial mass="0.1551394271850586" pos="2.352173737e-08 0.005845891472 -0.08472288449" fullinertia="0.0002858796785 0.000268953096 4.852379823e-05 -1.805001798e-11 -1.755475433e-10 -5.339666726e-05" />
+          </body>
+          <geom name="L2_frame_visual" type="mesh" mesh="L2_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".36 .60 .68 1" />
+          <geom name="L2_frame_contact_0" type="mesh" mesh="L2_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_1" type="mesh" mesh="L2_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_2" type="mesh" mesh="L2_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_3" type="mesh" mesh="L2_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_4" type="mesh" mesh="L2_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_5" type="mesh" mesh="L2_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_6" type="mesh" mesh="L2_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_7" type="mesh" mesh="L2_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_8" type="mesh" mesh="L2_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_9" type="mesh" mesh="L2_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_10" type="mesh" mesh="L2_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_11" type="mesh" mesh="L2_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_12" type="mesh" mesh="L2_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_13" type="mesh" mesh="L2_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_14" type="mesh" mesh="L2_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_15" type="mesh" mesh="L2_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_16" type="mesh" mesh="L2_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_17" type="mesh" mesh="L2_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_18" type="mesh" mesh="L2_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_19" type="mesh" mesh="L2_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_20" type="mesh" mesh="L2_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_21" type="mesh" mesh="L2_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_22" type="mesh" mesh="L2_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="L2_frame_contact_23" type="mesh" mesh="L2_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="left_hip_roll_wheel_visual" type="cylinder" fromto="0.0178 0 0 0.0223 0 0" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+          <geom name="left_hip_pitch_servo_visual" type="box" pos="0 0.03474999 -0.0875" size="0.01785005 0.01236003 0.02261003" quat="0.7071067812 0 0 0.7071067812" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+          <geom name="left_hip_pitch_servo_collision" type="box" pos="0 0.03474999 -0.0875" size="0.01785005 0.01236003 0.02261003" quat="0.7071067812 0 0 0.7071067812" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+          <inertial mass="0.14872164154052736" pos="0.00581335725 0.0225539432 -0.06812045012" fullinertia="0.0001942737971 0.0001712481983 7.925586144e-05 1.951539488e-05 -4.055819268e-05 5.757836596e-05" />
+        </body>
+        <geom name="L1_frame_visual" type="mesh" mesh="L1_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".36 .60 .68 1" />
+        <geom name="L1_frame_contact_0" type="mesh" mesh="L1_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_1" type="mesh" mesh="L1_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_2" type="mesh" mesh="L1_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_3" type="mesh" mesh="L1_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_4" type="mesh" mesh="L1_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_5" type="mesh" mesh="L1_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_6" type="mesh" mesh="L1_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_7" type="mesh" mesh="L1_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_8" type="mesh" mesh="L1_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_9" type="mesh" mesh="L1_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_10" type="mesh" mesh="L1_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_11" type="mesh" mesh="L1_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_12" type="mesh" mesh="L1_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_13" type="mesh" mesh="L1_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_14" type="mesh" mesh="L1_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_15" type="mesh" mesh="L1_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_16" type="mesh" mesh="L1_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_17" type="mesh" mesh="L1_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_18" type="mesh" mesh="L1_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_19" type="mesh" mesh="L1_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_20" type="mesh" mesh="L1_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_21" type="mesh" mesh="L1_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_22" type="mesh" mesh="L1_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="L1_frame_contact_23" type="mesh" mesh="L1_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="left_hip_yaw_wheel_visual" type="cylinder" fromto="0 0 0.0178 0 0 0.0223" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+        <geom name="left_hip_roll_servo_visual" type="box" pos="0.05274999 -0.016 -0.0555" size="0.01785005 0.01236003 0.02261003" quat="1 0 0 0" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+        <geom name="left_hip_roll_servo_collision" type="box" pos="0.05274999 -0.016 -0.0555" size="0.01785005 0.01236003 0.02261003" quat="1 0 0 0" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+        <inertial mass="0.1487850227355957" pos="0.04363813794 -0.01106484601 -0.03110856876" fullinertia="0.000222279062 0.0002473517573 6.921462276e-05 1.108326523e-05 5.705710637e-05 -3.681322198e-05" />
+      </body>
+      <body name="right_hip_yaw" pos="-0.05 -0.055 0.043">
+        <joint name="right_hip_yaw" axis="0 0 1" range="-0.2617993878 0.2617993878" limited="true" />
+        <body name="right_hip_roll" pos="0.05 0.016 -0.043">
+          <joint name="right_hip_roll" axis="1 0 0" range="-0.5235987756 0.5235987756" limited="true" />
+          <body name="right_hip_pitch" pos="0 -0.032 -0.075">
+            <joint name="right_hip_pitch" axis="0 1 0" range="-0.7853981634 0.7853981634" limited="true" />
+            <body name="right_knee_pitch" pos="0 0 -0.1">
+              <joint name="right_knee_pitch" axis="0 1 0" range="0 1.570796327" limited="true" />
+              <body name="right_ankle_pitch" pos="0 0 -0.1">
+                <joint name="right_ankle_pitch" axis="0 1 0" range="-0.5235987756 0.5235987756" limited="true" />
+                <body name="right_ankle_roll" pos="0 0 -0.075">
+                  <joint name="right_ankle_roll" axis="1 0 0" range="-0.5235987756 0.5235987756" limited="true" />
+                  <geom name="R6_integrated_frame_visual" type="mesh" mesh="R6_integrated_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".49 .51 .54 1" />
+                  <geom name="R6_integrated_frame_contact_0" type="mesh" mesh="R6_integrated_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_1" type="mesh" mesh="R6_integrated_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_2" type="mesh" mesh="R6_integrated_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_3" type="mesh" mesh="R6_integrated_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_4" type="mesh" mesh="R6_integrated_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_5" type="mesh" mesh="R6_integrated_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_6" type="mesh" mesh="R6_integrated_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_7" type="mesh" mesh="R6_integrated_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_8" type="mesh" mesh="R6_integrated_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_9" type="mesh" mesh="R6_integrated_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_10" type="mesh" mesh="R6_integrated_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_11" type="mesh" mesh="R6_integrated_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_12" type="mesh" mesh="R6_integrated_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_13" type="mesh" mesh="R6_integrated_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_14" type="mesh" mesh="R6_integrated_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_15" type="mesh" mesh="R6_integrated_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_16" type="mesh" mesh="R6_integrated_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_17" type="mesh" mesh="R6_integrated_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_18" type="mesh" mesh="R6_integrated_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_19" type="mesh" mesh="R6_integrated_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_20" type="mesh" mesh="R6_integrated_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_21" type="mesh" mesh="R6_integrated_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_22" type="mesh" mesh="R6_integrated_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="R6_integrated_frame_contact_23" type="mesh" mesh="R6_integrated_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                  <geom name="right_sole_collision" type="box" pos="0.02 0 -0.055" size="0.08 0.044 0.002" quat="1 0 0 0" rgba=".15 .15 .15 0" mass="0" contype="2" conaffinity="3" group="3" />
+                  <site name="right_sole" pos=".020 0 -.057" size=".003" rgba="0 0 0 0" />
+                  <geom name="right_ankle_roll_wheel_visual" type="cylinder" fromto="0.0178 0 0 0.0223 0 0" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+                  <inertial mass="0.09748370361328125" pos="0.01946263062 -4.855870187e-08 -0.04355551805" fullinertia="7.606646442e-05 0.0001612760247 0.0001676761947 2.07179236e-10 -5.678915351e-06 -5.458979383e-11" />
+                </body>
+                <geom name="R5_frame_visual" type="mesh" mesh="R5_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".36 .60 .68 1" />
+                <geom name="R5_frame_contact_0" type="mesh" mesh="R5_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_1" type="mesh" mesh="R5_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_2" type="mesh" mesh="R5_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_3" type="mesh" mesh="R5_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_4" type="mesh" mesh="R5_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_5" type="mesh" mesh="R5_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_6" type="mesh" mesh="R5_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_7" type="mesh" mesh="R5_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_8" type="mesh" mesh="R5_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_9" type="mesh" mesh="R5_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_10" type="mesh" mesh="R5_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_11" type="mesh" mesh="R5_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_12" type="mesh" mesh="R5_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_13" type="mesh" mesh="R5_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_14" type="mesh" mesh="R5_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_15" type="mesh" mesh="R5_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_16" type="mesh" mesh="R5_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_17" type="mesh" mesh="R5_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_18" type="mesh" mesh="R5_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_19" type="mesh" mesh="R5_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_20" type="mesh" mesh="R5_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_21" type="mesh" mesh="R5_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_22" type="mesh" mesh="R5_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="R5_frame_contact_23" type="mesh" mesh="R5_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+                <geom name="right_ankle_pitch_wheel_visual" type="cylinder" fromto="0 -0.0178 0 0 -0.0223 0" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+                <geom name="right_ankle_roll_servo_visual" type="box" pos="0.00274999 0 -0.0875" size="0.01785005 0.01236003 0.02261003" quat="1 0 0 0" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+                <geom name="right_ankle_roll_servo_collision" type="box" pos="0.00274999 0 -0.0875" size="0.01785005 0.01236003 0.02261003" quat="1 0 0 0" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+                <inertial mass="0.14504907608032228" pos="0.0003209072315 -0.005936746108 -0.06849636392" fullinertia="0.00016915641 0.0001609599283 4.625909094e-05 -2.763394869e-07 7.904391385e-07 4.068507947e-05" />
+              </body>
+              <geom name="R4_frame_visual" type="mesh" mesh="R4_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".36 .60 .68 1" />
+              <geom name="R4_frame_contact_0" type="mesh" mesh="R4_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_1" type="mesh" mesh="R4_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_2" type="mesh" mesh="R4_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_3" type="mesh" mesh="R4_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_4" type="mesh" mesh="R4_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_5" type="mesh" mesh="R4_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_6" type="mesh" mesh="R4_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_7" type="mesh" mesh="R4_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_8" type="mesh" mesh="R4_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_9" type="mesh" mesh="R4_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_10" type="mesh" mesh="R4_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_11" type="mesh" mesh="R4_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_12" type="mesh" mesh="R4_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_13" type="mesh" mesh="R4_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_14" type="mesh" mesh="R4_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_15" type="mesh" mesh="R4_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_16" type="mesh" mesh="R4_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_17" type="mesh" mesh="R4_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_18" type="mesh" mesh="R4_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_19" type="mesh" mesh="R4_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_20" type="mesh" mesh="R4_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_21" type="mesh" mesh="R4_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_22" type="mesh" mesh="R4_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="R4_frame_contact_23" type="mesh" mesh="R4_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+              <geom name="right_knee_pitch_wheel_visual" type="cylinder" fromto="0 -0.0178 0 0 -0.0223 0" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+              <geom name="right_ankle_pitch_servo_visual" type="box" pos="0 -0.00274999 -0.1125" size="0.01785005 0.01236003 0.02261003" quat="-0.7071067812 0 0 0.7071067812" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+              <geom name="right_ankle_pitch_servo_collision" type="box" pos="0 -0.00274999 -0.1125" size="0.01785005 0.01236003 0.02261003" quat="-0.7071067812 0 0 0.7071067812" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+              <inertial mass="0.15504793548583984" pos="2.350354496e-08 -0.005844257257 -0.08473942434" fullinertia="0.0002856594791 0.0002687476538 4.847788775e-05 1.803137637e-11 -1.753685967e-10 5.334182481e-05" />
+            </body>
+            <geom name="R3_frame_visual" type="mesh" mesh="R3_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".36 .60 .68 1" />
+            <geom name="R3_frame_contact_0" type="mesh" mesh="R3_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_1" type="mesh" mesh="R3_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_2" type="mesh" mesh="R3_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_3" type="mesh" mesh="R3_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_4" type="mesh" mesh="R3_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_5" type="mesh" mesh="R3_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_6" type="mesh" mesh="R3_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_7" type="mesh" mesh="R3_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_8" type="mesh" mesh="R3_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_9" type="mesh" mesh="R3_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_10" type="mesh" mesh="R3_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_11" type="mesh" mesh="R3_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_12" type="mesh" mesh="R3_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_13" type="mesh" mesh="R3_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_14" type="mesh" mesh="R3_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_15" type="mesh" mesh="R3_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_16" type="mesh" mesh="R3_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_17" type="mesh" mesh="R3_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_18" type="mesh" mesh="R3_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_19" type="mesh" mesh="R3_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_20" type="mesh" mesh="R3_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_21" type="mesh" mesh="R3_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_22" type="mesh" mesh="R3_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="R3_frame_contact_23" type="mesh" mesh="R3_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+            <geom name="right_hip_pitch_wheel_visual" type="cylinder" fromto="0 -0.0178 0 0 -0.0223 0" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+            <geom name="right_knee_pitch_servo_visual" type="box" pos="0 -0.00274999 -0.1125" size="0.01785005 0.01236003 0.02261003" quat="-0.7071067812 0 0 0.7071067812" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+            <geom name="right_knee_pitch_servo_collision" type="box" pos="0 -0.00274999 -0.1125" size="0.01785005 0.01236003 0.02261003" quat="-0.7071067812 0 0 0.7071067812" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+            <inertial mass="0.15504793548583984" pos="2.350354496e-08 -0.005844257257 -0.08473942434" fullinertia="0.0002856594791 0.0002687476538 4.847788775e-05 1.803137637e-11 -1.753685967e-10 5.334182481e-05" />
+          </body>
+          <geom name="R2_frame_visual" type="mesh" mesh="R2_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".36 .60 .68 1" />
+          <geom name="R2_frame_contact_0" type="mesh" mesh="R2_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_1" type="mesh" mesh="R2_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_2" type="mesh" mesh="R2_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_3" type="mesh" mesh="R2_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_4" type="mesh" mesh="R2_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_5" type="mesh" mesh="R2_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_6" type="mesh" mesh="R2_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_7" type="mesh" mesh="R2_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_8" type="mesh" mesh="R2_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_9" type="mesh" mesh="R2_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_10" type="mesh" mesh="R2_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_11" type="mesh" mesh="R2_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_12" type="mesh" mesh="R2_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_13" type="mesh" mesh="R2_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_14" type="mesh" mesh="R2_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_15" type="mesh" mesh="R2_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_16" type="mesh" mesh="R2_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_17" type="mesh" mesh="R2_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_18" type="mesh" mesh="R2_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_19" type="mesh" mesh="R2_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_20" type="mesh" mesh="R2_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_21" type="mesh" mesh="R2_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_22" type="mesh" mesh="R2_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="R2_frame_contact_23" type="mesh" mesh="R2_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+          <geom name="right_hip_roll_wheel_visual" type="cylinder" fromto="0.0178 0 0 0.0223 0 0" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+          <geom name="right_hip_pitch_servo_visual" type="box" pos="0 -0.03474999 -0.0875" size="0.01785005 0.01236003 0.02261003" quat="-0.7071067812 0 0 0.7071067812" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+          <geom name="right_hip_pitch_servo_collision" type="box" pos="0 -0.03474999 -0.0875" size="0.01785005 0.01236003 0.02261003" quat="-0.7071067812 0 0 0.7071067812" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+          <inertial mass="0.14872132492065432" pos="0.005813342829 -0.02255397473 -0.06812049457" fullinertia="0.0001942732637 0.0001712477035 7.925561366e-05 -1.951533218e-05 -4.055805524e-05 -5.757820808e-05" />
+        </body>
+        <geom name="R1_frame_visual" type="mesh" mesh="R1_frame_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".36 .60 .68 1" />
+        <geom name="R1_frame_contact_0" type="mesh" mesh="R1_frame_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_1" type="mesh" mesh="R1_frame_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_2" type="mesh" mesh="R1_frame_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_3" type="mesh" mesh="R1_frame_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_4" type="mesh" mesh="R1_frame_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_5" type="mesh" mesh="R1_frame_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_6" type="mesh" mesh="R1_frame_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_7" type="mesh" mesh="R1_frame_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_8" type="mesh" mesh="R1_frame_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_9" type="mesh" mesh="R1_frame_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_10" type="mesh" mesh="R1_frame_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_11" type="mesh" mesh="R1_frame_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_12" type="mesh" mesh="R1_frame_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_13" type="mesh" mesh="R1_frame_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_14" type="mesh" mesh="R1_frame_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_15" type="mesh" mesh="R1_frame_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_16" type="mesh" mesh="R1_frame_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_17" type="mesh" mesh="R1_frame_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_18" type="mesh" mesh="R1_frame_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_19" type="mesh" mesh="R1_frame_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_20" type="mesh" mesh="R1_frame_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_21" type="mesh" mesh="R1_frame_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_22" type="mesh" mesh="R1_frame_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="R1_frame_contact_23" type="mesh" mesh="R1_frame_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+        <geom name="right_hip_yaw_wheel_visual" type="cylinder" fromto="0 0 0.0178 0 0 0.0223" size=".0105" rgba=".68 .70 .73 1" mass="0" contype="0" conaffinity="0" group="2" />
+        <geom name="right_hip_roll_servo_visual" type="box" pos="0.05274999 0.016 -0.0555" size="0.01785005 0.01236003 0.02261003" quat="1 0 0 0" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+        <geom name="right_hip_roll_servo_collision" type="box" pos="0.05274999 0.016 -0.0555" size="0.01785005 0.01236003 0.02261003" quat="1 0 0 0" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+        <inertial mass="0.14891708374023438" pos="0.04363028756 0.01105967713 -0.03108276478" fullinertia="0.0002225809799 0.000247668598 6.929501658e-05 -1.109398449e-05 5.711670935e-05 3.686532638e-05" />
+      </body>
+      <geom name="P0_pelvis_structure_visual" type="mesh" mesh="P0_pelvis_structure_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".16 .26 .31 1" />
+      <geom name="P0_pelvis_structure_contact_0" type="mesh" mesh="P0_pelvis_structure_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_1" type="mesh" mesh="P0_pelvis_structure_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_2" type="mesh" mesh="P0_pelvis_structure_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_3" type="mesh" mesh="P0_pelvis_structure_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_4" type="mesh" mesh="P0_pelvis_structure_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_5" type="mesh" mesh="P0_pelvis_structure_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_6" type="mesh" mesh="P0_pelvis_structure_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_7" type="mesh" mesh="P0_pelvis_structure_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_8" type="mesh" mesh="P0_pelvis_structure_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_9" type="mesh" mesh="P0_pelvis_structure_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_10" type="mesh" mesh="P0_pelvis_structure_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_11" type="mesh" mesh="P0_pelvis_structure_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_12" type="mesh" mesh="P0_pelvis_structure_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_13" type="mesh" mesh="P0_pelvis_structure_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_14" type="mesh" mesh="P0_pelvis_structure_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_15" type="mesh" mesh="P0_pelvis_structure_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_16" type="mesh" mesh="P0_pelvis_structure_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_17" type="mesh" mesh="P0_pelvis_structure_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_18" type="mesh" mesh="P0_pelvis_structure_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_19" type="mesh" mesh="P0_pelvis_structure_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_20" type="mesh" mesh="P0_pelvis_structure_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_21" type="mesh" mesh="P0_pelvis_structure_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_22" type="mesh" mesh="P0_pelvis_structure_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="P0_pelvis_structure_contact_23" type="mesh" mesh="P0_pelvis_structure_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_visual" type="mesh" mesh="B1_OrangePi5_tray_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".25 .48 .51 1" />
+      <geom name="B1_OrangePi5_tray_contact_0" type="mesh" mesh="B1_OrangePi5_tray_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_1" type="mesh" mesh="B1_OrangePi5_tray_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_2" type="mesh" mesh="B1_OrangePi5_tray_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_3" type="mesh" mesh="B1_OrangePi5_tray_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_4" type="mesh" mesh="B1_OrangePi5_tray_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_5" type="mesh" mesh="B1_OrangePi5_tray_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_6" type="mesh" mesh="B1_OrangePi5_tray_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_7" type="mesh" mesh="B1_OrangePi5_tray_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_8" type="mesh" mesh="B1_OrangePi5_tray_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_9" type="mesh" mesh="B1_OrangePi5_tray_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_10" type="mesh" mesh="B1_OrangePi5_tray_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_11" type="mesh" mesh="B1_OrangePi5_tray_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_12" type="mesh" mesh="B1_OrangePi5_tray_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_13" type="mesh" mesh="B1_OrangePi5_tray_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_14" type="mesh" mesh="B1_OrangePi5_tray_contact_14" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_15" type="mesh" mesh="B1_OrangePi5_tray_contact_15" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_16" type="mesh" mesh="B1_OrangePi5_tray_contact_16" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_17" type="mesh" mesh="B1_OrangePi5_tray_contact_17" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_18" type="mesh" mesh="B1_OrangePi5_tray_contact_18" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_19" type="mesh" mesh="B1_OrangePi5_tray_contact_19" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_20" type="mesh" mesh="B1_OrangePi5_tray_contact_20" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_21" type="mesh" mesh="B1_OrangePi5_tray_contact_21" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_22" type="mesh" mesh="B1_OrangePi5_tray_contact_22" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="B1_OrangePi5_tray_contact_23" type="mesh" mesh="B1_OrangePi5_tray_contact_23" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_visual" type="mesh" mesh="N1_front_nameplate_visual" mass="0" contype="0" conaffinity="0" group="2" rgba=".87 .64 .18 1" />
+      <geom name="N1_front_nameplate_contact_0" type="mesh" mesh="N1_front_nameplate_contact_0" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_1" type="mesh" mesh="N1_front_nameplate_contact_1" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_2" type="mesh" mesh="N1_front_nameplate_contact_2" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_3" type="mesh" mesh="N1_front_nameplate_contact_3" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_4" type="mesh" mesh="N1_front_nameplate_contact_4" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_5" type="mesh" mesh="N1_front_nameplate_contact_5" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_6" type="mesh" mesh="N1_front_nameplate_contact_6" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_7" type="mesh" mesh="N1_front_nameplate_contact_7" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_8" type="mesh" mesh="N1_front_nameplate_contact_8" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_9" type="mesh" mesh="N1_front_nameplate_contact_9" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_10" type="mesh" mesh="N1_front_nameplate_contact_10" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_11" type="mesh" mesh="N1_front_nameplate_contact_11" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_12" type="mesh" mesh="N1_front_nameplate_contact_12" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="N1_front_nameplate_contact_13" type="mesh" mesh="N1_front_nameplate_contact_13" mass="0" contype="2" conaffinity="3" group="3" rgba="0 0 0 0" />
+      <geom name="left_hip_yaw_servo_visual" type="box" pos="-0.0375 0.055 0.04574999" size="0.01785005 0.01236003 0.02261003" quat="-0.7071067812 0 0.7071067812 0" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+      <geom name="left_hip_yaw_servo_collision" type="box" pos="-0.0375 0.055 0.04574999" size="0.01785005 0.01236003 0.02261003" quat="-0.7071067812 0 0.7071067812 0" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+      <geom name="right_hip_yaw_servo_visual" type="box" pos="-0.0375 -0.055 0.04574999" size="0.01785005 0.01236003 0.02261003" quat="-0.7071067812 0 0.7071067812 0" rgba=".14 .16 .19 1" mass="0" contype="0" conaffinity="0" group="2" />
+      <geom name="right_hip_yaw_servo_collision" type="box" pos="-0.0375 -0.055 0.04574999" size="0.01785005 0.01236003 0.02261003" quat="-0.7071067812 0 0.7071067812 0" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+      <geom name="OrangePi5_board_visual" type="box" pos="-0.006 0 0.1096" size="0.0309 0.05 0.0006" quat="1 0 0 0" rgba=".1 .45 .25 1" mass="0" contype="0" conaffinity="0" group="2" />
+      <geom name="OrangePi5_component_collision" type="box" pos="-0.006 0 0.1156" size="0.0309 0.05 0.006" quat="1 0 0 0" rgba="0 0 0 0" mass="0" contype="2" conaffinity="3" group="3" />
+      <geom name="standoff_0" type="cylinder" pos="-0.033945 -0.0469275 0.103" size=".0029 .006" rgba=".75 .65 .35 1" mass="0" contype="0" conaffinity="0" group="2" />
+      <geom name="standoff_1" type="cylinder" pos="-0.033945 0.0469275 0.103" size=".0029 .006" rgba=".75 .65 .35 1" mass="0" contype="0" conaffinity="0" group="2" />
+      <geom name="standoff_2" type="cylinder" pos="0.021945 -0.0469275 0.103" size=".0029 .006" rgba=".75 .65 .35 1" mass="0" contype="0" conaffinity="0" group="2" />
+      <geom name="standoff_3" type="cylinder" pos="0.021945 0.0469275 0.103" size=".0029 .006" rgba=".75 .65 .35 1" mass="0" contype="0" conaffinity="0" group="2" />
+      <inertial mass="0.4759122467041016" pos="-0.02924285093 -5.154333897e-07 0.06744252413" fullinertia="0.001691224336 0.001145185221 0.002102547185 2.229116111e-08 -0.0002156355227 2.537244545e-09" />
+    </body>
+  </worldbody>
+  <actuator>
+    <motor name="left_hip_yaw_motor" joint="left_hip_yaw" ctrllimited="true" ctrlrange="-1.4 1.4" />
+    <motor name="left_hip_roll_motor" joint="left_hip_roll" ctrllimited="true" ctrlrange="-1.4 1.4" />
+    <motor name="left_hip_pitch_motor" joint="left_hip_pitch" ctrllimited="true" ctrlrange="-1.4 1.4" />
+    <motor name="left_knee_pitch_motor" joint="left_knee_pitch" ctrllimited="true" ctrlrange="-1.4 1.4" />
+    <motor name="left_ankle_pitch_motor" joint="left_ankle_pitch" ctrllimited="true" ctrlrange="-1.4 1.4" />
+    <motor name="left_ankle_roll_motor" joint="left_ankle_roll" ctrllimited="true" ctrlrange="-1.4 1.4" />
+    <motor name="right_hip_yaw_motor" joint="right_hip_yaw" ctrllimited="true" ctrlrange="-1.4 1.4" />
+    <motor name="right_hip_roll_motor" joint="right_hip_roll" ctrllimited="true" ctrlrange="-1.4 1.4" />
+    <motor name="right_hip_pitch_motor" joint="right_hip_pitch" ctrllimited="true" ctrlrange="-1.4 1.4" />
+    <motor name="right_knee_pitch_motor" joint="right_knee_pitch" ctrllimited="true" ctrlrange="-1.4 1.4" />
+    <motor name="right_ankle_pitch_motor" joint="right_ankle_pitch" ctrllimited="true" ctrlrange="-1.4 1.4" />
+    <motor name="right_ankle_roll_motor" joint="right_ankle_roll" ctrllimited="true" ctrlrange="-1.4 1.4" />
+  </actuator>
+  <keyframe>
+    <key name="home" qpos="0 0 0.4060133156 1 0 0 0 -0 0 -0.2 0.4 -0.2 0 -0 0 -0.2 0.4 -0.2 0" ctrl="0 0 0 0 0 0 0 0 0 0 0 0" />
+  </keyframe>
+</mujoco>

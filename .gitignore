@@ -1,0 +1,4 @@
+/AAAtmp/
+/.venv/
+__pycache__/
+*.py[cod]

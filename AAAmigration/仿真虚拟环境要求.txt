@@ -1,0 +1,53 @@
+RAINBOW MuJoCo 仿真虚拟环境要求
+================================
+
+适用目录
+--------
+项目根目录：RAINBOW_ftservo_stand
+虚拟环境目录：项目根目录/.venv
+
+Python
+------
+Python 3.13（当前已验证版本：3.13.17）
+
+Python 依赖
+-----------
+MuJoCo：mujoco >=3.2, <4
+NumPy：numpy >=1.26, <3
+PySide6 Essentials：PySide6-Essentials >=6.7, <7
+串口库：pyserial >=3.5, <4
+
+依赖清单位于 simulation/requirements.txt。舵机 SDK 使用仓库内
+ftservo-wiki/sdk/FTServo_Python，不通过 pip 单独安装。
+
+创建并安装
+----------
+在项目根目录执行：
+
+    uv venv --python 3.13 .venv
+    uv pip install --python .venv/bin/python -r simulation/requirements.txt
+
+启动控制面板
+------------
+    .venv/bin/python simulation/control_gui.py
+
+启动 MuJoCo 仿真（不启动控制面板时）：
+    .venv/bin/python simulation/run_biped.py
+
+Linux 图形界面系统依赖
+----------------------
+Qt xcb 平台插件需要系统库 libxcb-cursor0。Debian/Ubuntu 可执行：
+
+    sudo apt install libxcb-cursor0
+
+同时需要可用的桌面显示会话（DISPLAY 或 Wayland 会话）。当前机器检查到
+libxcb-cursor.so.0 缺失，因此 PySide6 控制面板无法启动；MuJoCo GUI 本身
+已验证可以打开。
+
+当前环境记录（2026-11-29）
+--------------------------
+Python 3.13.17
+MuJoCo 3.17.0
+NumPy 2.5.5
+PySide6 6.12.0
+pyserial 3.5
