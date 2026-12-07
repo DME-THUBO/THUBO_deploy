@@ -30,11 +30,11 @@ def main():
     cfg = thubo_velocity_env_cfg(play=True)
     cfg.scene.num_envs = 1
     env = ManagerBasedRlEnv(cfg=cfg, device='cpu')
-    config = yaml.safe_load((ROOT/'models/dme_thubo_flat_velocity/model_config.yaml').read_text())
+    config = yaml.safe_load((ROOT/'models/rainbow_stand_flat_woimu/model_config.yaml').read_text())
     builder = ObservationBuilder(config)
     processor = ActionProcessor(config)
-    runner = OnnxRunner(ROOT/'models/dme_thubo_flat_velocity/policy.onnx')
-    actor = load_actor(args.checkpoint)
+    runner = OnnxRunner(ROOT/'models/rainbow_stand_flat_woimu/policy.onnx')
+    actor = load_actor(args.checkpoint, int(config['observation_dim']))
     rows = {n:[] for n in ['joint_pos','joint_vel','quat','ang_vel','command','step','previous_action','observation','action','target']}
     obs_errors, action_errors, target_errors, pt_errors = [], [], [], []
     try:

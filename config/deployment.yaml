@@ -1,4 +1,6 @@
-model: models/dme_thubo_flat_velocity/policy.onnx
-model_config: models/dme_thubo_flat_velocity/model_config.yaml
+model: models/rainbow_stand_flat_woimu/policy.onnx
+model_config: models/rainbow_stand_flat_woimu/model_config.yaml
 mode: mock
 policy_hz: 50
+# The first exported checkpoint and ONNX must use the training task without IMU.
+imu_enabled: false

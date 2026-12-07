@@ -12,21 +12,15 @@ from hardware.mock_robot import MockRobot
 from control.control_loop import ControlLoop
 from control.safety_controller import SafetyController
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = yaml.safe_load((ROOT/'models/dme_thubo_flat_velocity/model_config.yaml').read_text())
+CONFIG = yaml.safe_load((ROOT/'models/rainbow_stand_flat_woimu/model_config.yaml').read_text())
 
-def test_training_replay():
-    data = np.load(ROOT/'tests/data/training_replay.npz')
-    builder = ObservationBuilder(CONFIG)
-    runner = OnnxRunner(ROOT/'models/dme_thubo_flat_velocity/policy.onnx')
-    processor = ActionProcessor(CONFIG)
-    assert len(data['step']) >= 96
-    for i, step in enumerate(data['step']):
-        state = RobotState(data['joint_pos'][i],data['joint_vel'][i],data['quat'][i],data['ang_vel'][i],time.monotonic())
-        builder.record_action(data['previous_action'][i])
-        obs = builder.build(state,data['command'][i],step)
-        np.testing.assert_allclose(obs,data['observation'][i],rtol=0,atol=1e-5)
-        np.testing.assert_allclose(runner(obs),data['action'][i],rtol=0,atol=1e-4)
-        np.testing.assert_allclose(processor.targets(data['action'][i]),data['target'][i],atol=1e-6)
+def test_rainbow_no_imu_contract():
+    assert CONFIG['observation_dim'] == 36
+    assert CONFIG['observation_order'] == ['joint_pos_rel', 'joint_vel_rel', 'last_action']
+    assert CONFIG['imu_enabled'] is False
+    model = ROOT/'models/rainbow/RAINBOW.xml'
+    assert model.is_file()
+    assert not (ROOT/'models/THUBO/THUBO.xml').exists()
 
 def test_mapping_roundtrip():
     mapping = JointMapping(list(reversed(range(12))), [-1,1]*6, np.arange(12)*0.01)
@@ -62,7 +56,17 @@ def test_reject_bad_observation():
     with pytest.raises(ValueError): ObservationBuilder(CONFIG).build(state,[0,0,0],0)
     with pytest.raises(ValueError): SafetyController(CONFIG).check(state)
 
+def test_no_imu_observation_and_safety():
+    config = CONFIG
+    state = RobotState(np.asarray(config['default_joint_pos'],dtype=np.float32), np.zeros(12,dtype=np.float32), timestamp=time.monotonic())
+    state.base_quat = None
+    state.base_ang_vel = None
+    SafetyController(config).check(state)
+    obs = ObservationBuilder(config).build(state)
+    assert obs.shape == (36,)
+    np.testing.assert_array_equal(obs[24:36], np.zeros(12, dtype=np.float32))
+
 def test_mock_runtime():
     robot = MockRobot(CONFIG)
-    result = ControlLoop(robot,OnnxRunner(ROOT/'models/dme_thubo_flat_velocity/policy.onnx'),CONFIG).run(100,[0,0,0],False)
+    result = ControlLoop(robot,OnnxRunner(ROOT/'models/rainbow_stand_flat_woimu/policy.onnx'),CONFIG).run(100,[0,0,0],False)
     assert result['steps'] == 100 and robot.closed

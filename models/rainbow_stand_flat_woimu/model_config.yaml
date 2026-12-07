@@ -1,0 +1,74 @@
+observation_dim: 36
+action_dim: 12
+imu_enabled: false
+observation_order:
+- joint_pos_rel
+- joint_vel_rel
+- last_action
+joint_names:
+- left_hip_yaw
+- left_hip_roll
+- left_hip_pitch
+- left_knee_pitch
+- left_ankle_pitch
+- left_ankle_roll
+- right_hip_yaw
+- right_hip_roll
+- right_hip_pitch
+- right_knee_pitch
+- right_ankle_pitch
+- right_ankle_roll
+default_joint_pos:
+- 0.0
+- 0.01800413
+- -0.34048056
+- 0.84851125
+- -0.50803069
+- -0.01800413
+- 0.0
+- 0.01803552
+- -0.3536969
+- 0.87600948
+- -0.52231259
+- -0.01803552
+joint_limits:
+- - -0.2617993878
+  - 0.2617993878
+- - -0.5235987756
+  - 0.5235987756
+- - -0.7853981634
+  - 0.7853981634
+- - 0.0
+  - 1.570796327
+- - -0.5235987756
+  - 0.5235987756
+- - -0.5235987756
+  - 0.5235987756
+- - -0.2617993878
+  - 0.2617993878
+- - -0.5235987756
+  - 0.5235987756
+- - -0.7853981634
+  - 0.7853981634
+- - 0.0
+  - 1.570796327
+- - -0.5235987756
+  - 0.5235987756
+- - -0.5235987756
+  - 0.5235987756
+action_scale: 0.35
+action_clip: null
+policy_dt: 0.02
+gait_period: 0.8
+normalization: identity
+history: 0
+observation_terms:
+  joint_pos_rel:
+  - 0
+  - 12
+  joint_vel_rel:
+  - 12
+  - 24
+  last_action:
+  - 24
+  - 36

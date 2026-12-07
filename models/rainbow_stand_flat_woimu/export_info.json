@@ -1,0 +1,90 @@
+{
+  "checkpoint": "/home/booster/Desktop/vscode/DME_THUBO/THUBO_rl_mjlab/logs/RAINBOW/rainbow_stand_flat_woimu/2026-11-23_22-10-25_thubo_hotload_20261123_221022/model_100.pt",
+  "checkpoint_sha256": "0ec26ab2399700d0ea7a5dc6af6046a4402e0a040abb11bf1ea4edad6d954538",
+  "imu_enabled": false,
+  "observation_dim": 36,
+  "training_commit": "1ad0daff4a643fc006dd0b57152ed381d1673d83",
+  "training_worktree_status": " D AAAMigration/ARCHITECTURE.md\n M MUJOCO_LOG.TXT\n M dme_thubo/env_cfg.py\n M dme_thubo/rl_cfg.py\n M dme_thubo/robot.py\n D logs/rsl_rl/dme_thubo_flat_velocity/model_3500.pt\n D logs/rsl_rl/host_getup/thubo_hotload_20261112_163949/model_700.pt\n D meshes/left_ankle_pitch.stl\n D meshes/left_ankle_roll.stl\n D meshes/left_hip_pitch.stl\n D meshes/left_hip_roll.stl\n D meshes/left_hip_yaw.stl\n D meshes/left_knee_pitch.stl\n D meshes/pelvis.stl\n D meshes/right_ankle_pitch.stl\n D meshes/right_ankle_roll.stl\n D meshes/right_hip_pitch.stl\n D meshes/right_hip_roll.stl\n D meshes/right_hip_yaw.stl\n D meshes/right_knee_pitch.stl\n D mjcf/THUBO.xml\n M scripts/train_with_viser.py\n M src/tasks/standing/__init__.py\n M src/tasks/standing/config.py\n?? meshes/RAINBOW/\n?? meshes/THUBO/\n?? mjcf/RAINBOW/\n?? mjcf/THUBO/\n",
+  "training_torch_version": "unknown: not recorded in checkpoint; original environment unavailable",
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0",
+    "mjlab": "1.6.1",
+    "rsl-rl-lib": "5.4.2",
+    "numpy": "2.5.4"
+  },
+  "inspection": {
+    "keys": [
+      "actor_state_dict",
+      "critic_state_dict",
+      "optimizer_state_dict",
+      "iter",
+      "infos"
+    ],
+    "iteration": 100,
+    "actor": {
+      "distribution.std_param": [
+        12
+      ],
+      "mlp.0.weight": [
+        256,
+        36
+      ],
+      "mlp.0.bias": [
+        256
+      ],
+      "mlp.2.weight": [
+        128,
+        256
+      ],
+      "mlp.2.bias": [
+        128
+      ],
+      "mlp.4.weight": [
+        12,
+        128
+      ],
+      "mlp.4.bias": [
+        12
+      ]
+    },
+    "critic": {
+      "mlp.0.weight": [
+        256,
+        36
+      ],
+      "mlp.0.bias": [
+        256
+      ],
+      "mlp.2.weight": [
+        128,
+        256
+      ],
+      "mlp.2.bias": [
+        128
+      ],
+      "mlp.4.weight": [
+        1,
+        128
+      ],
+      "mlp.4.bias": [
+        1
+      ]
+    },
+    "infos": {
+      "env_state": {
+        "common_step_counter": 2424
+      }
+    }
+  },
+  "random_validation": {
+    "samples": 256,
+    "max_abs_error": 9.5367431640625e-07,
+    "mean_abs_error": 1.1786005416070111e-07
+  },
+  "latency_ms": {
+    "mean": 0.00651710992315202,
+    "p99": 0.007424309278576401
+  }
+}
