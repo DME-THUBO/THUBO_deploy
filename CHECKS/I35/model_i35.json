@@ -1,0 +1,69 @@
+{
+ "variant": "I35",
+ "source": "MODEL_I33 + L1_frame.stl / R1_frame.stl of GitHub tag RAINBOW2-I35-L1-R1",
+ "kinematics_identical_to_I33": true,
+ "total_mass_kg": [
+  2.8182,
+  2.8389
+ ],
+ "links": [
+  {
+   "body": "left_hip_yaw",
+   "item": "L1_frame",
+   "volume_cm3": [
+    64.28,
+    74.59
+   ],
+   "part_mass_kg": [
+    0.06436,
+    0.07468
+   ],
+   "link_mass_kg": [
+    0.14636,
+    0.15668
+   ],
+   "link_com_mm": [
+    [
+     11.17,
+     0.0,
+     -31.96
+    ],
+    [
+     10.79,
+     0.01,
+     -32.57
+    ]
+   ],
+   "basis": "new mesh volume x effective density of the I33 part (slicer mass / CAD volume)"
+  },
+  {
+   "body": "right_hip_yaw",
+   "item": "R1_frame",
+   "volume_cm3": [
+    64.28,
+    74.59
+   ],
+   "part_mass_kg": [
+    0.06433,
+    0.07464
+   ],
+   "link_mass_kg": [
+    0.14633,
+    0.15665
+   ],
+   "link_com_mm": [
+    [
+     11.17,
+     0.0,
+     -31.96
+    ],
+    [
+     10.79,
+     -0.01,
+     -32.58
+    ]
+   ],
+   "basis": "new mesh volume x effective density of the I33 part (slicer mass / CAD volume)"
+  }
+ ]
+}

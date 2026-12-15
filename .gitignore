@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# This PC only: settings (network address of the robot, last choices), desktop shortcut
+logikTHubo_settings.json
+*.lnk
+
+# Records of runs, simulation and robot
+LOGS/
+LOGS_ROBOT/
+
+# Calibration: backups of earlier zeros, and the IMU mounting file the tests write on the PC.
+# HARDWARE/calibration.json itself (IDs, directions, zeros of this robot) is kept.
+HARDWARE/calibration_backup*.json
+HARDWARE/calibration_before*.json
+HARDWARE/imu_mount.json
+
+# Design files, print projects and media: large, and not needed to run the robot
+CAD/
+A1_PROJECTS/
+STL/
+MP4/
+PREVIEW/
+
+# Motion tables of an experiment, not used by the program
+MOTION_I35_lift15_kp80/
+
+# Editors, OS
+.vscode/
+.idea/
+.claude/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,2119 @@
+{
+ "variant": "I33",
+ "model": "thubo_i33.xml",
+ "note": "Simulation only. imu = with IMU feedback (not on the robot yet), open = no feedback (how the robot runs), open_half_comp = open loop with load compensation 0.5 (panel default). cap = sustained torque limit N m. 115 mm was also planned and passed like 125 mm, but is not shipped: planned sole gap only 27 mm (13 mm while turning).",
+ "rows": [
+  {
+   "width_mm": 125,
+   "motion": "walk_forward",
+   "planned_foot_gap_mm": 37.0,
+   "hip_roll_deg": [
+    -4.9,
+    8.8
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.9,
+    -36.2,
+    41.2,
+    -37.4,
+    -8.8
+   ],
+   "joint_max_deg": [
+    0.0,
+    8.8,
+    -9.3,
+    63.7,
+    -12.8,
+    4.9
+   ],
+   "planned_torque_peak_Nm": [
+    0.28,
+    1.87,
+    0.61,
+    1.2,
+    0.35,
+    0.75
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.19,
+    "advance_m": 0.758,
+    "yaw_deg": -0.0,
+    "peak_hip_roll_Nm": 2.08,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 5.88,
+    "advance_m": 0.691,
+    "yaw_deg": -10.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 245
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.17,
+    "advance_m": 0.753,
+    "yaw_deg": -0.0,
+    "peak_hip_roll_Nm": 2.02,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.1,
+    "advance_m": 0.187,
+    "yaw_deg": 47.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 43
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 2.82,
+    "advance_m": 0.847,
+    "yaw_deg": -2.3,
+    "peak_hip_roll_Nm": 2.25,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.02,
+    "advance_m": 0.195,
+    "yaw_deg": -4.7,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 241
+   }
+  },
+  {
+   "width_mm": 125,
+   "motion": "walk_slow_first_trial",
+   "planned_foot_gap_mm": 37.0,
+   "hip_roll_deg": [
+    -5.8,
+    9.4
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -5.8,
+    -32.6,
+    41.0,
+    -34.7,
+    -9.4
+   ],
+   "joint_max_deg": [
+    0.0,
+    9.4,
+    -15.9,
+    62.9,
+    -18.7,
+    5.8
+   ],
+   "planned_torque_peak_Nm": [
+    0.11,
+    1.85,
+    0.27,
+    0.96,
+    0.2,
+    0.73
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.11,
+    "advance_m": 0.218,
+    "yaw_deg": -0.1,
+    "peak_hip_roll_Nm": 1.98,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 4.56,
+    "advance_m": 0.207,
+    "yaw_deg": 2.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 347
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.16,
+    "advance_m": 0.218,
+    "yaw_deg": -0.1,
+    "peak_hip_roll_Nm": 1.96,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.16,
+    "advance_m": 0.044,
+    "yaw_deg": -4.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 346
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 4.23,
+    "advance_m": 0.207,
+    "yaw_deg": 0.8,
+    "peak_hip_roll_Nm": 2.26,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.18,
+    "advance_m": 0.041,
+    "yaw_deg": -3.5,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 402
+   }
+  },
+  {
+   "width_mm": 125,
+   "motion": "step_in_place",
+   "planned_foot_gap_mm": 37.0,
+   "hip_roll_deg": [
+    -4.9,
+    8.8
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.9,
+    -30.8,
+    41.6,
+    -32.9,
+    -8.8
+   ],
+   "joint_max_deg": [
+    0.0,
+    8.8,
+    -19.6,
+    63.7,
+    -22.0,
+    4.9
+   ],
+   "planned_torque_peak_Nm": [
+    0.05,
+    1.87,
+    0.19,
+    0.9,
+    0.16,
+    0.75
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.12,
+    "advance_m": 0.0,
+    "yaw_deg": -0.0,
+    "peak_hip_roll_Nm": 2.1,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 5.21,
+    "advance_m": 0.047,
+    "yaw_deg": 3.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 188
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.12,
+    "advance_m": -0.001,
+    "yaw_deg": 0.0,
+    "peak_hip_roll_Nm": 2.04,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 5.12,
+    "advance_m": 0.022,
+    "yaw_deg": 1.6,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 421
+   },
+   "open_half_comp_cap2.45": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 2.58,
+    "advance_m": 0.032,
+    "yaw_deg": -4.6,
+    "peak_hip_roll_Nm": 2.31,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 4.87,
+    "advance_m": 0.03,
+    "yaw_deg": 0.6,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 392
+   }
+  },
+  {
+   "width_mm": 125,
+   "motion": "turn_left",
+   "planned_foot_gap_mm": 23.0,
+   "hip_roll_deg": [
+    -4.9,
+    8.8
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -4.0,
+    -4.9,
+    -30.8,
+    41.6,
+    -33.0,
+    -8.8
+   ],
+   "joint_max_deg": [
+    4.0,
+    8.8,
+    -19.5,
+    63.8,
+    -22.1,
+    4.9
+   ],
+   "planned_torque_peak_Nm": [
+    0.19,
+    1.85,
+    0.19,
+    0.98,
+    0.21,
+    0.76
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.14,
+    "advance_m": -0.048,
+    "yaw_deg": -0.2,
+    "peak_hip_roll_Nm": 2.1,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 3.87,
+    "advance_m": 0.063,
+    "yaw_deg": -10.6,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 242
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.17,
+    "advance_m": -0.05,
+    "yaw_deg": -0.1,
+    "peak_hip_roll_Nm": 2.0,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 5.55,
+    "advance_m": 0.047,
+    "yaw_deg": -24.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 314
+   },
+   "open_half_comp_cap2.45": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 2.44,
+    "advance_m": -0.014,
+    "yaw_deg": -3.8,
+    "peak_hip_roll_Nm": 2.33,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 6.22,
+    "advance_m": 0.085,
+    "yaw_deg": -21.5,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 500
+   }
+  },
+  {
+   "width_mm": 125,
+   "motion": "turn_right",
+   "planned_foot_gap_mm": 23.0,
+   "hip_roll_deg": [
+    -4.9,
+    8.8
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -4.0,
+    -4.9,
+    -31.0,
+    41.6,
+    -32.9,
+    -8.8
+   ],
+   "joint_max_deg": [
+    4.0,
+    8.8,
+    -19.6,
+    63.8,
+    -22.0,
+    4.9
+   ],
+   "planned_torque_peak_Nm": [
+    0.16,
+    1.88,
+    0.28,
+    0.97,
+    0.19,
+    0.75
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.13,
+    "advance_m": -0.049,
+    "yaw_deg": 0.3,
+    "peak_hip_roll_Nm": 2.15,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 3.8,
+    "advance_m": -0.023,
+    "yaw_deg": 7.4,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 227
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.13,
+    "advance_m": -0.051,
+    "yaw_deg": 0.2,
+    "peak_hip_roll_Nm": 1.97,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 5.34,
+    "advance_m": -0.033,
+    "yaw_deg": 23.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 206
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 2.71,
+    "advance_m": -0.046,
+    "yaw_deg": -0.9,
+    "peak_hip_roll_Nm": 2.37,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 5.36,
+    "advance_m": 0.036,
+    "yaw_deg": 21.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 330
+   }
+  },
+  {
+   "width_mm": 125,
+   "motion": "walk_backward",
+   "planned_foot_gap_mm": 37.0,
+   "hip_roll_deg": [
+    -4.9,
+    8.8
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.9,
+    -33.5,
+    41.5,
+    -35.6,
+    -8.8
+   ],
+   "joint_max_deg": [
+    0.0,
+    8.8,
+    -14.7,
+    63.7,
+    -17.6,
+    4.9
+   ],
+   "planned_torque_peak_Nm": [
+    0.17,
+    1.86,
+    0.32,
+    1.08,
+    0.27,
+    0.76
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.14,
+    "advance_m": -0.272,
+    "yaw_deg": 0.1,
+    "peak_hip_roll_Nm": 2.06,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 4.82,
+    "advance_m": -0.19,
+    "yaw_deg": 4.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 158
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.13,
+    "advance_m": -0.274,
+    "yaw_deg": 0.2,
+    "peak_hip_roll_Nm": 2.04,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.1,
+    "advance_m": -0.208,
+    "yaw_deg": -10.2,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 640
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 2.6,
+    "advance_m": -0.223,
+    "yaw_deg": -0.4,
+    "peak_hip_roll_Nm": 2.35,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.11,
+    "advance_m": -0.068,
+    "yaw_deg": 12.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 562
+   }
+  },
+  {
+   "width_mm": 135,
+   "motion": "walk_forward",
+   "planned_foot_gap_mm": 47.0,
+   "hip_roll_deg": [
+    -4.8,
+    10.6
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.8,
+    -35.5,
+    38.8,
+    -36.5,
+    -10.6
+   ],
+   "joint_max_deg": [
+    0.0,
+    10.6,
+    -8.8,
+    62.7,
+    -12.3,
+    4.8
+   ],
+   "planned_torque_peak_Nm": [
+    0.3,
+    1.92,
+    0.62,
+    1.2,
+    0.35,
+    0.76
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.21,
+    "advance_m": 0.762,
+    "yaw_deg": -0.4,
+    "peak_hip_roll_Nm": 2.16,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.25,
+    "advance_m": -0.176,
+    "yaw_deg": 27.7,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 165
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.19,
+    "advance_m": 0.754,
+    "yaw_deg": -0.3,
+    "peak_hip_roll_Nm": 2.04,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.02,
+    "advance_m": -0.201,
+    "yaw_deg": -30.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 248
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 2.71,
+    "advance_m": 0.83,
+    "yaw_deg": 4.0,
+    "peak_hip_roll_Nm": 2.31,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.14,
+    "advance_m": 0.209,
+    "yaw_deg": -16.8,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 209
+   }
+  },
+  {
+   "width_mm": 135,
+   "motion": "walk_slow_first_trial",
+   "planned_foot_gap_mm": 47.0,
+   "hip_roll_deg": [
+    -5.8,
+    11.2
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -5.8,
+    -31.9,
+    37.8,
+    -33.7,
+    -11.2
+   ],
+   "joint_max_deg": [
+    0.0,
+    11.2,
+    -15.1,
+    61.5,
+    -18.1,
+    5.8
+   ],
+   "planned_torque_peak_Nm": [
+    0.12,
+    1.9,
+    0.27,
+    0.96,
+    0.2,
+    0.74
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.11,
+    "advance_m": 0.218,
+    "yaw_deg": -0.1,
+    "peak_hip_roll_Nm": 2.09,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.02,
+    "advance_m": -0.107,
+    "yaw_deg": 1.4,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 203
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.13,
+    "advance_m": 0.217,
+    "yaw_deg": -0.1,
+    "peak_hip_roll_Nm": 1.98,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.1,
+    "advance_m": 0.079,
+    "yaw_deg": -5.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 320
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 3.35,
+    "advance_m": 0.23,
+    "yaw_deg": 0.5,
+    "peak_hip_roll_Nm": 2.34,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.23,
+    "advance_m": 0.063,
+    "yaw_deg": -2.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 349
+   }
+  },
+  {
+   "width_mm": 135,
+   "motion": "step_in_place",
+   "planned_foot_gap_mm": 47.0,
+   "hip_roll_deg": [
+    -4.8,
+    10.6
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.8,
+    -30.3,
+    38.7,
+    -32.4,
+    -10.6
+   ],
+   "joint_max_deg": [
+    0.0,
+    10.6,
+    -18.1,
+    62.6,
+    -20.6,
+    4.8
+   ],
+   "planned_torque_peak_Nm": [
+    0.05,
+    1.91,
+    0.19,
+    0.9,
+    0.17,
+    0.77
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.16,
+    "advance_m": 0.0,
+    "yaw_deg": 0.0,
+    "peak_hip_roll_Nm": 2.16,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 12.34,
+    "advance_m": 0.035,
+    "yaw_deg": 1.5,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 624
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.13,
+    "advance_m": -0.001,
+    "yaw_deg": -0.0,
+    "peak_hip_roll_Nm": 2.06,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.16,
+    "advance_m": 0.012,
+    "yaw_deg": -1.6,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 1267
+   },
+   "open_half_comp_cap2.45": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 3.45,
+    "advance_m": 0.031,
+    "yaw_deg": -1.5,
+    "peak_hip_roll_Nm": 2.44,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.07,
+    "advance_m": 0.002,
+    "yaw_deg": -0.8,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 927
+   }
+  },
+  {
+   "width_mm": 135,
+   "motion": "turn_left",
+   "planned_foot_gap_mm": 32.9,
+   "hip_roll_deg": [
+    -4.8,
+    10.6
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -4.0,
+    -4.8,
+    -30.3,
+    38.7,
+    -32.5,
+    -10.6
+   ],
+   "joint_max_deg": [
+    4.0,
+    10.6,
+    -18.0,
+    62.7,
+    -20.7,
+    4.8
+   ],
+   "planned_torque_peak_Nm": [
+    0.2,
+    1.9,
+    0.2,
+    0.98,
+    0.21,
+    0.77
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.13,
+    "advance_m": -0.05,
+    "yaw_deg": -0.1,
+    "peak_hip_roll_Nm": 2.03,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 4.61,
+    "advance_m": 0.09,
+    "yaw_deg": -16.7,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 113
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.13,
+    "advance_m": -0.051,
+    "yaw_deg": -0.1,
+    "peak_hip_roll_Nm": 2.02,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 5.42,
+    "advance_m": 0.056,
+    "yaw_deg": -24.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 593
+   },
+   "open_half_comp_cap2.45": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 3.06,
+    "advance_m": -0.017,
+    "yaw_deg": -4.8,
+    "peak_hip_roll_Nm": 2.32,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 4.86,
+    "advance_m": 0.03,
+    "yaw_deg": -18.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 242
+   }
+  },
+  {
+   "width_mm": 135,
+   "motion": "turn_right",
+   "planned_foot_gap_mm": 32.9,
+   "hip_roll_deg": [
+    -4.8,
+    10.6
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -4.0,
+    -4.8,
+    -30.4,
+    38.7,
+    -32.3,
+    -10.6
+   ],
+   "joint_max_deg": [
+    4.0,
+    10.6,
+    -18.1,
+    62.7,
+    -20.6,
+    4.8
+   ],
+   "planned_torque_peak_Nm": [
+    0.17,
+    1.92,
+    0.29,
+    0.98,
+    0.19,
+    0.77
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.12,
+    "advance_m": -0.05,
+    "yaw_deg": 0.2,
+    "peak_hip_roll_Nm": 2.12,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.04,
+    "advance_m": -0.077,
+    "yaw_deg": 68.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 768
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.12,
+    "advance_m": -0.051,
+    "yaw_deg": 0.1,
+    "peak_hip_roll_Nm": 2.05,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 13.77,
+    "advance_m": 0.043,
+    "yaw_deg": 49.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 782
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 3.14,
+    "advance_m": -0.051,
+    "yaw_deg": -0.3,
+    "peak_hip_roll_Nm": 2.43,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 4.82,
+    "advance_m": -0.022,
+    "yaw_deg": 10.2,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 516
+   }
+  },
+  {
+   "width_mm": 135,
+   "motion": "walk_backward",
+   "planned_foot_gap_mm": 47.0,
+   "hip_roll_deg": [
+    -4.8,
+    10.6
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.8,
+    -32.6,
+    38.6,
+    -35.0,
+    -10.6
+   ],
+   "joint_max_deg": [
+    0.0,
+    10.6,
+    -14.2,
+    62.6,
+    -17.2,
+    4.8
+   ],
+   "planned_torque_peak_Nm": [
+    0.18,
+    1.91,
+    0.32,
+    1.09,
+    0.27,
+    0.77
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.13,
+    "advance_m": -0.272,
+    "yaw_deg": 0.0,
+    "peak_hip_roll_Nm": 2.06,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.04,
+    "advance_m": -0.084,
+    "yaw_deg": 5.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 331
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.14,
+    "advance_m": -0.274,
+    "yaw_deg": 0.1,
+    "peak_hip_roll_Nm": 2.05,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.16,
+    "advance_m": -0.292,
+    "yaw_deg": 4.8,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 260
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 3.45,
+    "advance_m": -0.244,
+    "yaw_deg": -0.9,
+    "peak_hip_roll_Nm": 2.39,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 4.38,
+    "advance_m": -0.266,
+    "yaw_deg": 2.6,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 168
+   }
+  },
+  {
+   "width_mm": 145,
+   "motion": "walk_forward",
+   "planned_foot_gap_mm": 57.0,
+   "hip_roll_deg": [
+    -4.7,
+    12.3
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.7,
+    -34.8,
+    35.0,
+    -35.4,
+    -12.3
+   ],
+   "joint_max_deg": [
+    0.0,
+    12.3,
+    -8.1,
+    61.3,
+    -11.7,
+    4.7
+   ],
+   "planned_torque_peak_Nm": [
+    0.32,
+    1.96,
+    0.62,
+    1.21,
+    0.35,
+    0.78
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.15,
+    "advance_m": 0.753,
+    "yaw_deg": -0.2,
+    "peak_hip_roll_Nm": 2.2,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.04,
+    "advance_m": 0.039,
+    "yaw_deg": 11.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 167
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.21,
+    "advance_m": 0.755,
+    "yaw_deg": 0.1,
+    "peak_hip_roll_Nm": 2.14,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.02,
+    "advance_m": -0.051,
+    "yaw_deg": 6.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 106
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 3.0,
+    "advance_m": 0.789,
+    "yaw_deg": -0.2,
+    "peak_hip_roll_Nm": 2.34,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.06,
+    "advance_m": 0.051,
+    "yaw_deg": -7.4,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 172
+   }
+  },
+  {
+   "width_mm": 145,
+   "motion": "walk_slow_first_trial",
+   "planned_foot_gap_mm": 57.0,
+   "hip_roll_deg": [
+    -5.8,
+    13.0
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -5.8,
+    -30.9,
+    33.8,
+    -32.5,
+    -13.0
+   ],
+   "joint_max_deg": [
+    0.0,
+    13.0,
+    -14.1,
+    59.8,
+    -17.4,
+    5.8
+   ],
+   "planned_torque_peak_Nm": [
+    0.13,
+    1.94,
+    0.27,
+    0.97,
+    0.21,
+    0.76
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.11,
+    "advance_m": 0.217,
+    "yaw_deg": 0.1,
+    "peak_hip_roll_Nm": 2.1,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.29,
+    "advance_m": 0.068,
+    "yaw_deg": -1.5,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 271
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.16,
+    "advance_m": 0.217,
+    "yaw_deg": -0.1,
+    "peak_hip_roll_Nm": 2.1,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.21,
+    "advance_m": 0.063,
+    "yaw_deg": -2.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 275
+   },
+   "open_half_comp_cap2.45": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.12,
+    "advance_m": 0.221,
+    "yaw_deg": -0.5,
+    "peak_hip_roll_Nm": 2.45,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.02,
+    "advance_m": 0.06,
+    "yaw_deg": -2.5,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 303
+   }
+  },
+  {
+   "width_mm": 145,
+   "motion": "step_in_place",
+   "planned_foot_gap_mm": 57.0,
+   "hip_roll_deg": [
+    -4.7,
+    12.3
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.7,
+    -29.6,
+    35.0,
+    -31.7,
+    -12.3
+   ],
+   "joint_max_deg": [
+    0.0,
+    12.3,
+    -16.2,
+    61.3,
+    -18.8,
+    4.7
+   ],
+   "planned_torque_peak_Nm": [
+    0.06,
+    1.96,
+    0.19,
+    0.91,
+    0.17,
+    0.78
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.13,
+    "advance_m": 0.0,
+    "yaw_deg": -0.2,
+    "peak_hip_roll_Nm": 2.25,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.03,
+    "advance_m": 0.033,
+    "yaw_deg": 1.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 581
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.16,
+    "advance_m": -0.0,
+    "yaw_deg": -0.1,
+    "peak_hip_roll_Nm": 2.13,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.07,
+    "advance_m": 0.042,
+    "yaw_deg": 1.9,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 929
+   },
+   "open_half_comp_cap2.45": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 3.9,
+    "advance_m": 0.03,
+    "yaw_deg": 2.5,
+    "peak_hip_roll_Nm": 2.45,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.25,
+    "advance_m": 0.007,
+    "yaw_deg": 0.2,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 503
+   }
+  },
+  {
+   "width_mm": 145,
+   "motion": "turn_left",
+   "planned_foot_gap_mm": 42.9,
+   "hip_roll_deg": [
+    -4.7,
+    12.3
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -4.0,
+    -4.7,
+    -29.6,
+    35.0,
+    -31.8,
+    -12.3
+   ],
+   "joint_max_deg": [
+    4.0,
+    12.3,
+    -16.1,
+    61.4,
+    -18.9,
+    4.7
+   ],
+   "planned_torque_peak_Nm": [
+    0.22,
+    1.94,
+    0.21,
+    0.99,
+    0.21,
+    0.79
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.13,
+    "advance_m": -0.05,
+    "yaw_deg": -0.4,
+    "peak_hip_roll_Nm": 2.13,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.27,
+    "advance_m": -0.308,
+    "yaw_deg": -12.6,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 426
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.21,
+    "advance_m": -0.051,
+    "yaw_deg": -0.4,
+    "peak_hip_roll_Nm": 2.16,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.14,
+    "advance_m": 0.053,
+    "yaw_deg": -88.2,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 412
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 3.49,
+    "advance_m": -0.034,
+    "yaw_deg": -5.1,
+    "peak_hip_roll_Nm": 2.45,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.02,
+    "advance_m": -0.207,
+    "yaw_deg": -40.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 451
+   }
+  },
+  {
+   "width_mm": 145,
+   "motion": "turn_right",
+   "planned_foot_gap_mm": 42.9,
+   "hip_roll_deg": [
+    -4.7,
+    12.3
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -4.0,
+    -4.7,
+    -29.7,
+    34.9,
+    -31.7,
+    -12.3
+   ],
+   "joint_max_deg": [
+    4.0,
+    12.3,
+    -16.2,
+    61.4,
+    -18.7,
+    4.7
+   ],
+   "planned_torque_peak_Nm": [
+    0.19,
+    1.97,
+    0.3,
+    0.99,
+    0.19,
+    0.78
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.13,
+    "advance_m": -0.048,
+    "yaw_deg": 0.3,
+    "peak_hip_roll_Nm": 2.15,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.34,
+    "advance_m": 0.053,
+    "yaw_deg": 92.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 506
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.16,
+    "advance_m": -0.05,
+    "yaw_deg": 0.2,
+    "peak_hip_roll_Nm": 2.11,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.05,
+    "advance_m": -0.14,
+    "yaw_deg": 55.5,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 1018
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 3.99,
+    "advance_m": -0.03,
+    "yaw_deg": 6.8,
+    "peak_hip_roll_Nm": 2.45,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.22,
+    "advance_m": 0.143,
+    "yaw_deg": 53.8,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 374
+   }
+  },
+  {
+   "width_mm": 145,
+   "motion": "walk_backward",
+   "planned_foot_gap_mm": 57.0,
+   "hip_roll_deg": [
+    -4.7,
+    12.3
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.7,
+    -31.5,
+    34.9,
+    -34.3,
+    -12.3
+   ],
+   "joint_max_deg": [
+    0.0,
+    12.3,
+    -13.6,
+    61.3,
+    -16.6,
+    4.7
+   ],
+   "planned_torque_peak_Nm": [
+    0.2,
+    1.96,
+    0.32,
+    1.09,
+    0.27,
+    0.78
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.15,
+    "advance_m": -0.27,
+    "yaw_deg": 0.0,
+    "peak_hip_roll_Nm": 2.21,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.09,
+    "advance_m": -0.25,
+    "yaw_deg": 26.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 133
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.17,
+    "advance_m": -0.273,
+    "yaw_deg": 0.0,
+    "peak_hip_roll_Nm": 2.1,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.08,
+    "advance_m": -0.289,
+    "yaw_deg": -3.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 159
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 3.86,
+    "advance_m": -0.209,
+    "yaw_deg": 4.8,
+    "peak_hip_roll_Nm": 2.42,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.04,
+    "advance_m": -0.242,
+    "yaw_deg": -27.6,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 164
+   }
+  },
+  {
+   "width_mm": 155,
+   "motion": "walk_forward",
+   "planned_foot_gap_mm": 67.0,
+   "hip_roll_deg": [
+    -4.6,
+    14.0
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.6,
+    -33.9,
+    30.2,
+    -34.4,
+    -14.0
+   ],
+   "joint_max_deg": [
+    0.0,
+    14.0,
+    -7.3,
+    59.7,
+    -11.0,
+    4.6
+   ],
+   "planned_torque_peak_Nm": [
+    0.34,
+    2.01,
+    0.62,
+    1.21,
+    0.35,
+    0.8
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.23,
+    "advance_m": 0.768,
+    "yaw_deg": -0.3,
+    "peak_hip_roll_Nm": 2.23,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.25,
+    "advance_m": -0.199,
+    "yaw_deg": -11.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 56
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.18,
+    "advance_m": 0.754,
+    "yaw_deg": 1.3,
+    "peak_hip_roll_Nm": 2.16,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.08,
+    "advance_m": -0.158,
+    "yaw_deg": -24.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 119
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 3.63,
+    "advance_m": 0.81,
+    "yaw_deg": 7.4,
+    "peak_hip_roll_Nm": 2.35,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.16,
+    "advance_m": 0.155,
+    "yaw_deg": -10.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 154
+   }
+  },
+  {
+   "width_mm": 155,
+   "motion": "walk_slow_first_trial",
+   "planned_foot_gap_mm": 67.0,
+   "hip_roll_deg": [
+    -5.8,
+    14.8
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -5.8,
+    -29.8,
+    28.4,
+    -31.0,
+    -14.8
+   ],
+   "joint_max_deg": [
+    0.0,
+    14.8,
+    -12.9,
+    57.7,
+    -15.4,
+    5.8
+   ],
+   "planned_torque_peak_Nm": [
+    0.14,
+    1.99,
+    0.27,
+    0.97,
+    0.21,
+    0.78
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.12,
+    "advance_m": 0.217,
+    "yaw_deg": 0.1,
+    "peak_hip_roll_Nm": 2.15,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.13,
+    "advance_m": -0.126,
+    "yaw_deg": -17.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 197
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.16,
+    "advance_m": 0.217,
+    "yaw_deg": -0.2,
+    "peak_hip_roll_Nm": 2.1,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.08,
+    "advance_m": 0.064,
+    "yaw_deg": -1.5,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 273
+   },
+   "open_half_comp_cap2.45": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.12,
+    "advance_m": 0.186,
+    "yaw_deg": -4.9,
+    "peak_hip_roll_Nm": 2.45,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.24,
+    "advance_m": 0.095,
+    "yaw_deg": 7.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 288
+   }
+  },
+  {
+   "width_mm": 155,
+   "motion": "step_in_place",
+   "planned_foot_gap_mm": 67.0,
+   "hip_roll_deg": [
+    -4.6,
+    14.1
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.6,
+    -28.8,
+    30.1,
+    -30.9,
+    -14.1
+   ],
+   "joint_max_deg": [
+    0.0,
+    14.1,
+    -13.7,
+    59.7,
+    -16.5,
+    4.6
+   ],
+   "planned_torque_peak_Nm": [
+    0.07,
+    2.01,
+    0.19,
+    0.92,
+    0.17,
+    0.8
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.2,
+    "advance_m": 0.001,
+    "yaw_deg": -0.0,
+    "peak_hip_roll_Nm": 2.35,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.3,
+    "advance_m": 0.015,
+    "yaw_deg": 0.2,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 304
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.19,
+    "advance_m": -0.0,
+    "yaw_deg": 0.0,
+    "peak_hip_roll_Nm": 2.18,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.31,
+    "advance_m": 0.01,
+    "yaw_deg": 0.3,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 317
+   },
+   "open_half_comp_cap2.45": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 4.96,
+    "advance_m": 0.047,
+    "yaw_deg": -1.2,
+    "peak_hip_roll_Nm": 2.45,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.18,
+    "advance_m": 0.016,
+    "yaw_deg": 1.6,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 245
+   }
+  },
+  {
+   "width_mm": 155,
+   "motion": "turn_left",
+   "planned_foot_gap_mm": 52.9,
+   "hip_roll_deg": [
+    -4.6,
+    14.0
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -4.0,
+    -4.6,
+    -28.8,
+    30.1,
+    -31.1,
+    -14.0
+   ],
+   "joint_max_deg": [
+    4.0,
+    14.0,
+    -13.6,
+    59.8,
+    -16.5,
+    4.6
+   ],
+   "planned_torque_peak_Nm": [
+    0.23,
+    1.99,
+    0.22,
+    0.99,
+    0.22,
+    0.8
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.14,
+    "advance_m": -0.048,
+    "yaw_deg": -0.2,
+    "peak_hip_roll_Nm": 2.23,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.23,
+    "advance_m": 0.006,
+    "yaw_deg": -97.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 398
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.14,
+    "advance_m": -0.051,
+    "yaw_deg": -0.4,
+    "peak_hip_roll_Nm": 2.14,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.3,
+    "advance_m": 0.186,
+    "yaw_deg": -73.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 398
+   },
+   "open_half_comp_cap2.45": {
+    "passed": false,
+    "fell": false,
+    "tilt_deg": 4.08,
+    "advance_m": -0.014,
+    "yaw_deg": -7.7,
+    "peak_hip_roll_Nm": 2.45,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.27,
+    "advance_m": 0.055,
+    "yaw_deg": -90.0,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 336
+   }
+  },
+  {
+   "width_mm": 155,
+   "motion": "turn_right",
+   "planned_foot_gap_mm": 52.9,
+   "hip_roll_deg": [
+    -4.7,
+    14.1
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -4.0,
+    -4.7,
+    -28.9,
+    30.1,
+    -31.0,
+    -14.1
+   ],
+   "joint_max_deg": [
+    4.0,
+    14.1,
+    -13.7,
+    59.9,
+    -16.4,
+    4.7
+   ],
+   "planned_torque_peak_Nm": [
+    0.2,
+    2.01,
+    0.31,
+    0.99,
+    0.2,
+    0.79
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.14,
+    "advance_m": -0.048,
+    "yaw_deg": 0.2,
+    "peak_hip_roll_Nm": 2.28,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.32,
+    "advance_m": -0.149,
+    "yaw_deg": 64.4,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 194
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.16,
+    "advance_m": -0.051,
+    "yaw_deg": 0.5,
+    "peak_hip_roll_Nm": 2.15,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.29,
+    "advance_m": 0.027,
+    "yaw_deg": 85.9,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 333
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 4.2,
+    "advance_m": -0.042,
+    "yaw_deg": 5.4,
+    "peak_hip_roll_Nm": 2.45,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.08,
+    "advance_m": 0.071,
+    "yaw_deg": 78.5,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 180
+   }
+  },
+  {
+   "width_mm": 155,
+   "motion": "walk_backward",
+   "planned_foot_gap_mm": 67.0,
+   "hip_roll_deg": [
+    -4.6,
+    14.1
+   ],
+   "command_in_range": true,
+   "joint_min_deg": [
+    -0.0,
+    -4.6,
+    -30.6,
+    30.0,
+    -33.4,
+    -14.1
+   ],
+   "joint_max_deg": [
+    0.0,
+    14.1,
+    -12.8,
+    59.7,
+    -15.7,
+    4.6
+   ],
+   "planned_torque_peak_Nm": [
+    0.21,
+    2.0,
+    0.32,
+    1.09,
+    0.27,
+    0.8
+   ],
+   "imu_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.2,
+    "advance_m": -0.273,
+    "yaw_deg": -0.1,
+    "peak_hip_roll_Nm": 2.23,
+    "self_contact": 0
+   },
+   "imu_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.22,
+    "advance_m": -0.069,
+    "yaw_deg": 6.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 241
+   },
+   "open_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 0.19,
+    "advance_m": -0.274,
+    "yaw_deg": 0.1,
+    "peak_hip_roll_Nm": 2.16,
+    "self_contact": 0
+   },
+   "open_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.05,
+    "advance_m": -0.057,
+    "yaw_deg": -19.8,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 140
+   },
+   "open_half_comp_cap2.45": {
+    "passed": true,
+    "fell": false,
+    "tilt_deg": 3.79,
+    "advance_m": -0.209,
+    "yaw_deg": 8.1,
+    "peak_hip_roll_Nm": 2.45,
+    "self_contact": 0
+   },
+   "open_half_comp_cap1.4": {
+    "passed": false,
+    "fell": true,
+    "tilt_deg": 40.35,
+    "advance_m": -0.204,
+    "yaw_deg": 37.1,
+    "peak_hip_roll_Nm": 1.4,
+    "self_contact": 122
+   }
+  }
+ ]
+}

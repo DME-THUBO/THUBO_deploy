@@ -1,0 +1,235 @@
+[
+ {
+  "body": "pelvis",
+  "item": "P0_I30",
+  "mass_kg": 0.2709,
+  "basis": "CAD volume x effective density",
+  "volume_cm3": 252.0
+ },
+ {
+  "body": "pelvis",
+  "item": "B1_OrangePi5_tray",
+  "mass_kg": 0.05895,
+  "basis": "slicer body mass",
+  "volume_cm3": 54.77
+ },
+ {
+  "body": "pelvis",
+  "item": "N1_front_nameplate",
+  "mass_kg": 0.01965,
+  "basis": "CAD volume x effective density",
+  "volume_cm3": 18.28
+ },
+ {
+  "body": "pelvis",
+  "item": "L1_hip_yaw_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "pelvis",
+  "item": "R1_hip_yaw_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "pelvis",
+  "item": "orange_pi5_board_standoffs_heatsink",
+  "mass_kg": 0.075,
+  "basis": "assumed payload",
+  "centre_mm": [
+   -6,
+   0,
+   562
+  ]
+ },
+ {
+  "body": "pelvis",
+  "item": "servo_bus_adapter_dcdc",
+  "mass_kg": 0.04,
+  "basis": "assumed payload",
+  "centre_mm": [
+   -70,
+   0,
+   505
+  ]
+ },
+ {
+  "body": "pelvis",
+  "item": "wiring",
+  "mass_kg": 0.08,
+  "basis": "assumed payload",
+  "centre_mm": [
+   -10,
+   0,
+   500
+  ]
+ },
+ {
+  "body": "pelvis",
+  "item": "battery_3S",
+  "mass_kg": 0.3,
+  "basis": "assumed payload",
+  "centre_mm": [
+   -10,
+   0,
+   590
+  ]
+ },
+ {
+  "body": "left_hip_yaw",
+  "item": "L1_frame",
+  "mass_kg": 0.06079,
+  "basis": "slicer body mass",
+  "volume_cm3": 56.59
+ },
+ {
+  "body": "left_hip_yaw",
+  "item": "L2_hip_roll_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "left_hip_roll",
+  "item": "L2_frame",
+  "mass_kg": 0.06072,
+  "basis": "slicer body mass",
+  "volume_cm3": 58.41
+ },
+ {
+  "body": "left_hip_roll",
+  "item": "L3_hip_pitch_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "left_hip_pitch",
+  "item": "L3_frame",
+  "mass_kg": 0.06714,
+  "basis": "slicer body mass",
+  "volume_cm3": 65.12
+ },
+ {
+  "body": "left_hip_pitch",
+  "item": "L4_knee_pitch_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "left_knee_pitch",
+  "item": "L4_frame",
+  "mass_kg": 0.06714,
+  "basis": "slicer body mass",
+  "volume_cm3": 65.12
+ },
+ {
+  "body": "left_knee_pitch",
+  "item": "L5_ankle_pitch_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "left_ankle_pitch",
+  "item": "L5_frame",
+  "mass_kg": 0.05699,
+  "basis": "slicer body mass",
+  "volume_cm3": 55.26
+ },
+ {
+  "body": "left_ankle_pitch",
+  "item": "L6_ankle_roll_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "left_ankle_roll",
+  "item": "L6_integrated_frame",
+  "mass_kg": 0.0925,
+  "basis": "slicer body mass",
+  "volume_cm3": 94.03
+ },
+ {
+  "body": "left_ankle_roll",
+  "item": "rubber_sole",
+  "mass_kg": 0.0338,
+  "basis": "estimate"
+ },
+ {
+  "body": "right_hip_yaw",
+  "item": "R1_frame",
+  "mass_kg": 0.06092,
+  "basis": "slicer body mass",
+  "volume_cm3": 56.59
+ },
+ {
+  "body": "right_hip_yaw",
+  "item": "R2_hip_roll_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "right_hip_roll",
+  "item": "R2_frame",
+  "mass_kg": 0.06072,
+  "basis": "slicer body mass",
+  "volume_cm3": 58.41
+ },
+ {
+  "body": "right_hip_roll",
+  "item": "R3_hip_pitch_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "right_hip_pitch",
+  "item": "R3_frame",
+  "mass_kg": 0.06705,
+  "basis": "slicer body mass",
+  "volume_cm3": 65.12
+ },
+ {
+  "body": "right_hip_pitch",
+  "item": "R4_knee_pitch_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "right_knee_pitch",
+  "item": "R4_frame",
+  "mass_kg": 0.06705,
+  "basis": "slicer body mass",
+  "volume_cm3": 65.12
+ },
+ {
+  "body": "right_knee_pitch",
+  "item": "R5_ankle_pitch_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "right_ankle_pitch",
+  "item": "R5_frame",
+  "mass_kg": 0.05705,
+  "basis": "slicer body mass",
+  "volume_cm3": 55.26
+ },
+ {
+  "body": "right_ankle_pitch",
+  "item": "R6_ankle_roll_motor",
+  "mass_kg": 0.08199999999999999,
+  "basis": "data sheet 74.5 g + horn/screws estimate"
+ },
+ {
+  "body": "right_ankle_roll",
+  "item": "R6_integrated_frame",
+  "mass_kg": 0.09248,
+  "basis": "slicer body mass",
+  "volume_cm3": 94.03
+ },
+ {
+  "body": "right_ankle_roll",
+  "item": "rubber_sole",
+  "mass_kg": 0.0338,
+  "basis": "estimate"
+ }
+]
