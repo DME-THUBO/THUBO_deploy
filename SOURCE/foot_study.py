@@ -6,6 +6,7 @@ errors the real robot has (zeros off, heavier trunk, softer servo, slippery floo
     python SOURCE/foot_study.py wide                   # outer side 72 - 90 mm            -> foot_study_wide.json
     python SOURCE/foot_study.py final [n]              # the outlines in PICK, the best n of the grids, the feet that exist: six motions, 60 sets of errors each -> foot_study_final.json
     python SOURCE/foot_study.py length                 # heel 60 - 90 mm, toe 100 / 115 mm  -> foot_study_length.json
+    python SOURCE/foot_study.py ribs                   # the chosen outline with the weight of its ribs -> foot_study_ribs.json
     python SOURCE/foot_study.py tune                   # inner edge, foot spacing, zmp_in for outer 80 / heel 80 -> foot_study_tune.json
 
 An outline is (inner, outer, cut): the sole edge towards the other foot and the outer edge, both from the leg's centre
@@ -17,7 +18,7 @@ The model is MODEL_I35 with the foot's contact, collision shape and inertia repl
   floor contact   a small sphere at every corner of the outline (a flat rigid sole on a flat floor is carried by its
                   corners; the box of the normal model does the same with four). The rounded corners (R8) are not in it.
   foot to foot    the outline as a convex prism (sole plate + rubber) and a box for the bracket above it
-  inertia         the I39 link with the plate and rubber of the I39 outline taken out and those of this outline put in
+  inertia         the I39 link (I39_LINK) with the plate and rubber of the I39 outline taken out and those of this outline put in
 Every outline gets tables planned for its own model (thubo_walk.plan, the settings of make_widths.py) and is then
 walked with the servo of the robot's logs, with the IMU feedback at the panel's default gain (0.5).
 
@@ -34,6 +35,7 @@ Result (2026-12-15), pass rate jig / hand over six motions x 60 sets of errors:
   I38 sole 88 mm (inner 44, outer 44), spacing 125, zmp_in 22        0.57 / 0.19
   I39 (inner 28, outer 48), spacing 125, zmp_in 22                   0.73 / 0.59
   inner 28, outer 80, heel 80, toe 100, spacing 125, zmp_in 26       0.96 / 0.96      -> the I40 foot (CAD/I40_foot)
+  the same with the weight of the part's 12 ribs ('ribs', 2026-12-16) 0.96 / 0.94
 More outer side than 80 mm, more heel than 80 mm and a longer toe gained nothing; every failure seen was a weak hip
 (low torque limit) letting the lifted foot swing in, or the robot tipping outward or over its heel.
 """
@@ -54,6 +56,11 @@ TOP = 22.                                                     # top of the brack
 PLATE, RUBBER = .0999 / 118072., 1.2e-6                       # kg/mm3: the printed part as sliced (I38), the rubber sheet
 CUTS = {'none': ((0., 0.), (0., 0.)), 'mid': ((45., 18.), (20., 10.)), 'big': ((60., 24.), (35., 16.))}      # inner front corner, inner rear corner: along the foot, across
 I39 = dict(inner=28., outer=48., cut='mid')
+# The foot link (part + rubber) as it was in MODEL_I35 with the I39 feet (commit 4c38a1b): every outline's inertia is built
+# from this, whatever feet the model has today. (Reading it from the model went wrong once the model got the I40 feet:
+# the runs 'ribs' and foot_loads.py of 2026-12-15 had feet 50 - 80 g too heavy and were repeated.)
+I39_LINK = dict(mass=.11955183791215368, com=(.021131038947108986, .006349428339105093, -.044818403132079715),
+                inertia=((8.6724602033577e-05, -1.3830342918430368e-06, -1.1975481390661265e-05), (-1.3830342918430368e-06, .00019501733208795443, 8.67795520040894e-06), (-1.1975481390661265e-05, 8.67795520040894e-06, .00019476826115736608)))
 PICK = ((30., 72., 'mid', 125., 24.), (30., 72., 'big', 125., 24.), (26., 72., 'mid', 125., 24.), (30., 80., 'mid', 125., 24.), (30., 80., 'mid', 135., 28.), (34., 80., 'mid', 135., 28.),
         (34., 72., 'big', 135., 28.), (30., 64., 'mid', 125., 24.), (30., 60., 'big', 125., 24.), (38., 60., 'big', 125., 24.))
 KP, KD, LIFT = 60., 1.68, .025                                # the servo and the swing height the I35 tables are built for
@@ -63,7 +70,8 @@ SHORT = {'walk_forward': dict(n_steps=12, step=.03), 'turn_left': dict(n_steps=8
 LONG = {'walk_forward': dict(n_steps=20, step=.03), 'walk_slow_first_trial': dict(n_steps=12, step=.02, t_step=.6), 'step_in_place': dict(n_steps=12, step=0.),
         'turn_left': dict(n_steps=12, step=0., turn=np.deg2rad(8)), 'turn_right': dict(n_steps=12, step=0., turn=-np.deg2rad(8)), 'walk_backward': dict(n_steps=12, step=-.025)}
 LEVELS = ('jig', 'hand')
-FOOT = ('inner', 'outer', 'cut', 'heel', 'toe')
+RIBS_G = (0., 8., 39.)                                      # grams that bring the foot link to: the bare plate (162 g, as in 'tune'), the I40 part with its first ribs (170 g), with those of revision 2 (201 g)
+FOOT = ('inner', 'outer', 'cut', 'heel', 'toe', 'ribs_g')      # ribs_g: grams of ribs standing on the plate (spread over the outline, 14 mm high)
 # inner, outer, cut, foot spacing, zmp_in (mm), and how far inside the inner edge zmp_in has to stay
 GRID = {'screen': ((26., 30., 34., 38., 42., 46., 50.), (44., 52., 60.), tuple(CUTS), (115., 125., 135., 145., 155.), (0., 8., 16., 24.), 4.),
         'refine': ((26., 30., 34., 38.), (56., 64., 72.), ('mid', 'big'), (115., 125., 135.), (20., 24., 28., 32.), 2.),     # around the best of the screen, which lay on its edge (outer 60, zmp_in 24)
@@ -98,13 +106,15 @@ def about_origin(m, c, I):
 
 def model_xml(foot):
     """MODEL_I35 with this foot, as text: no pictures (the drawn meshes carry no mass and touch nothing)."""
-    xml = (BASE / 'thubo_i35.xml').read_text(encoding='utf8'); mp = json.loads((BASE / 'mass_properties.json').read_text(encoding='utf8')); hulls = ''
+    xml = (BASE / 'thubo_i35.xml').read_text(encoding='utf8'); hulls = ''
     xml = re.sub(r'<geom class="vis"[^>]*/>\s*', '', xml); xml = re.sub(r'<mesh name="[^"]*" file="[^"]*"[^>]*/>\s*', '', xml); assert 'file=' not in xml.split('<worldbody>')[0].replace('texture', '')
     for s, side in (('L', 'left'), ('R', 'right')):
-        body = f'{side}_ankle_roll'; poly = outline(s, foot); ref = outline(s, I39); B = mp[body]; m0, c0 = B['mass'], np.array(B['com']); Io = about_origin(m0, c0, np.array(B['inertia'])); S = m0 * c0
+        body = f'{side}_ankle_roll'; poly = outline(s, foot); ref = outline(s, I39); mir = np.diag([1., 1. if s == 'L' else -1., 1.]); m0, c0 = I39_LINK['mass'], mir @ np.array(I39_LINK['com']); Io = about_origin(m0, c0, mir @ np.array(I39_LINK['inertia']) @ mir); S = m0 * c0
         for sign, pl in ((-1, ref), (1, poly)):
             for z0, z1, rho in ((ZR, ZP, PLATE), (ZB, ZR, RUBBER)):
                 dm, ds, dI = slab(pl, z0, z1, rho); m0 += sign * dm; S = S + sign * ds; Io = Io + sign * dI
+        if foot.get('ribs_g'):
+            dm, ds, dI = slab(poly, ZP, ZP + 14., 1.); k = foot['ribs_g'] / 1e3 / dm; m0 += k * dm; S = S + k * ds; Io = Io + k * dI
         c = S / m0; I = Io - m0 * (c @ c * np.eye(3) - np.outer(c, c)); assert np.all(np.linalg.eigvalsh(I) > 0), foot
         new = f'<inertial mass="{m0:.9g}" pos="{c[0]:.9g} {c[1]:.9g} {c[2]:.9g}" fullinertia="{I[0, 0]:.9g} {I[1, 1]:.9g} {I[2, 2]:.9g} {I[0, 1]:.9g} {I[0, 2]:.9g} {I[1, 2]:.9g}"/>'
         xml, n = re.subn(rf'(<body name="{body}"[^>]*>\s*<joint[^>]*/>\s*)<inertial[^>]*/>', lambda k: k.group(1) + new, xml); assert n == 1
@@ -147,8 +157,9 @@ def gap_now(m, d, bid, polys):
     return best
 
 
-def walk(m0, ref, sc, polys=None, stand=None):
-    """One walk of the table `ref` with the errors `sc`. With `stand` = (force vector N, seconds) the robot only stands and is pushed once."""
+def walk(m0, ref, sc, polys=None, stand=None, loads=None):
+    """One walk of the table `ref` with the errors `sc`. With `stand` = (force vector N, seconds) the robot only stands and is pushed once.
+    A dict given as `loads` comes back with the largest floor force on every sole corner and on each whole sole (N), and the largest torque of every joint (N m)."""
     m = copy.copy(m0); pel = m.body('pelvis').id; floor = m.geom('floor').id; m.geom_friction[:, 0] = sc['mu']
     if sc['dm'] or sc['dx']:                                 # as thubo_walk.simulate: the extra mass sits 0.1 m above the pelvis' own centre of mass
         b0 = m.body_mass[pel]; m.body_ipos[pel] = (m.body_ipos[pel] * b0 + sc['dm'] * (m.body_ipos[pel] + [0, 0, .1])) / (b0 + sc['dm']) + [sc['dx'], 0, 0]; m.body_mass[pel] = b0 + sc['dm']
@@ -156,6 +167,7 @@ def walk(m0, ref, sc, polys=None, stand=None):
     d.qpos[:] = qref[0]; mj.mj_forward(m, d); lo, hi = m.jnt_range[1:, 0], m.jnt_range[1:, 1]; off = np.array(sc['off']); db = np.deg2rad(sc['backlash']) / 2
     feet = [m.body('left_ankle_roll').id, m.body('right_ankle_roll').id]; soles = {g for g in range(m.ngeom) if m.geom_bodyid[g] in feet and m.geom_type[g] == mj.mjtGeom.mjGEOM_SPHERE}
     g = ref['gait']; pre = 150; n = len(t) if stand is None else 400; t_push = (g['t_settle'] + sc['when'] * g['n_steps'] * g['t_step'], .1, sc['push']) if stand is None else (1., stand[1], stand[0])
+    corner = np.zeros(m.ngeom); whole = np.zeros(2); peak = np.zeros(12); f6 = np.zeros(6)
     servo = qcmd[0].copy(); queue = []; u = np.zeros(12); fall = False; tilt_max = 0.; selfc = footc = other = 0; gap = np.inf; x0 = float(d.qpos[0])
     for i in range(pre + n):
         k = 0 if stand is not None else max(i - pre, 0); cmd = qcmd[k].copy(); tt = (i - pre) * dtc
@@ -174,17 +186,23 @@ def walk(m0, ref, sc, polys=None, stand=None):
                 err = np.sign(err) * np.maximum(np.abs(err) - db, 0)
             want = sc['kp'] * err - sc['kd'] * d.qvel[6:]; cap = np.minimum(sc['cap'], np.maximum(0, 4.903 * (1 - np.minimum(np.abs(d.qvel[6:]) / 7.854, 1)))); cap = np.where(want * d.qvel[6:] < 0, sc['cap'], cap)
             u += (1 - np.exp(-m.opt.timestep / .01)) * (np.clip(want, -cap, cap) - u); u = np.clip(u, -cap, cap); d.ctrl[:] = u; mj.mj_step(m, d)
+            now = np.zeros(2)
             for ci in range(d.ncon):
                 g1, g2 = d.contact[ci].geom1, d.contact[ci].geom2
                 if floor in (g1, g2):
-                    other += (g1 if g2 == floor else g2) not in soles
+                    g = g1 if g2 == floor else g2; other += g not in soles
+                    if loads is not None and g in soles and i >= pre:
+                        mj.mj_contactForce(m, d, ci, f6); corner[g] = max(corner[g], f6[0]); now[feet.index(m.geom_bodyid[g])] += f6[0]
                 else:
                     selfc += 1; footc += m.geom_bodyid[g1] in feet and m.geom_bodyid[g2] in feet
+            whole = np.maximum(whole, now); peak = np.maximum(peak, np.abs(u))
         tilt = float(np.arccos(np.clip(d.xmat[pel][8], -1, 1))); tilt_max = max(tilt_max, tilt)
         if polys is not None and i % 2 == 0:
             gap = min(gap, gap_now(m, d, feet, polys))
         if d.qpos[2] < .25 or tilt > np.deg2rad(40):
             fall = True; break
+    if loads is not None:
+        loads.update(corner={m.geom(g).name: float(corner[g]) for g in sorted(soles)}, corner_xy={m.geom(g).name: (1e3 * m.geom_pos[g][:2]).tolist() for g in sorted(soles)}, sole=whole.tolist(), torque=peak.tolist(), weight=float(9.81 * m.body_mass.sum()))
     return dict(fell=fall, touched=selfc > 0, feet_touched=footc > 0, floor_other=other > 0, ok=not (fall or selfc or other), tilt=float(np.rad2deg(tilt_max)), gap_mm=1e3 * gap, advance=float(d.qpos[0] - x0))
 
 
@@ -277,6 +295,12 @@ if __name__ == '__main__':
         rows = run(final_job, cfgs, CHK / 'foot_study_tune.json', workers)
         for r in sorted(rows, key=score, reverse=True):
             print(f'inner {r["inner"]:.0f} width {r["width"]:.0f} zmp_in {r["zmp_in"]:.0f} | gap {r["gap_stand_mm"]:.0f} | jig {r["jig"]["ok"]:.3f} hand {r["hand"]["ok"]:.3f} | fell {r["jig"]["fell"]:.2f} {r["hand"]["fell"]:.2f} touched {r["jig"]["touched"]:.2f} {r["hand"]["touched"]:.2f} | sway {r["com_sway_mm"]} | push', r['stand_push_N'])
+    elif mode == 'ribs':                                     # the I40 outline with the weight of its ribs: none (as in 'tune'), the first set, revision 2 (after the strength check)
+        n = int(os.environ.get('THUBO_N', '60'))
+        cfgs = [dict(inner=28., outer=80., cut='mid', heel=80., toe=100., ribs_g=g, width=wd, zmp_in=26., n=n, name=f'ribs {g:.0f} g') for g in RIBS_G for wd in (125., 130.)]
+        rows = run(final_job, cfgs, CHK / 'foot_study_ribs.json', workers)
+        for r in rows:
+            print(f'{r["name"]:10s} width {r["width"]:.0f} | jig {r["jig"]["ok"]:.3f} hand {r["hand"]["ok"]:.3f} | fell {r["jig"]["fell"]:.2f} {r["hand"]["fell"]:.2f} touched {r["jig"]["touched"]:.2f} {r["hand"]["touched"]:.2f} | push', r['stand_push_N'], '| hand:', {k[:9]: v['ok'] for k, v in r['hand']['motions'].items()})
     elif mode == 'final':
         top = int(sys.argv[2]) if len(sys.argv) > 2 else 12; n = int(os.environ.get('THUBO_N', '60')); seen = []; cfgs = []
         found = [r for g in GRID if (CHK / f'foot_study_{g}.json').exists() for r in json.loads((CHK / f'foot_study_{g}.json').read_text(encoding='utf8'))]

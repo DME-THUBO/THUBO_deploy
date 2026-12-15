@@ -1,0 +1,738 @@
+{
+ "L38 @ 2 mm": {
+  "part": "L38",
+  "pitch_mm": 2.0,
+  "elements": 14591,
+  "volume_cm3": 116.7,
+  "force_N": 150.0,
+  "cases": {
+   "outer toe corner": {
+    "at_mm": [
+     100.0,
+     44.0
+    ],
+    "lift_mm": 6.803,
+    "plate_and_ribs": {
+     "peak_MPa": 80.2,
+     "where_mm": [
+      66.0,
+      20.0,
+      6.0
+     ],
+     "p999_MPa": 41.2
+    },
+    "bracket": {
+     "peak_MPa": 18.0,
+     "where_mm": [
+      38.0,
+      16.0,
+      46.0
+     ]
+    },
+    "across_layers_MPa": 7.5
+   },
+   "outer heel corner": {
+    "at_mm": [
+     -60.0,
+     44.0
+    ],
+    "lift_mm": 9.859,
+    "plate_and_ribs": {
+     "peak_MPa": 50.0,
+     "where_mm": [
+      -28.0,
+      10.0,
+      4.0
+     ],
+     "p999_MPa": 39.0
+    },
+    "bracket": {
+     "peak_MPa": 34.0,
+     "where_mm": [
+      24.0,
+      20.0,
+      20.0
+     ]
+    },
+    "across_layers_MPa": 4.2
+   },
+   "inner toe corner": {
+    "at_mm": [
+     100.0,
+     -44.0
+    ],
+    "lift_mm": 6.803,
+    "plate_and_ribs": {
+     "peak_MPa": 80.2,
+     "where_mm": [
+      66.0,
+      -20.0,
+      6.0
+     ],
+     "p999_MPa": 41.2
+    },
+    "bracket": {
+     "peak_MPa": 18.0,
+     "where_mm": [
+      38.0,
+      -16.0,
+      46.0
+     ]
+    },
+    "across_layers_MPa": 7.5
+   },
+   "inner heel corner": {
+    "at_mm": [
+     -60.0,
+     -44.0
+    ],
+    "lift_mm": 9.7,
+    "plate_and_ribs": {
+     "peak_MPa": 52.4,
+     "where_mm": [
+      -28.0,
+      -12.0,
+      4.0
+     ],
+     "p999_MPa": 39.2
+    },
+    "bracket": {
+     "peak_MPa": 34.0,
+     "where_mm": [
+      24.0,
+      -20.0,
+      20.0
+     ]
+    },
+    "across_layers_MPa": 4.2
+   },
+   "outer edge, middle": {
+    "at_mm": [
+     20.0,
+     44.0
+    ],
+    "lift_mm": 0.694,
+    "plate_and_ribs": {
+     "peak_MPa": 18.2,
+     "where_mm": [
+      22.0,
+      24.0,
+      4.0
+     ],
+     "p999_MPa": 15.6
+    },
+    "bracket": {
+     "peak_MPa": 5.8,
+     "where_mm": [
+      26.0,
+      20.0,
+      20.0
+     ]
+    },
+    "across_layers_MPa": 1.3
+   },
+   "heel, middle": {
+    "at_mm": [
+     -60.0,
+     0.0
+    ],
+    "lift_mm": 5.288,
+    "plate_and_ribs": {
+     "peak_MPa": 33.0,
+     "where_mm": [
+      -28.0,
+      6.0,
+      4.0
+     ],
+     "p999_MPa": 26.7
+    },
+    "bracket": {
+     "peak_MPa": 23.2,
+     "where_mm": [
+      24.0,
+      -20.0,
+      20.0
+     ]
+    },
+    "across_layers_MPa": 4.2
+   }
+  }
+ },
+ "L40 @ 2 mm": {
+  "part": "L40",
+  "pitch_mm": 2.0,
+  "elements": 24062,
+  "volume_cm3": 192.5,
+  "force_N": 150.0,
+  "cases": {
+   "outer heel corner": {
+    "at_mm": [
+     -80.0,
+     80.0
+    ],
+    "lift_mm": 7.76,
+    "plate_and_ribs": {
+     "peak_MPa": 38.7,
+     "where_mm": [
+      22.0,
+      24.0,
+      16.0
+     ],
+     "p999_MPa": 18.9
+    },
+    "bracket": {
+     "peak_MPa": 30.9,
+     "where_mm": [
+      24.0,
+      20.0,
+      20.0
+     ]
+    },
+    "across_layers_MPa": 10.0
+   },
+   "outer toe corner": {
+    "at_mm": [
+     100.0,
+     80.0
+    ],
+    "lift_mm": 3.063,
+    "plate_and_ribs": {
+     "peak_MPa": 23.3,
+     "where_mm": [
+      86.0,
+      66.0,
+      10.0
+     ],
+     "p999_MPa": 15.8
+    },
+    "bracket": {
+     "peak_MPa": 29.4,
+     "where_mm": [
+      40.0,
+      22.0,
+      24.0
+     ]
+    },
+    "across_layers_MPa": 6.7
+   },
+   "inner toe corner": {
+    "at_mm": [
+     100.0,
+     -10.0
+    ],
+    "lift_mm": 3.163,
+    "plate_and_ribs": {
+     "peak_MPa": 34.7,
+     "where_mm": [
+      68.0,
+      -16.0,
+      4.0
+     ],
+     "p999_MPa": 22.6
+    },
+    "bracket": {
+     "peak_MPa": 14.6,
+     "where_mm": [
+      38.0,
+      -16.0,
+      46.0
+     ]
+    },
+    "across_layers_MPa": 15.2
+   },
+   "inner edge, front": {
+    "at_mm": [
+     55.0,
+     -28.0
+    ],
+    "lift_mm": 0.219,
+    "plate_and_ribs": {
+     "peak_MPa": 4.9,
+     "where_mm": [
+      38.0,
+      -22.0,
+      6.0
+     ],
+     "p999_MPa": 3.0
+    },
+    "bracket": {
+     "peak_MPa": 6.8,
+     "where_mm": [
+      38.0,
+      -16.0,
+      46.0
+     ]
+    },
+    "across_layers_MPa": 2.2
+   },
+   "inner edge, rear": {
+    "at_mm": [
+     -60.0,
+     -28.0
+    ],
+    "lift_mm": 4.111,
+    "plate_and_ribs": {
+     "peak_MPa": 21.7,
+     "where_mm": [
+      -32.0,
+      -24.0,
+      14.0
+     ],
+     "p999_MPa": 13.8
+    },
+    "bracket": {
+     "peak_MPa": 26.6,
+     "where_mm": [
+      24.0,
+      -20.0,
+      20.0
+     ]
+    },
+    "across_layers_MPa": 5.6
+   },
+   "inner heel corner": {
+    "at_mm": [
+     -80.0,
+     -18.0
+    ],
+    "lift_mm": 5.929,
+    "plate_and_ribs": {
+     "peak_MPa": 28.5,
+     "where_mm": [
+      -24.0,
+      -12.0,
+      10.0
+     ],
+     "p999_MPa": 15.7
+    },
+    "bracket": {
+     "peak_MPa": 27.9,
+     "where_mm": [
+      24.0,
+      -20.0,
+      20.0
+     ]
+    },
+    "across_layers_MPa": 8.3
+   },
+   "outer edge, middle": {
+    "at_mm": [
+     38.0,
+     80.0
+    ],
+    "lift_mm": 0.672,
+    "plate_and_ribs": {
+     "peak_MPa": 11.5,
+     "where_mm": [
+      22.0,
+      24.0,
+      16.0
+     ],
+     "p999_MPa": 4.7
+    },
+    "bracket": {
+     "peak_MPa": 17.4,
+     "where_mm": [
+      40.0,
+      22.0,
+      24.0
+     ]
+    },
+    "across_layers_MPa": 2.7
+   },
+   "heel, middle": {
+    "at_mm": [
+     -80.0,
+     30.0
+    ],
+    "lift_mm": 5.017,
+    "plate_and_ribs": {
+     "peak_MPa": 24.0,
+     "where_mm": [
+      22.0,
+      24.0,
+      16.0
+     ],
+     "p999_MPa": 9.2
+    },
+    "bracket": {
+     "peak_MPa": 26.7,
+     "where_mm": [
+      24.0,
+      20.0,
+      20.0
+     ]
+    },
+    "across_layers_MPa": 6.5
+   }
+  }
+ },
+ "L38 @ 1.5 mm": {
+  "part": "L38",
+  "pitch_mm": 1.5,
+  "elements": 36107,
+  "volume_cm3": 121.9,
+  "force_N": 150.0,
+  "cases": {
+   "outer toe corner": {
+    "at_mm": [
+     100.0,
+     44.0
+    ],
+    "lift_mm": 5.712,
+    "plate_and_ribs": {
+     "peak_MPa": 76.2,
+     "where_mm": [
+      66.0,
+      19.0,
+      6.0
+     ],
+     "p999_MPa": 31.4
+    },
+    "bracket": {
+     "peak_MPa": 18.6,
+     "where_mm": [
+      39.0,
+      13.0,
+      43.5
+     ]
+    },
+    "across_layers_MPa": 6.9
+   },
+   "outer heel corner": {
+    "at_mm": [
+     -60.0,
+     44.0
+    ],
+    "lift_mm": 8.226,
+    "plate_and_ribs": {
+     "peak_MPa": 49.1,
+     "where_mm": [
+      -16.5,
+      22.0,
+      6.0
+     ],
+     "p999_MPa": 30.0
+    },
+    "bracket": {
+     "peak_MPa": 34.0,
+     "where_mm": [
+      24.0,
+      19.0,
+      19.5
+     ]
+    },
+    "across_layers_MPa": 4.5
+   },
+   "inner toe corner": {
+    "at_mm": [
+     100.0,
+     -44.0
+    ],
+    "lift_mm": 5.561,
+    "plate_and_ribs": {
+     "peak_MPa": 75.6,
+     "where_mm": [
+      66.0,
+      -20.0,
+      6.0
+     ],
+     "p999_MPa": 31.3
+    },
+    "bracket": {
+     "peak_MPa": 21.5,
+     "where_mm": [
+      39.0,
+      -14.0,
+      45.0
+     ]
+    },
+    "across_layers_MPa": 6.8
+   },
+   "inner heel corner": {
+    "at_mm": [
+     -60.0,
+     -44.0
+    ],
+    "lift_mm": 8.388,
+    "plate_and_ribs": {
+     "peak_MPa": 49.3,
+     "where_mm": [
+      -16.5,
+      -21.5,
+      6.0
+     ],
+     "p999_MPa": 30.2
+    },
+    "bracket": {
+     "peak_MPa": 37.1,
+     "where_mm": [
+      24.0,
+      -20.0,
+      19.5
+     ]
+    },
+    "across_layers_MPa": 4.6
+   },
+   "outer edge, middle": {
+    "at_mm": [
+     20.0,
+     44.0
+    ],
+    "lift_mm": 0.579,
+    "plate_and_ribs": {
+     "peak_MPa": 15.9,
+     "where_mm": [
+      22.5,
+      23.5,
+      4.5
+     ],
+     "p999_MPa": 12.1
+    },
+    "bracket": {
+     "peak_MPa": 7.1,
+     "where_mm": [
+      25.5,
+      20.5,
+      21.0
+     ]
+    },
+    "across_layers_MPa": 1.4
+   },
+   "heel, middle": {
+    "at_mm": [
+     -60.0,
+     0.0
+    ],
+    "lift_mm": 5.052,
+    "plate_and_ribs": {
+     "peak_MPa": 28.5,
+     "where_mm": [
+      -27.0,
+      -8.0,
+      4.5
+     ],
+     "p999_MPa": 20.8
+    },
+    "bracket": {
+     "peak_MPa": 27.0,
+     "where_mm": [
+      24.0,
+      -20.0,
+      19.5
+     ]
+    },
+    "across_layers_MPa": 4.5
+   }
+  }
+ },
+ "L40 @ 1.5 mm": {
+  "part": "L40",
+  "pitch_mm": 1.5,
+  "elements": 57353,
+  "volume_cm3": 193.6,
+  "force_N": 150.0,
+  "cases": {
+   "outer heel corner": {
+    "at_mm": [
+     -80.0,
+     80.0
+    ],
+    "lift_mm": 8.06,
+    "plate_and_ribs": {
+     "peak_MPa": 32.5,
+     "where_mm": [
+      61.0,
+      18.5,
+      13.5
+     ],
+     "p999_MPa": 19.5
+    },
+    "bracket": {
+     "peak_MPa": 35.7,
+     "where_mm": [
+      25.0,
+      20.0,
+      19.5
+     ]
+    },
+    "across_layers_MPa": 13.9
+   },
+   "outer toe corner": {
+    "at_mm": [
+     100.0,
+     80.0
+    ],
+    "lift_mm": 3.187,
+    "plate_and_ribs": {
+     "peak_MPa": 31.4,
+     "where_mm": [
+      61.0,
+      18.5,
+      13.5
+     ],
+     "p999_MPa": 13.7
+    },
+    "bracket": {
+     "peak_MPa": 34.8,
+     "where_mm": [
+      40.0,
+      21.5,
+      24.0
+     ]
+    },
+    "across_layers_MPa": 6.0
+   },
+   "inner toe corner": {
+    "at_mm": [
+     100.0,
+     -10.0
+    ],
+    "lift_mm": 2.833,
+    "plate_and_ribs": {
+     "peak_MPa": 30.7,
+     "where_mm": [
+      68.5,
+      -16.0,
+      4.5
+     ],
+     "p999_MPa": 19.7
+    },
+    "bracket": {
+     "peak_MPa": 16.6,
+     "where_mm": [
+      38.5,
+      17.0,
+      45.0
+     ]
+    },
+    "across_layers_MPa": 15.6
+   },
+   "inner edge, front": {
+    "at_mm": [
+     55.0,
+     -28.0
+    ],
+    "lift_mm": 0.223,
+    "plate_and_ribs": {
+     "peak_MPa": 6.7,
+     "where_mm": [
+      38.5,
+      -22.0,
+      6.0
+     ],
+     "p999_MPa": 2.9
+    },
+    "bracket": {
+     "peak_MPa": 7.3,
+     "where_mm": [
+      38.5,
+      -16.0,
+      45.0
+     ]
+    },
+    "across_layers_MPa": 1.8
+   },
+   "inner edge, rear": {
+    "at_mm": [
+     -60.0,
+     -28.0
+    ],
+    "lift_mm": 4.114,
+    "plate_and_ribs": {
+     "peak_MPa": 25.7,
+     "where_mm": [
+      -24.5,
+      -11.5,
+      10.5
+     ],
+     "p999_MPa": 12.1
+    },
+    "bracket": {
+     "peak_MPa": 25.3,
+     "where_mm": [
+      25.0,
+      -19.0,
+      19.5
+     ]
+    },
+    "across_layers_MPa": 6.9
+   },
+   "inner heel corner": {
+    "at_mm": [
+     -80.0,
+     -18.0
+    ],
+    "lift_mm": 5.824,
+    "plate_and_ribs": {
+     "peak_MPa": 36.2,
+     "where_mm": [
+      -24.5,
+      -11.5,
+      10.5
+     ],
+     "p999_MPa": 13.9
+    },
+    "bracket": {
+     "peak_MPa": 28.1,
+     "where_mm": [
+      38.5,
+      17.0,
+      45.0
+     ]
+    },
+    "across_layers_MPa": 10.4
+   },
+   "outer edge, middle": {
+    "at_mm": [
+     38.0,
+     80.0
+    ],
+    "lift_mm": 0.65,
+    "plate_and_ribs": {
+     "peak_MPa": 8.6,
+     "where_mm": [
+      22.0,
+      23.0,
+      15.0
+     ],
+     "p999_MPa": 3.9
+    },
+    "bracket": {
+     "peak_MPa": 20.4,
+     "where_mm": [
+      40.0,
+      21.5,
+      24.0
+     ]
+    },
+    "across_layers_MPa": 2.8
+   },
+   "heel, middle": {
+    "at_mm": [
+     -80.0,
+     30.0
+    ],
+    "lift_mm": 5.22,
+    "plate_and_ribs": {
+     "peak_MPa": 19.5,
+     "where_mm": [
+      61.0,
+      18.5,
+      13.5
+     ],
+     "p999_MPa": 9.2
+    },
+    "bracket": {
+     "peak_MPa": 30.3,
+     "where_mm": [
+      25.0,
+      20.0,
+      19.5
+     ]
+    },
+    "across_layers_MPa": 8.4
+   }
+  }
+ }
+}

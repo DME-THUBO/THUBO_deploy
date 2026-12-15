@@ -26,6 +26,9 @@ STL/
 MP4/
 PREVIEW/
 
+# The servo's CAD shape (17 MB): build40.py checks the foot against it when it is there
+CAD/I40_foot/CAD_source/motor.brep
+
 # Motion tables of an experiment, not used by the program
 MOTION_I35_lift15_kp80/
 

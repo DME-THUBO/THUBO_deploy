@@ -36,7 +36,6 @@ def shifted(I, m, d):
 
 def main():
     xml = (MODEL / 'thubo_i35.xml').read_text(encoding='utf8'); mp = json.loads((MODEL / 'mass_properties.json').read_text(encoding='utf8')); report = []
-    assert 'I40' not in xml, 'the model already has the I40 feet'
     for s, side in (('L', 'left'), ('R', 'right')):
         body = f'{side}_ankle_roll'; part = cq.Shape.importBrep(str(CAD / f'{s}40.brep')).translate((0, 0, UP)); sheet = b.prism(s, b.Z0 - RUBBER_T, b.Z0).translate((0, 0, UP))
         part.exportStl(str(MODEL / 'meshes' / f'{s}6_I40_foot.stl'), .05, .2, relative=False); (MODEL / 'meshes' / f'{s}6_I39_foot.stl').unlink(missing_ok=True)
@@ -52,14 +51,14 @@ def main():
         xml, n = re.subn(rf'(<mesh name="{s}6_integrated_frame" file=")[^"]*"', lambda k: k.group(1) + f'{s}6_I40_foot.stl"', xml); assert n == 1
         report.append(dict(body=body, part_mass_kg=round(m1, 5), rubber_mass_kg=round(m2, 5), link_mass_kg=[before['mass_kg'], round(float(m), 5)], link_com_mm=[before['com_mm'], np.round(c * 1e3, 2).tolist()],
                            sole_box_mm=dict(centre_y=round(y * 1e3, 1), width=round(2e3 * half, 1), length=round(2e3 * hx, 1)), basis='CAD shape; mass = I38 sliced mass x volume ratio; rubber 2 mm x 1.2 g/cm3'))
-    xml, n = re.subn(r'<!-- I39 feet[^>]*-->\n', '', xml); assert n == 1
+    xml = re.sub(r'<!-- I(39|40) feet[^>]*-->\n', '', xml)          # run again after the part changes: everything here is computed from the CAD
     xml = xml.replace('<mujoco model="THUBO_I35">', '<mujoco model="THUBO_I35">\n<!-- I40 feet (SOURCE/make_i40_feet.py): sole 180 x 108 mm, heel 80 / toe 100, 28 mm inside / 80 mm outside of the leg centre line; 54 mm between the soles with the legs straight. -->', 1)
     assert 'I40 feet' in xml
     (MODEL / 'thubo_i35.xml').write_text(xml, encoding='utf8'); (MODEL / 'mass_properties.json').write_text(json.dumps(mp, indent=1), encoding='utf8')
     import mujoco
     mj = mujoco.MjModel.from_xml_path(str(MODEL / 'thubo_i35.xml')); d = mujoco.MjData(mj); d.qpos[3] = 1; mujoco.mj_forward(mj, d); g = [mj.geom(f'{n}_sole_collision').id for n in ('left', 'right')]
     gap = (d.geom_xpos[g[0]][1] - mj.geom_size[g[0]][1]) - (d.geom_xpos[g[1]][1] + mj.geom_size[g[1]][1])
-    out = dict(feet='I40', total_mass_kg=round(float(mj.body_mass.sum()), 4), gap_between_soles_legs_straight_mm=round(1e3 * gap, 1), links=report)
+    out = dict(feet='I40', part_revision=b.REVISION, total_mass_kg=round(float(mj.body_mass.sum()), 4), gap_between_soles_legs_straight_mm=round(1e3 * gap, 1), links=report)
     (FINAL / 'CHECKS' / 'I35' / 'model_i40_feet.json').write_text(json.dumps(out, indent=1), encoding='utf8'); print(json.dumps(out, indent=1))
 
 

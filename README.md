@@ -15,6 +15,8 @@ a BNO085 IMU. This branch holds the program used to debug and run it:
   The I35 model and its motion tables are for the I40 feet (sole 180 x 108 mm: 28 mm to the inside and
   80 mm to the outside of the leg's centre line, heel 80 mm, toe 100 mm), the outline that walked best in
   `SOURCE/foot_study.py`. Do not run these tables on a robot that still wears the older, narrower feet.
+  The foot's ribs were laid out with `SOURCE/foot_fea.py` (strength, a voxel finite-element check in numpy / scipy)
+  and checked against the rest of the leg with `SOURCE/part_clearance.py`.
 
 The full notes, in Korean and in the order things happened, are in `README_KO.md`.
 
