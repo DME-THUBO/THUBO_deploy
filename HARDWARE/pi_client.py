@@ -182,7 +182,7 @@ class RemoteBus:
 class RemoteHardware:
     def __init__(self, log, cal):
         self.log = log; self.cal = cal; self.f = None; self.sock = None; self.lock = threading.RLock(); self.st = {}; self.sent = set(); self.info = {}
-        self._scale = np.full(12, .5); self.fb_on = True; self.gains = {}; self.token = None; self.mac = ''; self.servo_error = ''; self.addr = ''; self.errors = 0; self.quit = threading.Event(); self.stand_cmd = None
+        self._scale = np.full(12, .5); self.fb_on = True; self.gains = {}; self.servo_speed = rc.SERVO_SPEED; self.servo_dead = rc.SERVO_DEAD; self.token = None; self.mac = ''; self.servo_error = ''; self.addr = ''; self.errors = 0; self.quit = threading.Event(); self.stand_cmd = None
 
     # ---- link ----
     def call(self, op, **kw):
@@ -233,7 +233,7 @@ class RemoteHardware:
             self.info = self.call('hello')
             if self.info.get('name') != 'thubo_pi':
                 raise RuntimeError('상대가 thubo_pi가 아닙니다.')
-            self.call('cal', cal=self.cal()); self.call('scale', v=self._scale.tolist()); self.call('fb', on=self.fb_on, gains=self.gains)
+            self.call('cal', cal=self.cal()); self.call('scale', v=self._scale.tolist()); self.call('fb', on=self.fb_on, gains=self.gains); self.call('servo', speed=self.servo_speed, dead=self.servo_dead)
             try:
                 out = self.call('connect'); self.servo_error = ''
             except RuntimeError as e:                        # the link is fine but the Pi sees no servo board yet: stay connected for the IMU
@@ -290,6 +290,15 @@ class RemoteHardware:
         if self.f:
             try:
                 self.call('scale', v=self._scale.tolist())
+            except RuntimeError as e:
+                self.log(str(e))
+
+    def set_servo(self, speed, dead):
+        """Speed limit inside the servos (counts/s, 0 = none) and their dead zone (counts): the Pi uses them at the next stand."""
+        self.servo_speed = int(speed or 0); self.servo_dead = None if dead is None else int(dead)
+        if self.f:
+            try:
+                self.call('servo', speed=self.servo_speed, dead=self.servo_dead)
             except RuntimeError as e:
                 self.log(str(e))
 

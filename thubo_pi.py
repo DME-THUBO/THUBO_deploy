@@ -26,7 +26,7 @@ TCP_PORT = 8765
 VERSION = 1
 CODE = rc.code_hash(HERE)             # read once at start: what is running, even if the files are replaced later
 MOTIONS = ['walk_forward', 'walk_slow_first_trial', 'turn_left', 'turn_right', 'step_in_place', 'walk_backward']
-BODIES = {'I30': ('MOTION', 125), 'I33': ('MOTION_I33', None), 'I35': ('MOTION_I35', None)}
+BODIES = {'I30': ('MOTION', 125), 'I33': ('MOTION_I33', None), 'I35': ('MOTION_I35_FOOT88', None), 'I40': ('MOTION_I35', None)}      # I35 = I35 hips with the feet the robot has; I40 = with the I40 feet
 KEYS = {'\x1b[A': 'walk_forward', 'w': 'walk_slow_first_trial', '\x1b[D': 'turn_left', '\x1b[C': 'turn_right', ' ': 'step_in_place', '\x1b[B': 'walk_backward'}
 KO = dict(walk_forward='전진', walk_slow_first_trial='저속 전진', turn_left='좌회전', turn_right='우회전', step_in_place='제자리 걸음', walk_backward='후진')
 
@@ -111,6 +111,8 @@ class Robot:
             hw.close(); return {}
         if op == 'scale':
             hw.load_scale = np.array(r['v'], float); return {}
+        if op == 'servo':                                    # speed limit inside the servos (counts/s, 0 = none) and their dead zone (counts, None = leave); taken at the next stand
+            hw.servo_speed = int(r.get('speed') or 0); hw.servo_dead = None if r.get('dead') is None else int(r['dead']); return {}
         if op == 'fb':
             hw.fb_on = bool(r['on']); hw.fb.update({k: float(v) for k, v in (r.get('gains') or {}).items() if k in hw.fb}); return {}
         if op == 'bus':                                      # zero setting from the control program: single servo-bus calls, never while streaming

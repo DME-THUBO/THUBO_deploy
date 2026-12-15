@@ -12,7 +12,7 @@ foreach ($name in 'servo_bus.py', 'robot_core.py', 'bno085.py', 'bno085_uart.py'
     Copy-Item -LiteralPath (Join-Path $here "HARDWARE\$name") -Destination (Join-Path $dst 'HARDWARE')
 }
 # 동작표(.npz)만: thubo_pi.py --keys (Orange Pi 키보드 조작)에서 씁니다. PC의 logikTHubo로 조작할 때는 PC가 보내 줍니다.
-foreach ($folder in 'MOTION', 'MOTION_I33', 'MOTION_I35') {
+foreach ($folder in 'MOTION', 'MOTION_I33', 'MOTION_I35', 'MOTION_I35_FOOT88') {
     $src = Join-Path $here $folder
     Get-ChildItem -LiteralPath $src -Recurse -File -Filter '*.npz' | Where-Object { $_.Name -notlike '*simulated*' } | ForEach-Object {
         $rel = $_.FullName.Substring($src.Length + 1)

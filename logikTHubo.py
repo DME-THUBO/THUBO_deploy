@@ -38,6 +38,8 @@ SETTINGS = HERE / 'logikTHubo_settings.json'
 POLICY_ARMATURE = .005                                     # kg m2, rotor inertia at the joint in the policy preview. The first policy was trained and previewed with 0.04 and looked
                                                            # fine; on the robot it shook (2026-12-15), and the simulation shows the same shaking only at 0.002-0.005
 POLICY_TORQUE = .825                                       # share of the nominal servo torque in the policy preview: middle of the 0.65-1.0 the training draws from
+COUNT = 2 * np.pi / 4096                                   # rad per servo count
+SERVO = dict(speed=rc.SERVO_SPEED, dead=rc.SERVO_DEAD)     # what the real servos are set to (counts/s, counts): the servos on screen behave the same
 POLICY_DIR = HERE / 'POLICY'        # walking policies from reinforcement learning (SOURCE/export_policy.py), for the I35 body
 RL_PYTHON = Path(os.environ.get('THUBO_RL_PYTHON') or Path.home() / 'miniforge3' / 'envs' / 'THUBO_mjlab' / 'python.exe')      # the MJLab environment's Python, to turn a checkpoint (.pt) into a policy file
 BASE_WIDTH = 125         # foot spacing (mm) of the tables directly in MOTION/; other spacings live in MOTION/w<mm>/ (SOURCE/make_widths.py)
@@ -46,7 +48,9 @@ BASE_WIDTH = 125         # foot spacing (mm) of the tables directly in MOTION/; 
 VARIANTS = {'I30': dict(label='I30 고관절', model=HERE / 'MODEL' / 'thubo_i30.xml', motion=HERE / 'MOTION', base=BASE_WIDTH),
             'I33': dict(label='I33 고관절', model=HERE / 'MODEL_I33' / 'thubo_i33.xml', motion=HERE / 'MOTION_I33', base=None),
             # I35 = I33 with the reshaped upper hip frames L1/R1 (GitHub tag RAINBOW2-I35-L1-R1): same joint centres as I33, own model and tables
-            'I35': dict(label='I35 고관절', model=HERE / 'MODEL_I35' / 'thubo_i35.xml', motion=HERE / 'MOTION_I35', base=None, kp=60., kd=1.68)}      # the servo the I35 tables are built for (SOURCE/make_widths.py, from the robot's logs of 2026-12-15)
+            # with the feet the robot has (sole 160 x 88 mm; the learned walks are trained on these), and with the I40 feet (CAD/I40_foot) once they are printed and fitted
+            'I35': dict(label='I35 · 기존 발', model=HERE / 'MODEL_I35_FOOT88' / 'thubo_i35.xml', motion=HERE / 'MOTION_I35_FOOT88', base=None, kp=60., kd=1.68),
+            'I40': dict(label='I35 · I40 발', model=HERE / 'MODEL_I35' / 'thubo_i35.xml', motion=HERE / 'MOTION_I35', base=None, kp=60., kd=1.68)}      # the servo the I35 tables are built for (SOURCE/make_widths.py, from the robot's logs of 2026-12-15)
 
 
 def motion_dir(mm, var='I30'):
@@ -79,13 +83,15 @@ def load_motions(mm=BASE_WIDTH, var='I30'):
 
 
 def load_settings():
-    s = dict(variant='I35', scale_left=1.0, scale_right=1.0, scale_for=0, pi_addr='', pi_mac='', port='', imu_fb=True, imu_gain=0.5, imu_port='', imu_head=True)
+    s = dict(variant='I35', scale_left=1.0, scale_right=1.0, scale_for=0, pi_addr='', pi_mac='', port='', imu_fb=True, imu_gain=0.5, imu_port='', imu_head=True, servo_speed=rc.SERVO_SPEED, servo_dead=rc.SERVO_DEAD, feet_for=0)
     try:
         s.update(json.loads(SETTINGS.read_text(encoding='utf8')))
     except Exception:
         pass
     if s.get('scale_for', 0) < 2:                            # the I35 tables of 2026-12-15 are built for the servo as logged: 1.0 is the right setting now
         s['scale_note'] = (s['scale_left'], s['scale_right']) != (1.0, 1.0); s.update(scale_left=1.0, scale_right=1.0, scale_for=2)
+    if s.get('feet_for', 0) < 1:                             # 'I35' meant the I40 feet for a day; it is the robot as it stands again, the I40 feet are their own entry
+        s['feet_note'] = s['variant'] == 'I35'; s['feet_for'] = 1
     if s['variant'] not in variants():
         s['variant'] = 'I30'
     for var in variants():
@@ -117,7 +123,7 @@ class LiveSim:
 
     def reset(self):
         mj.mj_resetData(self.m, self.d); self.d.qpos[:] = self.stand_q; mj.mj_forward(self.m, self.d)
-        self.servo = self.stand_cmd.copy(); self.pending = []; self.u = np.zeros(12)
+        self.servo = self.stand_cmd.copy(); self.pending = []; self.u = np.zeros(12); self.sp = self.stand_cmd.copy(); self.table = False
         self.current = None; self.k = 0; self.queue.clear(); self.fallen = False; self.last_cmd = self.stand_cmd.copy(); self.tilt = 0.
         self.walk = None; self.walk_cmd = np.zeros(3); self.walk_quit = False; self.servo_of()
 
@@ -154,11 +160,11 @@ class LiveSim:
         if self.current is None and self.queue and not self.fallen:
             self.current = self.queue.pop(0); self.k = 0
         if self.current:
-            mo = self.motions[self.current]; cmd = mo['qcmd'][self.k].copy(); wl = float(mo['wl'][self.k]); self.k += 1
+            mo = self.motions[self.current]; cmd = mo['qcmd'][self.k].copy(); wl = float(mo['wl'][self.k]); self.k += 1; self.table = True
             if self.k >= len(mo['t']):
                 self.current = None
         else:
-            cmd = self.stand_cmd.copy(); wl = .5
+            cmd = self.stand_cmd.copy(); wl = .5; self.table = False
         self.last_cmd = cmd.copy(); self.last_wl = wl
         R = d.xmat[self.pel].reshape(3, 3); roll = np.arctan2(R[2, 1], R[2, 2]); pitch = np.arcsin(np.clip(-R[2, 0], -1, 1)); gx, gy = d.qvel[3:5]
         for leg, wt in enumerate((wl, 1 - wl)):
@@ -168,15 +174,22 @@ class LiveSim:
         self.advance(cmd)
         return self.last_cmd
 
-    def advance(self, cmd):
-        """10 ms of physics with the joint command `cmd` (rad) going to the servo surrogate as it is."""
+    def advance(self, cmd, speed=None, dead=None):
+        """10 ms of physics with the joint command `cmd` (rad) going to the servo surrogate as it is. The servo's own speed
+        limit and dead zone (SERVO) as on the robot: its inner goal moves towards the command no faster than the limit
+        (lifted while a table plays, robot_core.TABLE_SPEED), and within the dead zone of it the servo does not correct.
+        speed (counts/s, 0 = none), dead (counts): what the servos hold in their registers, where a servo bus drives this robot."""
         m, d, p = self.m, self.d, self.p
+        if speed is None:
+            speed = 0 if self.table and self.walk is None else SERVO['speed']
+        step = speed * COUNT * m.opt.timestep if speed else np.inf; dead = (SERVO['dead'] if dead is None else dead or 0) * COUNT
         cmd = np.clip(np.round(np.asarray(cmd, float) * 4096 / (2 * np.pi)) * 2 * np.pi / 4096, self.lo, self.hi)
         self.pending.append((d.time + p.delay, cmd))
         for _ in range(self.sub):
             while self.pending and self.pending[0][0] <= d.time + 1e-9:
                 self.servo = self.pending.pop(0)[1]
-            want = p.kp * (self.servo - d.qpos[7:]) - p.kd * d.qvel[6:]
+            self.sp += np.clip(self.servo - self.sp, -step, step); err = self.sp - d.qpos[7:]
+            want = p.kp * np.where(np.abs(err) > dead, err, 0.) - p.kd * d.qvel[6:]
             cap = np.minimum(p.cap, np.maximum(0, p.stall * (1 - np.minimum(np.abs(d.qvel[6:]) / p.w0, 1))))
             cap = np.where(want * d.qvel[6:] < 0, p.cap, cap)
             self.u += (1 - np.exp(-m.opt.timestep / p.lag)) * (np.clip(want, -cap, cap) - self.u); self.u = np.clip(self.u, -cap, cap)
@@ -704,6 +717,14 @@ class App:
         ttk.Label(r3, text='오른쪽 다리', font=('Malgun Gothic', 10)).pack(side='left')
         ttk.Spinbox(r3, textvariable=self.scale_r, from_=0.0, to=1.5, increment=0.1, width=4, state='readonly', format='%.1f', takefocus=0, command=self.set_scale).pack(side='left', padx=(4, 0))
         self.set_scale(save=False)
+        r3b = ttk.Frame(hwf); r3b.pack(fill='x', padx=8, pady=2)                # what the servos themselves are set to: written at the next stand
+        ttk.Label(r3b, text='서보 불감대', font=('Malgun Gothic', 10)).pack(side='left')
+        self.dead = tk.StringVar(value=str(int(self.set['servo_dead']))); self.vmax = tk.StringVar(value=str(int(self.set['servo_speed'])))
+        ttk.Spinbox(r3b, textvariable=self.dead, from_=0, to=sb.DEAD_MAX, increment=1, width=3, state='readonly', takefocus=0, command=self.set_servo).pack(side='left', padx=(4, 10))
+        ttk.Label(r3b, text='속도 상한', font=('Malgun Gothic', 10)).pack(side='left')
+        ttk.Spinbox(r3b, textvariable=self.vmax, from_=0, to=4000, increment=100, width=5, state='readonly', takefocus=0, command=self.set_servo).pack(side='left', padx=(4, 4))
+        ttk.Label(r3b, text='칸/초', font=('Malgun Gothic', 10)).pack(side='left')
+        self.set_servo(save=False)
         r4 = ttk.Frame(hwf); r4.pack(fill='x', padx=8, pady=2)                  # the IMU has its own USB-serial adapter: the URT-2 servo board cannot carry it
         self.l_imu = ttk.Label(r4, text='PC IMU', font=('Malgun Gothic', 10)); self.l_imu.pack(side='left'); self.pi_imu = tk.StringVar(value='Pi')
         self.imu = None; self.imu_port = tk.StringVar(value=self.set.get('imu_port') or rvc.NONE)
@@ -905,6 +926,18 @@ class App:
             SETTINGS.write_text(json.dumps(self.set, indent=1), encoding='utf8')
         except OSError:
             pass
+
+    def servo_text(self):
+        d, v = int(self.set['servo_dead']), int(self.set['servo_speed'])
+        return f'불감대 {d}칸(±{d * 360 / 4096:.2f}°) · 속도 상한 ' + (f'{v}칸/초({v * COUNT:.2f} rad/s)' if v else '없음')
+
+    def set_servo(self, save=True):
+        """Dead zone (counts) and speed limit (counts/s, 0 = none) of the servos themselves. The servos on screen take them at
+        once; the real ones at the next stand (the dead zone is kept in their EEPROM, the speed limit is sent at every stand)."""
+        d, v = int(self.dead.get()), int(self.vmax.get()); self.set['servo_dead'] = d; self.set['servo_speed'] = v; SERVO.update(speed=v, dead=d)
+        self.local.servo_speed = v; self.local.servo_dead = d; self.remote.set_servo(v, d); self.root.focus_set()
+        if save:
+            self.save_settings(); self.log('서보 설정: ' + self.servo_text() + '. 화면의 서보에는 바로, 실물 서보에는 다음 "서기" 때 들어갑니다.')
 
     def set_scale(self, save=True):
         """Load compensation per leg: the share of the planned sag correction that is added to the position commands."""
@@ -1109,7 +1142,7 @@ class App:
             warn += '\n\nIMU: ' + ('연결 안 됨 → 오픈루프 (자세 보정·넘어짐 보호 없음)' if not self.imu else '장착 보정 전 → 오픈루프 (자세 보정·넘어짐 보호 없음)' if not self.imu.mount else
                                    '데이터 끊김 → 오픈루프' if not (s and s['ok']) else f'사용 · 자세 보정 {"ON" if self.local.fb_on else "OFF"} · 35° 넘게 기울면 토크 OFF')
         if not self.mb.askokcancel(f'{APP} · 서기', f'기체: {label} · 발 간격 {self.set[wkey(self.var)]} mm 동작표\n(실물에 달린 고관절 부품과 다르면 발 위치가 약 3 cm 어긋납니다.){warn}\n\n'
-                                   '서보 12개의 토크를 켜고 3초에 걸쳐 기립 자세(무릎을 굽힌 자세)로 움직입니다.\n\n로봇을 매달았거나 손으로 잡고 있습니까?'):
+                                   '서보 12개의 토크를 켜고 3초에 걸쳐 기립 자세(무릎을 굽힌 자세)로 움직입니다.\n' f'서보 설정: {self.servo_text()} (불감대가 다른 서보에는 새 값을 저장합니다.)' '\n\n로봇을 매달았거나 손으로 잡고 있습니까?'):
             return
         try:
             self.reset_sim(); self.set_scale(save=False); hw.stand(self.sim.stand_q[7:], self.sim.stand_cmd); self.log('실기: 토크 ON, 기립 자세로 이동 중… (도착하면 IMU 자동 영점 → RL 보행 시작)')
@@ -1219,14 +1252,21 @@ def selftest():
     try:
         msgs = []; hw = Hardware(msgs.append, tmp.parent); hw.log_sim = True; found, volt = hw.connect(sb.SIM_PORT); hw.load_scale = 1.0; fake = hw.bus.s
         plain = not hw.bus.echo; fake.echo = True; ok_echo = plain and hw.bus.detect_echo(); print('echoing adapter detected and handled:', ok_echo)
-        hw.stand(sim.stand_q[7:], sim.stand_cmd, ramp_s=0.3); time.sleep(.6)
+        hw.stand(sim.stand_q[7:], sim.stand_cmd, ramp_s=0.3); t0 = time.perf_counter()
+        while not hw.standing and time.perf_counter() - t0 < 3:      # the first stand also writes the dead zone into the servos
+            time.sleep(.05)
+        time.sleep(.3); speeds = [[int.from_bytes(fake.mem[i][sb.SPEED:sb.SPEED + 2], 'little') for i in hw.ids]]
         stand_ok = hw.standing and np.array_equal(hw.last, hw.counts(sim.stand_cmd))
         mo = motions['turn_left']; goals = []; orig = fake._store
-        fake._store = lambda sid, addr, data: (goals.append((sid, int.from_bytes(data[:2], 'little'))) if addr == sb.GOAL else None, orig(sid, addr, data))[1]
+        fake._store = lambda sid, addr, data: (goals.append((sid, int.from_bytes(data[:2], 'little'))) if addr == sb.GOAL else speeds.append(int.from_bytes(data[:2], 'little')) if addr == sb.SPEED else None, orig(sid, addr, data))[1]
         t0 = time.perf_counter(); hw.push(mo, 'turn_left'); time.sleep(.3)
         while hw.busy or hw.jobs:
             time.sleep(.05)
-        took = time.perf_counter() - t0; fake._store = orig
+        took = time.perf_counter() - t0; fake._store = orig; fast = max(speeds[1:], default=0); speeds.append([int.from_bytes(fake.mem[i][sb.SPEED:sb.SPEED + 2], 'little') for i in hw.ids])
+        need = 100 * np.abs(np.diff(hw.counts(mo['qcmd']), axis=0)).max(); dz = [tuple(fake.mem[i][sb.DEAD:sb.DEAD + 2]) for i in hw.ids]
+        ok_servo = (set(speeds[0]) == {rc.SERVO_SPEED} and set(speeds[-1]) == {rc.SERVO_SPEED} and (fast >= need or need <= rc.SERVO_SPEED) and set(dz) == {(rc.SERVO_DEAD, rc.SERVO_DEAD)} and all(fake.mem[i][sb.LOCK] == 1 for i in hw.ids)
+                    and not hw.bus.set_dead_zone(hw.ids[0], rc.SERVO_DEAD))
+        print('servo settings:', ok_servo, f'| speed limit {speeds[0][0]} counts/s while standing, {fast} during the table (its fastest command {need:.0f}), {speeds[-1][0]} after | dead zone {dz[0]} in every servo, EEPROM locked again, not written twice')
         sent = np.array([c for _, c in goals[:12 * len(mo['t'])]]).reshape(-1, 12); want = hw.counts(mo['qcmd'])
         ok_hw = stand_ok and sent.shape == want.shape and bool(np.array_equal(sent, want)) and [s for s, _ in goals[:12]] == hw.ids and all(fake.mem[i][sb.TORQUE] == 1 for i in hw.ids)
         print('hardware path on virtual bus:', 'ok' if ok_hw else 'MISMATCH', f'| {len(sent)} commands x 12 servos identical to the table | volt {volt} | {took:.2f} s for a {float(mo["t"][-1]):.1f} s table',
@@ -1247,7 +1287,7 @@ def selftest():
     samples = list(table['text']) + [k.format(*range(1, 9)) for k in table['format']]; samples += [a + b for a, b in zip(samples[122:140], samples[226:244])]      # with the same values in it, and texts joined from pieces too
     lang.LANG = 'en'; left = [k for k in samples if lang.HANGUL.search(lang.tr(k).replace('한국어', ''))]; said = lang.tr(samples[-1]); lang.LANG = before
     ok_lang = not missing and not wrong and not left and lang.tr('연결') == '연결'; print('English texts:', ok_lang, f'| {len(samples)} texts, {len(missing)} missing, {len(wrong)} with other values, {len(left)} left in Korean {left[:3]} | {said}')
-    return 0 if (not sim.fallen and len(rows) == len(MOTIONS) and ok_other and ok_echo and ok_hw and ok_scale and ok_off and ok_id and ok_lang) else 1
+    return 0 if (not sim.fallen and len(rows) == len(MOTIONS) and ok_other and ok_echo and ok_hw and ok_servo and ok_scale and ok_off and ok_id and ok_lang) else 1
 
 
 if __name__ == '__main__':

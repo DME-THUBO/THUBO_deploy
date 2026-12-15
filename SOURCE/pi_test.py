@@ -69,7 +69,7 @@ class SimRobot(sb.FakeSerial):
             with self.lock:
                 if self.push is not None:
                     sim.d.xfrc_applied[sim.pel, :3] = self.push
-                sim.advance(self.sign * (goal - self.zero) * 2 * np.pi / 4096); self.steps += 1; self.max_tilt = max(self.max_tilt, sim.tilt); self.show(); self.report()
+                sim.advance(self.sign * (goal - self.zero) * 2 * np.pi / 4096, speed=int.from_bytes(self.mem[1][sb.SPEED:sb.SPEED + 2], 'little'), dead=self.mem[1][sb.DEAD]); self.steps += 1; self.max_tilt = max(self.max_tilt, sim.tilt); self.show(); self.report()
         super().write(data)
 
 
@@ -447,6 +447,7 @@ def policy(tmp, cal_path, cal):
             sim.p = L.w.Plant(kp=pol.meta['train_kp'], kd=pol.meta['train_kd'], cap=pol.meta['train_effort'], stall=pol.meta['train_effort'], w0=1e9, delay=0., lag=1e-4)
             sim.m.dof_armature[6:] = pol.meta['train_armature']; sim.m.dof_frictionloss[6:] = pol.meta['train_frictionloss']
         fake = bno085.FakeBNO(); msgs = []; hw = rc.Hardware(msgs.append, tmp / 'POLICY_LOGS', cal=lambda: rc.load_cal(cal_path)); hw.log_sim = True; hw.connect(sb.SIM_PORT); hw.load_scale = np.ones(12)
+        hw.servo_speed = 0                                   # this policy is from before the servos had a speed limit: it moves the joints at up to 6 rad/s
         robot = SimRobot(sim, cal, lambda R, g: fake.feed(quat_xyzw(R), g)); robot.sync = sync; hw.bus.s = robot
         def resting():
             while True:

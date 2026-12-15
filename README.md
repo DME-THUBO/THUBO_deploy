@@ -12,9 +12,13 @@ a BNO085 IMU. This branch holds the program used to debug and run it:
   `export_policy.py` (checkpoint → `.npz`), `pi_test.py` (tests of the runtime on virtual servos).
 - `MODEL*/`, `MOTION*/`, `CHECKS/` — MuJoCo models of the three hip variants (I30, I33, I35), motion
   tables, check results and test fixtures.
-  The I35 model and its motion tables are for the I40 feet (sole 180 x 108 mm: 28 mm to the inside and
-  80 mm to the outside of the leg's centre line, heel 80 mm, toe 100 mm), the outline that walked best in
-  `SOURCE/foot_study.py`. Do not run these tables on a robot that still wears the older, narrower feet.
+  The I35 hips come with two sets of feet, each its own entry in the program's body list:
+  "I35 · present feet" (`MODEL_I35_FOOT88`, `MOTION_I35_FOOT88`: sole 160 x 88 mm, what the robot wears and
+  what the learned walks are trained on; the default) and "I35 · I40 feet" (`MODEL_I35`, `MOTION_I35`: sole
+  180 x 108 mm, 28 mm to the inside and 80 mm to the outside of the leg's centre line, heel 80 mm, toe 100 mm,
+  the outline that walked best in `SOURCE/foot_study.py`). Pick the entry that matches the feet on the robot.
+  The servos themselves get a dead zone (2 counts, EEPROM addresses 26 / 27) and a speed limit (1200 counts/s,
+  goal speed) at every stand; both are settings in the hardware panel and are modelled in the screen simulation.
   The foot's ribs were laid out with `SOURCE/foot_fea.py` (strength, a voxel finite-element check in numpy / scipy)
   and checked against the rest of the leg with `SOURCE/part_clearance.py`.
 

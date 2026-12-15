@@ -23,7 +23,6 @@
   "발끝이 아래로 내려간다": "toes go down",
   "I30 고관절": "I30 hip",
   "I33 고관절": "I33 hip",
-  "I35 고관절": "I35 hip",
   "이 자세는 관절 범위를 벗어납니다.": "This pose is outside the joint range.",
   "로봇이 평평한 바닥에 두 발로 서 있고 손을 뗀 상태에서 씁니다.\n① \"IMU로 자동 맞춤\": IMU가 잰 기울기가 0이 될 때까지 몸통을 움직입니다 (IMU 보드가 골반에 평평하게 붙어 있어야 맞습니다).\n② 화살표 버튼: 눈으로 보면서 몸통을 직접 기울입니다.\n③ 똑바로 섰으면 \"이 자세를 영점으로 저장\". 저장하지 않고 닫으면 원래 자세로 돌아갑니다.": "Use this with the robot standing on both feet on a flat floor, hands off.\n① \"Auto level by IMU\": moves the trunk until the tilt measured by the IMU is 0 (the IMU board must sit flat on the pelvis).\n② Arrow buttons: tilt the trunk yourself while watching it.\n③ When it stands straight: \"Save this pose as zero\". Closing without saving returns to the original pose.",
   "▲ 앞으로": "▲ Forward",
@@ -305,7 +304,14 @@
   "체크포인트 위쪽 폴더에서 강화학습 저장소(dme_thubo, src/tasks)를 찾지 못했습니다. --repo 로 알려 주세요.": "The RL repository (dme_thubo, src/tasks) was not found in the folders above the checkpoint. Give it with --repo.",
   "이 체크포인트는 관측 정규화를 씁니다: rl_policy.py가 아직 다루지 않습니다.": "This checkpoint uses observation normalisation: rl_policy.py does not handle it yet.",
   "numpy 신경망이 torch와 다릅니다.": "The numpy network differs from torch.",
-  "한국어": "한국어"
+  "한국어": "한국어",
+  "I35 · 기존 발": "I35 · present feet",
+  "I35 · I40 발": "I35 · I40 feet",
+  "서보 불감대": "Servo dead zone",
+  "속도 상한": "Speed limit",
+  "칸/초": "counts/s",
+  "서보 설정: ": "Servo settings: ",
+  ". 화면의 서보에는 바로, 실물 서보에는 다음 \"서기\" 때 들어갑니다.": ". The servos on screen take it at once, the real ones at the next \"Stand\"."
  },
  "format": {
   "{0} · IMU 몸통 영점": "{0} · IMU trunk zero",
@@ -373,7 +379,6 @@
   "{0} · 서기": "{0} · Stand",
   "\n\n※ 저장된 영점은 {0} 상태에서 잡은 것입니다. 고관절 부품을 바꿔 달았다면 영점 설정을 먼저 다시 하세요.": "\n\n※ The saved zeros were taken with the {0}. If the hip parts were replaced, do the zero setting again first.",
   "사용 · 자세 보정 {0} · 35° 넘게 기울면 토크 OFF": "in use · posture feedback {0} · torque OFF above 35° of tilt",
-  "기체: {0} · 발 간격 {1} mm 동작표\n(실물에 달린 고관절 부품과 다르면 발 위치가 약 3 cm 어긋납니다.){2}\n\n서보 12개의 토크를 켜고 3초에 걸쳐 기립 자세(무릎을 굽힌 자세)로 움직입니다.\n\n로봇을 매달았거나 손으로 잡고 있습니까?": "Body: {0} · motion tables for a foot gap of {1} mm\n(If the hip parts on the real robot differ, the feet are about 3 cm off.){2}\n\nThe torque of the 12 servos comes on and the robot moves to the stand pose (knees bent) over 3 s.\n\nIs the robot hanging, or are you holding it?",
   "{0} · 서기 실패": "{0} · Stand failed",
   "비상정지 중 통신 오류: {0} — 전원을 직접 차단하세요.": "Communication error during the emergency stop: {0} — cut the power by hand.",
   "앞 {0} m · 왼쪽 {1} m · {2}°": "front {0} m · left {1} m · {2}°",
@@ -447,6 +452,13 @@
   "신경망 크기가 예상과 다릅니다: 입력 {0}, 출력 {1}": "The network size is not as expected: input {0}, output {1}",
   "내보냄: {0}  (학습 {1}회, 신경망 {2}, torch와의 최대 차이 {3})": "Exported: {0}  (trained {1} iterations, network {2}, max difference from torch {3})",
   "  {0}초에 에피소드가 끝났습니다 (넘어짐 또는 종료 조건)": "  the episode ended at {0} s (fall or termination condition)",
-  "학습 시뮬레이터 재생 {0}초, 명령 {1} m/s: 전진 {2} m (평균 {3} m/s), 옆 {4} m, 최대 기울기 {5}°, 발바닥 간격 최소 {6} mm  →  {7}": "Training simulator replay {0} s, command {1} m/s: forward {2} m (mean {3} m/s), sideways {4} m, max tilt {5}°, minimum sole gap {6} mm  →  {7}"
+  "학습 시뮬레이터 재생 {0}초, 명령 {1} m/s: 전진 {2} m (평균 {3} m/s), 옆 {4} m, 최대 기울기 {5}°, 발바닥 간격 최소 {6} mm  →  {7}": "Training simulator replay {0} s, command {1} m/s: forward {2} m (mean {3} m/s), sideways {4} m, max tilt {5}°, minimum sole gap {6} mm  →  {7}",
+  "기체: {0} · 발 간격 {1} mm 동작표\n(실물에 달린 고관절 부품과 다르면 발 위치가 약 3 cm 어긋납니다.){2}\n\n서보 12개의 토크를 켜고 3초에 걸쳐 기립 자세(무릎을 굽힌 자세)로 움직입니다.\n서보 설정: {3} (불감대가 다른 서보에는 새 값을 저장합니다.)\n\n로봇을 매달았거나 손으로 잡고 있습니까?": "Body: {0} · motion tables for a foot gap of {1} mm\n(If the hip parts on the real robot differ, the feet are about 3 cm off.){2}\n\nThe torque of the 12 servos comes on and the robot moves to the stand pose (knees bent) over 3 s.\nServo settings: {3} (a servo with another dead zone gets the new value stored.)\n\nIs the robot hanging, or are you holding it?",
+  "{0}칸/초({1} rad/s)": "{0} counts/s ({1} rad/s)",
+  "불감대 {0}칸(±{1}°) · 속도 상한 ": "dead zone {0} counts (±{1}°) · speed limit ",
+  "서보 불감대를 {0}칸(±{1}°)으로 저장했습니다: ID {2} (서보의 EEPROM에 남습니다).": "Servo dead zone stored as {0} counts (±{1}°): ID {2} (it stays in the servo's EEPROM).",
+  "서보 불감대를 쓰지 못했습니다: ID {0} ({1}). 이 서보들은 이전 값으로 움직입니다.": "Could not write the servo dead zone: ID {0} ({1}). These servos keep their previous value.",
+  "불감대는 0~{0}칸입니다.": "The dead zone is 0 to {0} counts.",
+  "ID {0} 서보에 불감대를 썼지만 읽어 보니 다른 값입니다.": "Wrote the dead zone to servo ID {0}, but it reads back another value."
  }
 }

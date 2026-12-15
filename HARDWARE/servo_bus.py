@@ -1,7 +1,7 @@
 """FEETECH STS (SMS_STS) half-duplex bus driver + a virtual bus for trying logikTHubo without a robot.
 
 Packet: FF FF ID LEN INST PARAMS CHK, CHK = ~(ID + LEN + INST + PARAMS) & 0xFF, 2-byte values little endian,
-position sign in bit 15. Addresses follow SMS_STS.h (id 5, torque 40, acc 41, goal position 42, goal speed 46,
+position sign in bit 15. Addresses follow SMS_STS.h (id 5, dead zone 26 / 27, torque 40, acc 41, goal position 42, goal speed 46,
 eeprom lock 55, present position 56, load 60, voltage 62, temperature 63). Checked against the SDK source and the
 virtual bus below, not against a real servo.
 """
@@ -9,6 +9,8 @@ import time
 
 PING, READ, WRITE, SYNC_READ, SYNC_WRITE = 0x01, 0x02, 0x03, 0x82, 0x83
 ID, TORQUE, ACC, GOAL, SPEED, LOCK, PRESENT, LOAD, VOLT, TEMP = 5, 40, 41, 42, 46, 55, 56, 60, 62, 63
+DEAD = 26                               # EEPROM, two bytes: dead zone clockwise, then counter-clockwise, in counts (0.088 deg); inside it the servo does not correct
+DEAD_MAX = 16                           # the largest dead zone this program writes (1.4 deg)
 BROADCAST = 0xFE
 CENTER = 128                            # written to TORQUE: the servo takes where it is now as 2048 (it rewrites its position offset, address 31)
 SIM_PORT = 'SIM (가상 서보)'
@@ -36,7 +38,7 @@ class FakeSerial:
     def __init__(self, echo=False):
         self.mem = {i: bytearray(80) for i in range(1, 13)}; self.out = b''; self.echo = echo; self.sync = True       # sync False: servos that do not know SYNC READ
         for i, m in self.mem.items():
-            m[ID] = i; m[PRESENT:PRESENT + 2] = (2048 + 7 * i).to_bytes(2, 'little'); m[GOAL:GOAL + 2] = m[PRESENT:PRESENT + 2]; m[VOLT] = 120; m[TEMP] = 30
+            m[ID] = i; m[DEAD:DEAD + 2] = b'\x01\x01'; m[PRESENT:PRESENT + 2] = (2048 + 7 * i).to_bytes(2, 'little'); m[GOAL:GOAL + 2] = m[PRESENT:PRESENT + 2]; m[VOLT] = 120; m[TEMP] = 30
         self.log = []
 
     def reset_input_buffer(self):
@@ -178,10 +180,28 @@ class Bus:
         for _ in range(2):
             self.s.write(packet(BROADCAST, WRITE, [TORQUE, 0])); time.sleep(0.002)
 
-    def prepare(self, ids):
-        """Streaming mode: no acceleration ramp, no speed limit inside the servo."""
+    def prepare(self, ids, speed=0):
+        """Streaming mode: no acceleration ramp; the servo itself moves no faster than `speed` counts/s towards its goal
+        (0 = no limit inside the servo). Kept in RAM: gone when the servo loses power."""
         for i in ids:
-            self.write(i, ACC, [0]); self.write(i, SPEED, [0, 0])
+            self.write(i, ACC, [0]); self.write(i, SPEED, le16(speed))
+
+    def dead_zone(self, sid):
+        """(clockwise, counter-clockwise) dead zone of a servo, counts."""
+        d = self.read(sid, DEAD, 2); return d[0], d[1]
+
+    def set_dead_zone(self, sid, counts):
+        """Dead zone of a servo, both directions, in counts: kept in its EEPROM, so it is written only where the servo has
+        another value, and read back. True when something was written."""
+        c = int(counts)
+        if not 0 <= c <= DEAD_MAX:
+            raise ValueError(f'불감대는 0~{DEAD_MAX}칸입니다.')
+        if self.dead_zone(sid) == (c, c):
+            return False
+        self.write(sid, LOCK, [0]); self.write(sid, DEAD, [c, c]); time.sleep(0.02); self.write(sid, LOCK, [1]); time.sleep(0.01)
+        if self.dead_zone(sid) != (c, c):
+            raise IOError(f'ID {sid} 서보에 불감대를 썼지만 읽어 보니 다른 값입니다.')
+        return True
 
     def gentle(self, sid, speed=600, acc=20):
         """Jog mode: the servo itself limits speed (counts/s) and acceleration."""

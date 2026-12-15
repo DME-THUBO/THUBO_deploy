@@ -14,6 +14,10 @@ NAMES = [f'{s}_{j}' for s in ('left', 'right') for j in JN]
 YAW, HR, HP, KN, AP, AR = range(6)
 MAX_STEP = 60            # largest change of one 10 ms command, counts (5.3 deg); the motion tables stay below 33
 QUEUE_MAX = 12
+SERVO_SPEED = 1200       # counts/s (1.84 rad/s): the fastest a servo itself moves towards its goal (goal speed, address 46). A learned walk
+                         # asks for 1.2 rad/s at most; a servo that has fallen behind (a jump in the targets, a joint that was held) catches up no faster than this
+SERVO_DEAD = 2           # counts (0.18 deg): dead zone written into every servo (addresses 26 / 27). Inside it the servo does not correct: it stops hunting around its goal
+TABLE_SPEED = 1.25       # a motion table needs faster joints (up to 4100 counts/s): while it plays, the limit is this much above the table's fastest command
 CREEP = 4 * 2 * np.pi / 4096          # the standing pose follows a changed setting by at most 4 counts per 10 ms
 TILT_TICKS = 5
 N_BACK = 100                  # 10 ms periods of the glide back to the stand pose after a broken-off policy walk
@@ -88,6 +92,7 @@ class Hardware:
         self.head_ref = None; self.yoff = np.zeros(2); self.head_err = None; self.head_lost = False; self.trim_req = None; self.trim_res = None; self.zero_goal = None; self.shift = np.zeros(12)
         self.tilt_limit = np.deg2rad(35.); self.att = None; self.tilted = 0; self.fell = False; self.peak_tilt = 0.
         self.part = None; self.keep_lock = threading.Lock(); threading.Thread(target=self.keeper, daemon=True).start()
+        self.servo_speed = SERVO_SPEED; self.servo_dead = SERVO_DEAD      # None / 0 = leave the servos as they are / no limit
         self.auto_mount = True; self.want_mount = False; self.nod_now = False      # find the IMU mounting by a small forward lean (nod): before the first motion, or at once on request
 
     def keeper(self):
@@ -517,6 +522,22 @@ class Hardware:
         with self.lock:
             self.jobs.clear()
 
+    def servo_setup(self):
+        """Before the torque comes on: the dead zone goes into the servos that have another one (EEPROM, so only then)."""
+        if self.servo_dead is None:
+            return
+        new, bad = [], []
+        for i in self.ids:
+            try:
+                if self.bus.set_dead_zone(i, self.servo_dead):
+                    new.append(i)
+            except (IOError, ValueError) as e:
+                bad.append(i); why = e
+        if new:
+            self.log(f'서보 불감대를 {int(self.servo_dead)}칸(±{int(self.servo_dead) * 360 / 4096:.2f}°)으로 저장했습니다: ID {", ".join(map(str, new))} (서보의 EEPROM에 남습니다).')
+        if bad:
+            self.log(f'서보 불감대를 쓰지 못했습니다: ID {", ".join(map(str, bad))} ({why}). 이 서보들은 이전 값으로 움직입니다.')
+
     def send(self, target, step=MAX_STEP):
         self.last = self.last + np.clip(target - self.last, -step, step); self.bus.sync_goal(self.ids, self.last)
 
@@ -525,9 +546,10 @@ class Hardware:
         if self.log_dir and (self.port != sb.SIM_PORT or self.log_sim):
             Path(self.log_dir).mkdir(exist_ok=True); self.csv = Path(self.log_dir) / f'run_{time.strftime("%Y%m%d_%H%M%S")}.csv'
         try:
+            self.servo_setup(); limit = int(self.servo_speed or 0)
             if slow is not None:
                 bus.s.timeout = 0.005                                # a lost reply may not hold the 10 ms command stream for long
-            bus.prepare(self.ids); self.last = now.copy(); bus.sync_goal(self.ids, now); bus.torque(self.ids, True); self.torque_on = True
+            bus.prepare(self.ids, limit); self.last = now.copy(); bus.sync_goal(self.ids, now); bus.torque(self.ids, True); self.torque_on = True
             n = max(int(ramp_s * 100), 1); t0 = time.perf_counter()
             for k in range(1, n + 1):
                 if self.stop.is_set():
@@ -589,6 +611,9 @@ class Hardware:
                     self.log('주의: IMU 값이 없어 이 동작은 IMU 보정 없이(오픈루프) 움직입니다. IMU 연결·방향 맞춤 상태를 확인하세요.')
                 self.blind_told = blind
                 self.head_lost = False; qw, qx, qy, qz = job['qref'][:, 3:7].T; plan = np.unwrap(np.arctan2(2 * (qw * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz))); plan = plan - plan[0]
+                need = int(np.ceil(TABLE_SPEED * 100 * np.abs(np.diff(self.counts(table), axis=0)).max())) if limit and len(table) > 1 else 0
+                if need > limit:                              # a table moves the joints faster than the servos' limit: lift it for this motion
+                    bus.prepare(self.ids, min(need, 0x7FFF))
                 self.tel['peak_load'][:] = 0; self.tel['peak_err'][:] = 0; self.peak_tilt = 0.; t0 = time.perf_counter()
                 for k in range(len(table)):
                     if self.stop.is_set():
@@ -602,6 +627,8 @@ class Hardware:
                         time.sleep(lag)
                     elif lag < -.02:
                         late += 1
+                if need > limit:
+                    bus.prepare(self.ids, limit)
                 self.flush(); t0 = time.perf_counter(); idle = 0
                 if self.head_ref is not None:                    # the next motion of a chain goes on from the planned direction, not from where this one ended up
                     self.head_ref = None if self.stop.is_set() else (self.head_ref + plan[-1] + np.pi) % (2 * np.pi) - np.pi
