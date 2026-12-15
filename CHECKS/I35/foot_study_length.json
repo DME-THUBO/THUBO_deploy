@@ -1,0 +1,1746 @@
+[
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "heel": 60.0,
+  "toe": 100.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 60 toe 100",
+  "area_cm2": 158.2,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 56.2,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.1,
+  "jig": {
+   "ok": 0.894,
+   "fell": 0.105,
+   "touched": 0.025,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.9,
+     "fell": 0.1,
+     "touched": 0.017,
+     "gap_p05_mm": 15.3
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.85,
+     "fell": 0.15,
+     "touched": 0.067,
+     "gap_p05_mm": -5.4
+    },
+    "step_in_place": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.017,
+     "gap_p05_mm": 16.2
+    },
+    "turn_left": {
+     "ok": 0.917,
+     "fell": 0.083,
+     "touched": 0.033,
+     "gap_p05_mm": 5.7
+    },
+    "turn_right": {
+     "ok": 0.933,
+     "fell": 0.067,
+     "touched": 0.017,
+     "gap_p05_mm": 10.6
+    },
+    "walk_backward": {
+     "ok": 0.817,
+     "fell": 0.183,
+     "touched": 0.0,
+     "gap_p05_mm": 18.3
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.797,
+   "fell": 0.158,
+   "touched": 0.095,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.833,
+     "fell": 0.15,
+     "touched": 0.067,
+     "gap_p05_mm": 1.7
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.783,
+     "fell": 0.183,
+     "touched": 0.133,
+     "gap_p05_mm": -7.4
+    },
+    "step_in_place": {
+     "ok": 0.817,
+     "fell": 0.133,
+     "touched": 0.083,
+     "gap_p05_mm": 1.6
+    },
+    "turn_left": {
+     "ok": 0.8,
+     "fell": 0.1,
+     "touched": 0.167,
+     "gap_p05_mm": -4.5
+    },
+    "turn_right": {
+     "ok": 0.833,
+     "fell": 0.1,
+     "touched": 0.067,
+     "gap_p05_mm": 1.4
+    },
+    "walk_backward": {
+     "ok": 0.717,
+     "fell": 0.283,
+     "touched": 0.05,
+     "gap_p05_mm": 3.4
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 13.8,
+   "forward": 8.0,
+   "backward": 5.9
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "heel": 60.0,
+  "toe": 115.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 60 toe 115",
+  "area_cm2": 173.4,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 54.1,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.13,
+  "jig": {
+   "ok": 0.905,
+   "fell": 0.092,
+   "touched": 0.02,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.9,
+     "fell": 0.1,
+     "touched": 0.0,
+     "gap_p05_mm": 11.9
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.883,
+     "fell": 0.1,
+     "touched": 0.067,
+     "gap_p05_mm": -4.7
+    },
+    "step_in_place": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.017,
+     "gap_p05_mm": 15.4
+    },
+    "turn_left": {
+     "ok": 0.933,
+     "fell": 0.067,
+     "touched": 0.017,
+     "gap_p05_mm": 8.9
+    },
+    "turn_right": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.017,
+     "gap_p05_mm": 10.0
+    },
+    "walk_backward": {
+     "ok": 0.817,
+     "fell": 0.183,
+     "touched": 0.0,
+     "gap_p05_mm": 15.9
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.808,
+   "fell": 0.117,
+   "touched": 0.105,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.833,
+     "fell": 0.117,
+     "touched": 0.083,
+     "gap_p05_mm": 0.9
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.783,
+     "fell": 0.167,
+     "touched": 0.133,
+     "gap_p05_mm": -6.2
+    },
+    "step_in_place": {
+     "ok": 0.867,
+     "fell": 0.067,
+     "touched": 0.083,
+     "gap_p05_mm": 3.2
+    },
+    "turn_left": {
+     "ok": 0.783,
+     "fell": 0.05,
+     "touched": 0.183,
+     "gap_p05_mm": -3.9
+    },
+    "turn_right": {
+     "ok": 0.833,
+     "fell": 0.083,
+     "touched": 0.083,
+     "gap_p05_mm": 1.5
+    },
+    "walk_backward": {
+     "ok": 0.75,
+     "fell": 0.217,
+     "touched": 0.067,
+     "gap_p05_mm": 1.3
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 13.8,
+   "forward": 8.4,
+   "backward": 5.9
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "heel": 70.0,
+  "toe": 100.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 70 toe 100",
+  "area_cm2": 168.3,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 56.1,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.12,
+  "jig": {
+   "ok": 0.93,
+   "fell": 0.064,
+   "touched": 0.019,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.0,
+     "gap_p05_mm": 14.0
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.933,
+     "fell": 0.05,
+     "touched": 0.05,
+     "gap_p05_mm": 3.6
+    },
+    "step_in_place": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.017,
+     "gap_p05_mm": 14.5
+    },
+    "turn_left": {
+     "ok": 0.95,
+     "fell": 0.033,
+     "touched": 0.033,
+     "gap_p05_mm": 4.0
+    },
+    "turn_right": {
+     "ok": 0.933,
+     "fell": 0.067,
+     "touched": 0.017,
+     "gap_p05_mm": 9.1
+    },
+    "walk_backward": {
+     "ok": 0.85,
+     "fell": 0.15,
+     "touched": 0.0,
+     "gap_p05_mm": 17.3
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.847,
+   "fell": 0.1,
+   "touched": 0.108,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.883,
+     "fell": 0.05,
+     "touched": 0.1,
+     "gap_p05_mm": 0.1
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.817,
+     "fell": 0.183,
+     "touched": 0.15,
+     "gap_p05_mm": -6.9
+    },
+    "step_in_place": {
+     "ok": 0.933,
+     "fell": 0.033,
+     "touched": 0.067,
+     "gap_p05_mm": 3.7
+    },
+    "turn_left": {
+     "ok": 0.8,
+     "fell": 0.067,
+     "touched": 0.183,
+     "gap_p05_mm": -4.1
+    },
+    "turn_right": {
+     "ok": 0.9,
+     "fell": 0.033,
+     "touched": 0.083,
+     "gap_p05_mm": -0.2
+    },
+    "walk_backward": {
+     "ok": 0.75,
+     "fell": 0.233,
+     "touched": 0.067,
+     "gap_p05_mm": -2.9
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 13.8,
+   "forward": 8.9,
+   "backward": 6.8
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "heel": 70.0,
+  "toe": 115.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 70 toe 115",
+  "area_cm2": 183.7,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 54.2,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.14,
+  "jig": {
+   "ok": 0.922,
+   "fell": 0.075,
+   "touched": 0.028,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.933,
+     "fell": 0.067,
+     "touched": 0.017,
+     "gap_p05_mm": 13.8
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.9,
+     "fell": 0.083,
+     "touched": 0.083,
+     "gap_p05_mm": -4.4
+    },
+    "step_in_place": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.017,
+     "gap_p05_mm": 14.7
+    },
+    "turn_left": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.017,
+     "gap_p05_mm": 8.1
+    },
+    "turn_right": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.033,
+     "gap_p05_mm": 9.5
+    },
+    "walk_backward": {
+     "ok": 0.817,
+     "fell": 0.183,
+     "touched": 0.0,
+     "gap_p05_mm": 17.4
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.853,
+   "fell": 0.086,
+   "touched": 0.108,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.883,
+     "fell": 0.05,
+     "touched": 0.117,
+     "gap_p05_mm": -2.4
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.867,
+     "fell": 0.117,
+     "touched": 0.133,
+     "gap_p05_mm": -8.4
+    },
+    "step_in_place": {
+     "ok": 0.917,
+     "fell": 0.033,
+     "touched": 0.067,
+     "gap_p05_mm": 3.9
+    },
+    "turn_left": {
+     "ok": 0.833,
+     "fell": 0.017,
+     "touched": 0.167,
+     "gap_p05_mm": -5.4
+    },
+    "turn_right": {
+     "ok": 0.883,
+     "fell": 0.05,
+     "touched": 0.083,
+     "gap_p05_mm": -0.6
+    },
+    "walk_backward": {
+     "ok": 0.733,
+     "fell": 0.25,
+     "touched": 0.083,
+     "gap_p05_mm": -6.1
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 13.8,
+   "forward": 9.4,
+   "backward": 6.8
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "heel": 80.0,
+  "toe": 100.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 80 toe 100",
+  "area_cm2": 178.6,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 55.2,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.13,
+  "jig": {
+   "ok": 0.939,
+   "fell": 0.053,
+   "touched": 0.036,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.017,
+     "gap_p05_mm": 9.2
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.883,
+     "fell": 0.1,
+     "touched": 0.117,
+     "gap_p05_mm": -4.8
+    },
+    "step_in_place": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.017,
+     "gap_p05_mm": 14.0
+    },
+    "turn_left": {
+     "ok": 0.95,
+     "fell": 0.017,
+     "touched": 0.033,
+     "gap_p05_mm": 6.9
+    },
+    "turn_right": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.0,
+     "gap_p05_mm": 9.9
+    },
+    "walk_backward": {
+     "ok": 0.883,
+     "fell": 0.117,
+     "touched": 0.033,
+     "gap_p05_mm": 11.5
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.881,
+   "fell": 0.059,
+   "touched": 0.097,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.917,
+     "fell": 0.017,
+     "touched": 0.083,
+     "gap_p05_mm": 0.2
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.867,
+     "fell": 0.133,
+     "touched": 0.117,
+     "gap_p05_mm": -7.8
+    },
+    "step_in_place": {
+     "ok": 0.933,
+     "fell": 0.017,
+     "touched": 0.067,
+     "gap_p05_mm": 3.6
+    },
+    "turn_left": {
+     "ok": 0.85,
+     "fell": 0.017,
+     "touched": 0.133,
+     "gap_p05_mm": -3.0
+    },
+    "turn_right": {
+     "ok": 0.883,
+     "fell": 0.017,
+     "touched": 0.1,
+     "gap_p05_mm": -0.8
+    },
+    "walk_backward": {
+     "ok": 0.833,
+     "fell": 0.15,
+     "touched": 0.083,
+     "gap_p05_mm": -6.5
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 13.8,
+   "forward": 9.6,
+   "backward": 8.0
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "heel": 80.0,
+  "toe": 115.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 80 toe 115",
+  "area_cm2": 193.8,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 54.0,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.16,
+  "jig": {
+   "ok": 0.947,
+   "fell": 0.047,
+   "touched": 0.028,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.0,
+     "gap_p05_mm": 11.0
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.883,
+     "fell": 0.1,
+     "touched": 0.117,
+     "gap_p05_mm": -6.1
+    },
+    "step_in_place": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.017,
+     "gap_p05_mm": 14.5
+    },
+    "turn_left": {
+     "ok": 0.95,
+     "fell": 0.033,
+     "touched": 0.033,
+     "gap_p05_mm": 4.9
+    },
+    "turn_right": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.0,
+     "gap_p05_mm": 10.3
+    },
+    "walk_backward": {
+     "ok": 0.933,
+     "fell": 0.067,
+     "touched": 0.0,
+     "gap_p05_mm": 14.5
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.878,
+   "fell": 0.055,
+   "touched": 0.103,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.917,
+     "fell": 0.033,
+     "touched": 0.083,
+     "gap_p05_mm": 0.2
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.85,
+     "fell": 0.133,
+     "touched": 0.1,
+     "gap_p05_mm": -6.3
+    },
+    "step_in_place": {
+     "ok": 0.933,
+     "fell": 0.017,
+     "touched": 0.067,
+     "gap_p05_mm": 3.6
+    },
+    "turn_left": {
+     "ok": 0.817,
+     "fell": 0.033,
+     "touched": 0.183,
+     "gap_p05_mm": -5.3
+    },
+    "turn_right": {
+     "ok": 0.867,
+     "fell": 0.017,
+     "touched": 0.133,
+     "gap_p05_mm": -0.2
+    },
+    "walk_backward": {
+     "ok": 0.883,
+     "fell": 0.1,
+     "touched": 0.05,
+     "gap_p05_mm": -2.6
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 13.8,
+   "forward": 10.3,
+   "backward": 8.0
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "heel": 90.0,
+  "toe": 100.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 90 toe 100",
+  "area_cm2": 188.8,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 53.9,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.15,
+  "jig": {
+   "ok": 0.972,
+   "fell": 0.022,
+   "touched": 0.019,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.967,
+     "fell": 0.017,
+     "touched": 0.033,
+     "gap_p05_mm": 8.5
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.95,
+     "fell": 0.033,
+     "touched": 0.033,
+     "gap_p05_mm": 1.8
+    },
+    "step_in_place": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.017,
+     "gap_p05_mm": 14.3
+    },
+    "turn_left": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.033,
+     "gap_p05_mm": 6.7
+    },
+    "turn_right": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 9.1
+    },
+    "walk_backward": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.0,
+     "gap_p05_mm": 16.7
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.878,
+   "fell": 0.061,
+   "touched": 0.12,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.9,
+     "fell": 0.067,
+     "touched": 0.1,
+     "gap_p05_mm": -4.1
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.867,
+     "fell": 0.117,
+     "touched": 0.117,
+     "gap_p05_mm": -8.5
+    },
+    "step_in_place": {
+     "ok": 0.917,
+     "fell": 0.017,
+     "touched": 0.083,
+     "gap_p05_mm": 3.6
+    },
+    "turn_left": {
+     "ok": 0.833,
+     "fell": 0.017,
+     "touched": 0.167,
+     "gap_p05_mm": -3.7
+    },
+    "turn_right": {
+     "ok": 0.867,
+     "fell": 0.033,
+     "touched": 0.133,
+     "gap_p05_mm": -1.9
+    },
+    "walk_backward": {
+     "ok": 0.883,
+     "fell": 0.117,
+     "touched": 0.117,
+     "gap_p05_mm": -6.8
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 13.8,
+   "forward": 9.6,
+   "backward": 8.9
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "heel": 90.0,
+  "toe": 115.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 90 toe 115",
+  "area_cm2": 204.1,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 53.9,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.17,
+  "jig": {
+   "ok": 0.955,
+   "fell": 0.039,
+   "touched": 0.033,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.033,
+     "gap_p05_mm": 7.3
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.883,
+     "fell": 0.1,
+     "touched": 0.1,
+     "gap_p05_mm": -5.2
+    },
+    "step_in_place": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.017,
+     "gap_p05_mm": 13.9
+    },
+    "turn_left": {
+     "ok": 0.967,
+     "fell": 0.017,
+     "touched": 0.033,
+     "gap_p05_mm": 4.8
+    },
+    "turn_right": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 8.9
+    },
+    "walk_backward": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.017,
+     "gap_p05_mm": 13.7
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.883,
+   "fell": 0.058,
+   "touched": 0.106,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.883,
+     "fell": 0.05,
+     "touched": 0.117,
+     "gap_p05_mm": -4.1
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.85,
+     "fell": 0.15,
+     "touched": 0.1,
+     "gap_p05_mm": -8.6
+    },
+    "step_in_place": {
+     "ok": 0.933,
+     "fell": 0.033,
+     "touched": 0.067,
+     "gap_p05_mm": 3.7
+    },
+    "turn_left": {
+     "ok": 0.833,
+     "fell": 0.067,
+     "touched": 0.167,
+     "gap_p05_mm": -6.2
+    },
+    "turn_right": {
+     "ok": 0.883,
+     "fell": 0.0,
+     "touched": 0.117,
+     "gap_p05_mm": -1.0
+    },
+    "walk_backward": {
+     "ok": 0.917,
+     "fell": 0.05,
+     "touched": 0.067,
+     "gap_p05_mm": 2.4
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 13.8,
+   "forward": 11.0,
+   "backward": 8.9
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "heel": 60.0,
+  "toe": 100.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 60 toe 100",
+  "area_cm2": 170.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 56.1,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.13,
+  "jig": {
+   "ok": 0.903,
+   "fell": 0.097,
+   "touched": 0.006,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.883,
+     "fell": 0.117,
+     "touched": 0.0,
+     "gap_p05_mm": 16.9
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.867,
+     "fell": 0.133,
+     "touched": 0.017,
+     "gap_p05_mm": 12.2
+    },
+    "step_in_place": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.017,
+     "gap_p05_mm": 14.6
+    },
+    "turn_left": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.0,
+     "gap_p05_mm": 11.0
+    },
+    "turn_right": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.0,
+     "gap_p05_mm": 13.8
+    },
+    "walk_backward": {
+     "ok": 0.8,
+     "fell": 0.2,
+     "touched": 0.0,
+     "gap_p05_mm": 18.1
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.861,
+   "fell": 0.114,
+   "touched": 0.064,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.883,
+     "fell": 0.067,
+     "touched": 0.083,
+     "gap_p05_mm": 2.1
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.85,
+     "fell": 0.15,
+     "touched": 0.083,
+     "gap_p05_mm": -6.4
+    },
+    "step_in_place": {
+     "ok": 0.933,
+     "fell": 0.067,
+     "touched": 0.017,
+     "gap_p05_mm": 5.8
+    },
+    "turn_left": {
+     "ok": 0.867,
+     "fell": 0.067,
+     "touched": 0.1,
+     "gap_p05_mm": -3.2
+    },
+    "turn_right": {
+     "ok": 0.9,
+     "fell": 0.067,
+     "touched": 0.05,
+     "gap_p05_mm": 3.2
+    },
+    "walk_backward": {
+     "ok": 0.733,
+     "fell": 0.267,
+     "touched": 0.05,
+     "gap_p05_mm": 4.7
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 14.5,
+   "forward": 8.0,
+   "backward": 5.9
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "heel": 60.0,
+  "toe": 115.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 60 toe 115",
+  "area_cm2": 187.4,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 54.1,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.15,
+  "jig": {
+   "ok": 0.911,
+   "fell": 0.089,
+   "touched": 0.011,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.917,
+     "fell": 0.083,
+     "touched": 0.0,
+     "gap_p05_mm": 14.8
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.867,
+     "fell": 0.133,
+     "touched": 0.067,
+     "gap_p05_mm": -5.2
+    },
+    "step_in_place": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.0,
+     "gap_p05_mm": 18.1
+    },
+    "turn_left": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.0,
+     "gap_p05_mm": 8.8
+    },
+    "turn_right": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.0,
+     "gap_p05_mm": 13.1
+    },
+    "walk_backward": {
+     "ok": 0.8,
+     "fell": 0.2,
+     "touched": 0.0,
+     "gap_p05_mm": 17.8
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.858,
+   "fell": 0.111,
+   "touched": 0.069,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.867,
+     "fell": 0.083,
+     "touched": 0.083,
+     "gap_p05_mm": 0.9
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.817,
+     "fell": 0.183,
+     "touched": 0.1,
+     "gap_p05_mm": -6.0
+    },
+    "step_in_place": {
+     "ok": 0.95,
+     "fell": 0.033,
+     "touched": 0.033,
+     "gap_p05_mm": 5.2
+    },
+    "turn_left": {
+     "ok": 0.8,
+     "fell": 0.1,
+     "touched": 0.133,
+     "gap_p05_mm": -3.4
+    },
+    "turn_right": {
+     "ok": 0.917,
+     "fell": 0.067,
+     "touched": 0.033,
+     "gap_p05_mm": 3.6
+    },
+    "walk_backward": {
+     "ok": 0.8,
+     "fell": 0.2,
+     "touched": 0.033,
+     "gap_p05_mm": 5.0
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 14.8,
+   "forward": 8.4,
+   "backward": 5.9
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "heel": 70.0,
+  "toe": 100.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 70 toe 100",
+  "area_cm2": 181.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 56.1,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.15,
+  "jig": {
+   "ok": 0.953,
+   "fell": 0.048,
+   "touched": 0.008,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.0,
+     "gap_p05_mm": 14.2
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.933,
+     "fell": 0.067,
+     "touched": 0.05,
+     "gap_p05_mm": 8.9
+    },
+    "step_in_place": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.0,
+     "gap_p05_mm": 14.5
+    },
+    "turn_left": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.0,
+     "gap_p05_mm": 10.5
+    },
+    "turn_right": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.0,
+     "gap_p05_mm": 9.8
+    },
+    "walk_backward": {
+     "ok": 0.883,
+     "fell": 0.117,
+     "touched": 0.0,
+     "gap_p05_mm": 15.5
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.897,
+   "fell": 0.064,
+   "touched": 0.075,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.917,
+     "fell": 0.05,
+     "touched": 0.083,
+     "gap_p05_mm": -2.0
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.85,
+     "fell": 0.15,
+     "touched": 0.1,
+     "gap_p05_mm": -6.6
+    },
+    "step_in_place": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.017,
+     "gap_p05_mm": 5.5
+    },
+    "turn_left": {
+     "ok": 0.867,
+     "fell": 0.017,
+     "touched": 0.133,
+     "gap_p05_mm": -3.0
+    },
+    "turn_right": {
+     "ok": 0.933,
+     "fell": 0.0,
+     "touched": 0.067,
+     "gap_p05_mm": 2.0
+    },
+    "walk_backward": {
+     "ok": 0.833,
+     "fell": 0.15,
+     "touched": 0.05,
+     "gap_p05_mm": 4.3
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 14.5,
+   "forward": 8.9,
+   "backward": 6.8
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "heel": 70.0,
+  "toe": 115.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 70 toe 115",
+  "area_cm2": 198.4,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 54.0,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.17,
+  "jig": {
+   "ok": 0.942,
+   "fell": 0.058,
+   "touched": 0.014,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.0,
+     "gap_p05_mm": 13.8
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.917,
+     "fell": 0.083,
+     "touched": 0.05,
+     "gap_p05_mm": -2.9
+    },
+    "step_in_place": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.0,
+     "gap_p05_mm": 15.1
+    },
+    "turn_left": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 9.3
+    },
+    "turn_right": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.017,
+     "gap_p05_mm": 9.2
+    },
+    "walk_backward": {
+     "ok": 0.85,
+     "fell": 0.15,
+     "touched": 0.017,
+     "gap_p05_mm": 14.6
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.889,
+   "fell": 0.075,
+   "touched": 0.078,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.933,
+     "fell": 0.05,
+     "touched": 0.067,
+     "gap_p05_mm": 1.1
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.833,
+     "fell": 0.15,
+     "touched": 0.133,
+     "gap_p05_mm": -7.9
+    },
+    "step_in_place": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 5.2
+    },
+    "turn_left": {
+     "ok": 0.817,
+     "fell": 0.05,
+     "touched": 0.15,
+     "gap_p05_mm": -2.6
+    },
+    "turn_right": {
+     "ok": 0.933,
+     "fell": 0.017,
+     "touched": 0.067,
+     "gap_p05_mm": 2.7
+    },
+    "walk_backward": {
+     "ok": 0.817,
+     "fell": 0.183,
+     "touched": 0.05,
+     "gap_p05_mm": 3.8
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 14.8,
+   "forward": 9.4,
+   "backward": 6.8
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "heel": 80.0,
+  "toe": 100.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 80 toe 100",
+  "area_cm2": 192.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 55.3,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.16,
+  "jig": {
+   "ok": 0.953,
+   "fell": 0.047,
+   "touched": 0.019,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.0,
+     "gap_p05_mm": 14.1
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.9,
+     "fell": 0.1,
+     "touched": 0.1,
+     "gap_p05_mm": -7.0
+    },
+    "step_in_place": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.0,
+     "gap_p05_mm": 16.8
+    },
+    "turn_left": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 10.5
+    },
+    "turn_right": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.0,
+     "gap_p05_mm": 10.7
+    },
+    "walk_backward": {
+     "ok": 0.883,
+     "fell": 0.117,
+     "touched": 0.017,
+     "gap_p05_mm": 15.0
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.908,
+   "fell": 0.058,
+   "touched": 0.075,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.917,
+     "fell": 0.067,
+     "touched": 0.083,
+     "gap_p05_mm": -5.7
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.867,
+     "fell": 0.133,
+     "touched": 0.1,
+     "gap_p05_mm": -8.1
+    },
+    "step_in_place": {
+     "ok": 0.983,
+     "fell": 0.0,
+     "touched": 0.017,
+     "gap_p05_mm": 5.4
+    },
+    "turn_left": {
+     "ok": 0.9,
+     "fell": 0.033,
+     "touched": 0.1,
+     "gap_p05_mm": -3.0
+    },
+    "turn_right": {
+     "ok": 0.917,
+     "fell": 0.0,
+     "touched": 0.083,
+     "gap_p05_mm": 0.7
+    },
+    "walk_backward": {
+     "ok": 0.867,
+     "fell": 0.117,
+     "touched": 0.067,
+     "gap_p05_mm": 2.0
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 14.8,
+   "forward": 9.6,
+   "backward": 8.0
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "heel": 80.0,
+  "toe": 115.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 80 toe 115",
+  "area_cm2": 209.4,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 53.9,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.19,
+  "jig": {
+   "ok": 0.961,
+   "fell": 0.039,
+   "touched": 0.014,
+   "motions": {
+    "walk_forward": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 13.7
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.933,
+     "fell": 0.067,
+     "touched": 0.05,
+     "gap_p05_mm": 0.0
+    },
+    "step_in_place": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.0,
+     "gap_p05_mm": 14.3
+    },
+    "turn_left": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.017,
+     "gap_p05_mm": 8.2
+    },
+    "turn_right": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.0,
+     "gap_p05_mm": 9.8
+    },
+    "walk_backward": {
+     "ok": 0.883,
+     "fell": 0.117,
+     "touched": 0.017,
+     "gap_p05_mm": 14.2
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.917,
+   "fell": 0.042,
+   "touched": 0.072,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.933,
+     "fell": 0.017,
+     "touched": 0.067,
+     "gap_p05_mm": 2.0
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.9,
+     "fell": 0.083,
+     "touched": 0.1,
+     "gap_p05_mm": -8.4
+    },
+    "step_in_place": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 4.8
+    },
+    "turn_left": {
+     "ok": 0.85,
+     "fell": 0.033,
+     "touched": 0.15,
+     "gap_p05_mm": -5.2
+    },
+    "turn_right": {
+     "ok": 0.933,
+     "fell": 0.017,
+     "touched": 0.067,
+     "gap_p05_mm": 1.2
+    },
+    "walk_backward": {
+     "ok": 0.883,
+     "fell": 0.1,
+     "touched": 0.05,
+     "gap_p05_mm": 1.6
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 14.8,
+   "forward": 10.3,
+   "backward": 8.0
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "heel": 90.0,
+  "toe": 100.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 90 toe 100",
+  "area_cm2": 203.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 53.9,
+  "com_sway_mm": 25.3,
+  "hip_roll_torque_Nm": 2.18,
+  "jig": {
+   "ok": 0.975,
+   "fell": 0.025,
+   "touched": 0.014,
+   "motions": {
+    "walk_forward": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 14.2
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.917,
+     "fell": 0.083,
+     "touched": 0.067,
+     "gap_p05_mm": -3.7
+    },
+    "step_in_place": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 15.2
+    },
+    "turn_left": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.017,
+     "gap_p05_mm": 9.8
+    },
+    "turn_right": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 9.6
+    },
+    "walk_backward": {
+     "ok": 0.95,
+     "fell": 0.05,
+     "touched": 0.0,
+     "gap_p05_mm": 15.7
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.919,
+   "fell": 0.042,
+   "touched": 0.078,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.917,
+     "fell": 0.05,
+     "touched": 0.083,
+     "gap_p05_mm": 1.3
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.883,
+     "fell": 0.1,
+     "touched": 0.117,
+     "gap_p05_mm": -7.3
+    },
+    "step_in_place": {
+     "ok": 0.967,
+     "fell": 0.033,
+     "touched": 0.033,
+     "gap_p05_mm": 5.6
+    },
+    "turn_left": {
+     "ok": 0.9,
+     "fell": 0.017,
+     "touched": 0.1,
+     "gap_p05_mm": -0.5
+    },
+    "turn_right": {
+     "ok": 0.917,
+     "fell": 0.0,
+     "touched": 0.083,
+     "gap_p05_mm": 0.1
+    },
+    "walk_backward": {
+     "ok": 0.933,
+     "fell": 0.05,
+     "touched": 0.05,
+     "gap_p05_mm": 4.5
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 14.8,
+   "forward": 9.6,
+   "backward": 8.9
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "heel": 90.0,
+  "toe": 115.0,
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 60,
+  "name": "heel 90 toe 115",
+  "area_cm2": 220.4,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "clean_gap_mm": 53.8,
+  "com_sway_mm": 25.4,
+  "hip_roll_torque_Nm": 2.2,
+  "jig": {
+   "ok": 0.964,
+   "fell": 0.031,
+   "touched": 0.025,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.0,
+     "gap_p05_mm": 13.5
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.867,
+     "fell": 0.117,
+     "touched": 0.1,
+     "gap_p05_mm": -5.1
+    },
+    "step_in_place": {
+     "ok": 0.983,
+     "fell": 0.017,
+     "touched": 0.0,
+     "gap_p05_mm": 13.7
+    },
+    "turn_left": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 5.4
+    },
+    "turn_right": {
+     "ok": 1.0,
+     "fell": 0.0,
+     "touched": 0.0,
+     "gap_p05_mm": 7.4
+    },
+    "walk_backward": {
+     "ok": 0.95,
+     "fell": 0.033,
+     "touched": 0.05,
+     "gap_p05_mm": 13.1
+    }
+   }
+  },
+  "hand": {
+   "ok": 0.911,
+   "fell": 0.036,
+   "touched": 0.083,
+   "motions": {
+    "walk_forward": {
+     "ok": 0.933,
+     "fell": 0.0,
+     "touched": 0.067,
+     "gap_p05_mm": 2.9
+    },
+    "walk_slow_first_trial": {
+     "ok": 0.883,
+     "fell": 0.1,
+     "touched": 0.117,
+     "gap_p05_mm": -9.5
+    },
+    "step_in_place": {
+     "ok": 0.967,
+     "fell": 0.017,
+     "touched": 0.033,
+     "gap_p05_mm": 5.5
+    },
+    "turn_left": {
+     "ok": 0.867,
+     "fell": 0.0,
+     "touched": 0.133,
+     "gap_p05_mm": -3.4
+    },
+    "turn_right": {
+     "ok": 0.917,
+     "fell": 0.0,
+     "touched": 0.083,
+     "gap_p05_mm": -0.8
+    },
+    "walk_backward": {
+     "ok": 0.9,
+     "fell": 0.1,
+     "touched": 0.067,
+     "gap_p05_mm": -6.4
+    }
+   }
+  },
+  "stand_push_N": {
+   "to_the_side": 14.8,
+   "forward": 11.2,
+   "backward": 9.1
+  }
+ }
+]

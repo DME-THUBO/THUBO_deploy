@@ -1,5 +1,5 @@
 <mujoco model="THUBO_I35">
-<!-- I39 feet (SOURCE/make_i39_feet.py): sole 160 x 76 mm, 28 mm inside / 48 mm outside of the leg centre line; 54 mm between the soles with the legs straight. -->
+<!-- I40 feet (SOURCE/make_i40_feet.py): sole 180 x 108 mm, heel 80 / toe 100, 28 mm inside / 80 mm outside of the leg centre line; 54 mm between the soles with the legs straight. -->
 <!-- I33 body with the I35 upper hip frames L1/R1 (RAINBOW2-I35-L1-R1). Kinematics and ranges as I33; hip-yaw link inertia recomputed for the new shape. -->
 <compiler angle="radian" meshdir="meshes"/>
 <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81" iterations="80"/>
@@ -12,12 +12,12 @@
 <mesh name="L3_frame" file="L3_frame.stl" scale=".001 .001 .001"/>
 <mesh name="L4_frame" file="L4_frame.stl" scale=".001 .001 .001"/>
 <mesh name="L5_frame" file="L5_frame.stl" scale=".001 .001 .001"/>
-<mesh name="L6_integrated_frame" file="L6_I39_foot.stl" scale=".001 .001 .001"/>
+<mesh name="L6_integrated_frame" file="L6_I40_foot.stl" scale=".001 .001 .001"/>
 <mesh name="N1_front_nameplate" file="N1_front_nameplate.stl" scale=".001 .001 .001"/>
 <mesh name="R3_frame" file="R3_frame.stl" scale=".001 .001 .001"/>
 <mesh name="R4_frame" file="R4_frame.stl" scale=".001 .001 .001"/>
 <mesh name="R5_frame" file="R5_frame.stl" scale=".001 .001 .001"/>
-<mesh name="R6_integrated_frame" file="R6_I39_foot.stl" scale=".001 .001 .001"/>
+<mesh name="R6_integrated_frame" file="R6_I40_foot.stl" scale=".001 .001 .001"/>
 <mesh name="L1_frame" file="L1_frame.stl" scale=".001 .001 .001"/>
 <mesh name="L2_frame" file="L2_frame.stl" scale=".001 .001 .001"/>
 <mesh name="R1_frame" file="R1_frame.stl" scale=".001 .001 .001"/>
@@ -66,11 +66,11 @@
 <geom name="left_ankle_pitch_envelope" type="box" pos="0 0.0063 -0.0501" size="0.022 0.0283 0.0674" mass="0" contype="2" conaffinity="4" rgba="0 0 0 0"/>
 <body name="left_ankle_roll" pos="0 0 -0.075">
 <joint name="left_ankle_roll" axis="1 0 0" range="-0.523599 0.523599"/>
-<inertial mass="0.119551838" pos="0.0211310389 0.00634942834 -0.0448184031" fullinertia="8.6724602e-05 0.000195017332 0.000194768261 -1.38303429e-06 -1.19754814e-05 8.6779552e-06"/>
+<inertial mass="0.169884645" pos="0.0134173542 0.0190473107 -0.0478827883" fullinertia="0.000190489979 0.000375349632 0.000470327443 6.78127457e-06 -2.19908774e-05 2.53994304e-05"/>
 <geom class="vis" name="L6_integrated_frame" mesh="L6_integrated_frame" rgba="0.16 0.50 0.72 1"/>
-<geom name="left_ankle_roll_envelope" type="box" pos="0.02 0.01 -0.0159552" size="0.08 0.038 0.0380448" mass="0" contype="2" conaffinity="4" rgba="0 0 0 0"/>
+<geom name="left_ankle_roll_envelope" type="box" pos="0.01 0.026 -0.0159552" size="0.09 0.054 0.0380448" mass="0" contype="2" conaffinity="4" rgba="0 0 0 0"/>
 <site name="left_sole" pos="0 0 -0.059000" size=".003"/>
-<geom name="left_sole_collision" type="box" pos="0.02 0.01 -0.058" size="0.08 0.038 0.001" mass="0" contype="0" conaffinity="1" rgba=".12 .12 .12 1"/>
+<geom name="left_sole_collision" type="box" pos="0.01 0.026 -0.058" size="0.09 0.054 0.001" mass="0" contype="0" conaffinity="1" rgba=".12 .12 .12 1"/>
 </body>
 </body>
 </body>
@@ -107,11 +107,11 @@
 <geom name="right_ankle_pitch_envelope" type="box" pos="0 -0.0063 -0.0501" size="0.022 0.0283 0.0674" mass="0" contype="4" conaffinity="2" rgba="0 0 0 0"/>
 <body name="right_ankle_roll" pos="0 0 -0.075">
 <joint name="right_ankle_roll" axis="1 0 0" range="-0.523599 0.523599"/>
-<inertial mass="0.119550499" pos="0.0211306889 -0.0063495607 -0.0448183096" fullinertia="8.67243597e-05 0.000195015845 0.000194766719 1.38360861e-06 -1.19758311e-05 -8.67808744e-06"/>
+<inertial mass="0.169884645" pos="0.0134173542 -0.0190473107 -0.0478827883" fullinertia="0.000190489979 0.000375349632 0.000470327443 -6.78127457e-06 -2.19908774e-05 -2.53994304e-05"/>
 <geom class="vis" name="R6_integrated_frame" mesh="R6_integrated_frame" rgba="0.90 0.47 0.17 1"/>
-<geom name="right_ankle_roll_envelope" type="box" pos="0.02 -0.01 -0.0159552" size="0.08 0.038 0.0380448" mass="0" contype="4" conaffinity="2" rgba="0 0 0 0"/>
+<geom name="right_ankle_roll_envelope" type="box" pos="0.01 -0.026 -0.0159552" size="0.09 0.054 0.0380448" mass="0" contype="4" conaffinity="2" rgba="0 0 0 0"/>
 <site name="right_sole" pos="0 0 -0.059000" size=".003"/>
-<geom name="right_sole_collision" type="box" pos="0.02 -0.01 -0.058" size="0.08 0.038 0.001" mass="0" contype="0" conaffinity="1" rgba=".12 .12 .12 1"/>
+<geom name="right_sole_collision" type="box" pos="0.01 -0.026 -0.058" size="0.09 0.054 0.001" mass="0" contype="0" conaffinity="1" rgba=".12 .12 .12 1"/>
 </body>
 </body>
 </body>

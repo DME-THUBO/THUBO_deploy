@@ -12,8 +12,9 @@ a BNO085 IMU. This branch holds the program used to debug and run it:
   `export_policy.py` (checkpoint → `.npz`), `pi_test.py` (tests of the runtime on virtual servos).
 - `MODEL*/`, `MOTION*/`, `CHECKS/` — MuJoCo models of the three hip variants (I30, I33, I35), motion
   tables, check results and test fixtures.
-  The I35 model carries the I39 feet (sole 160 x 76 mm, 28 mm to the inside and 48 mm to the outside of
-  the leg's centre line: 54 mm between the soles with the legs straight, 22 mm before).
+  The I35 model and its motion tables are for the I40 feet (sole 180 x 108 mm: 28 mm to the inside and
+  80 mm to the outside of the leg's centre line, heel 80 mm, toe 100 mm), the outline that walked best in
+  `SOURCE/foot_study.py`. Do not run these tables on a robot that still wears the older, narrower feet.
 
 The full notes, in Korean and in the order things happened, are in `README_KO.md`.
 
@@ -60,7 +61,7 @@ supported, raised by 0.05 per trial.
 
 `.gitignore` leaves out: local settings (they hold the robot's network address), run logs, calibration
 backups, CAD / print projects / STL / videos / preview images, and caches. The one design folder kept is
-`CAD/I39_foot/` (the I39 feet: STEP, STL, the CadQuery script that builds them, assembly notes in Korean). `HARDWARE/calibration.json`
+`CAD/I39_foot/` and `CAD/I40_foot/` (the feet: STEP, STL, the CadQuery scripts that build them, assembly notes in Korean). `HARDWARE/calibration.json`
 is the calibration of one robot: another robot needs its own (zero setting window).
 
 Training is in a separate repository (MJLab + RSL-RL, task `THUBO-Flat-Velocity`).

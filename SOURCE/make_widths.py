@@ -22,10 +22,22 @@ import thubo_walk as w
 # would need more than 80 % of the no-load speed the servo has at the 10.3 V the supply sags to.
 # THUBO_KP / THUBO_KD / THUBO_LIFT_MM override (first tables: 80, 1.5, 15).
 KP = float(os.environ.get('THUBO_KP', '60')); KD = float(os.environ.get('THUBO_KD', f'{.028 * KP:.3f}')); LIFT = float(os.environ.get('THUBO_LIFT_MM', '25')) / 1000
-G = lambda **k: w.Gait(lift=LIFT, kp_assumed=KP, kd_assumed=KD, **k)
+# THUBO_ZMP_IN_MM: how far inside the leg's centre line the weight is carried on one foot. 22 for the 88 mm sole; 26 for the I40 feet
+# (inner edge at 28 mm), the value SOURCE/foot_study.py found best for them.
+ZMP_IN = float(os.environ.get('THUBO_ZMP_IN_MM', '22')) / 1000
+G = lambda **k: w.Gait(lift=LIFT, kp_assumed=KP, kd_assumed=KD, zmp_in=ZMP_IN, **k)
 BASE = {'walk_forward': G(n_steps=20, step=0.03 if LIFT > .02 else 0.04), 'walk_slow_first_trial': G(n_steps=12, step=0.02, t_step=0.6), 'step_in_place': G(n_steps=12, step=0.0),
         'turn_left': G(n_steps=12, step=0.0, turn=np.deg2rad(8)), 'turn_right': G(n_steps=12, step=0.0, turn=-np.deg2rad(8)), 'walk_backward': G(n_steps=12, step=-0.025)}
-SOLE = np.array([[-.060, -.044], [.100, -.044], [.100, .044], [-.060, .044]])      # sole outline about the ankle point (m)
+def sole_boxes():
+    """Outline of each sole about its ankle point (m), from the model's sole contact boxes: the I39 / I40 feet are not the same to both sides."""
+    import mujoco as mj
+    m = mj.MjModel.from_xml_path(str(w.MODEL)); out = []
+    for side in ('left', 'right'):
+        g = m.geom(f'{side}_sole_collision'); (x, y), (a, b) = g.pos[:2], g.size[:2]; out.append(np.array([[x - a, y - b], [x + a, y - b], [x + a, y + b], [x - a, y + b]]))
+    return out
+
+
+SOLE = sole_boxes()
 OPEN = w.Feedback(ankle_d=0., hip_p=0.)
 VAR = os.environ.get('THUBO_VARIANT', 'I30')
 OUT = w.FINAL / 'MOTION' if VAR == 'I30' else w.FINAL / f'MOTION_{VAR}'
@@ -40,7 +52,7 @@ def foot_gap(foot):
     """Smallest planned distance between the two sole outlines (mm). Valid while they do not overlap."""
     best = 1e9
     for i in range(0, len(foot), 2):
-        P = [f[:2] + SOLE @ np.array([[np.cos(f[3]), np.sin(f[3])], [-np.sin(f[3]), np.cos(f[3])]]) for f in foot[i]]
+        P = [f[:2] + SOLE[k] @ np.array([[np.cos(f[3]), np.sin(f[3])], [-np.sin(f[3]), np.cos(f[3])]]) for k, f in enumerate(foot[i])]
         for a, b in ((0, 1), (1, 0)):
             for p in P[a]:
                 best = min(best, min(seg_dist(p, P[b][k], P[b][(k + 1) % 4]) for k in range(4)))
@@ -72,7 +84,7 @@ if __name__ == '__main__':
     with ProcessPoolExecutor(int(os.environ.get('THUBO_WORKERS', '10'))) as ex:      # 18 at once ran out of memory once
         rows = list(ex.map(job, [(mm, n) for mm in ([125] if VAR == 'I30' else []) + widths for n in BASE]))
     CHK.mkdir(parents=True, exist_ok=True)
-    (CHK / 'width_variants.json').write_text(json.dumps(dict(variant=VAR, model=str(w.MODEL.name), servo_kp_Nm_per_rad=KP, servo_kd_Nms_per_rad=KD, swing_lift_mm=LIFT * 1000,
+    (CHK / 'width_variants.json').write_text(json.dumps(dict(variant=VAR, model=str(w.MODEL.name), servo_kp_Nm_per_rad=KP, servo_kd_Nms_per_rad=KD, swing_lift_mm=LIFT * 1000, zmp_in_mm=ZMP_IN * 1000,
         note='Simulation only. imu = with IMU feedback (not on the robot yet), open = no feedback (how the robot runs), open_half_comp = open loop with load compensation 0.5 (panel default). cap = sustained torque limit N m.',
         rows=rows), indent=1), encoding='utf8')
     for r in rows:

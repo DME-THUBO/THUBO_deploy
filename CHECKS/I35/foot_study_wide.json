@@ -1,0 +1,1154 @@
+[
+ {
+  "inner": 26.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 151.8,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 73.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.931,
+   "fell": 0.069,
+   "touched": 0.028,
+   "tilt": 6.82
+  },
+  "hand": {
+   "ok": 0.861,
+   "fell": 0.139,
+   "touched": 0.042,
+   "tilt": 9.94
+  }
+ },
+ {
+  "inner": 26.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 151.8,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 73.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.917,
+   "fell": 0.069,
+   "touched": 0.028,
+   "tilt": 7.0
+  },
+  "hand": {
+   "ok": 0.903,
+   "fell": 0.097,
+   "touched": 0.028,
+   "tilt": 8.65
+  }
+ },
+ {
+  "inner": 26.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 151.8,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 83.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.792,
+   "fell": 0.208,
+   "touched": 0.056,
+   "tilt": 11.72
+  },
+  "hand": {
+   "ok": 0.792,
+   "fell": 0.208,
+   "touched": 0.069,
+   "tilt": 12.59
+  }
+ },
+ {
+  "inner": 26.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 151.8,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 83.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.875,
+   "fell": 0.125,
+   "touched": 0.014,
+   "tilt": 8.63
+  },
+  "hand": {
+   "ok": 0.833,
+   "fell": 0.167,
+   "touched": 0.028,
+   "tilt": 11.05
+  }
+ },
+ {
+  "inner": 26.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 164.6,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 73.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.917,
+   "fell": 0.083,
+   "touched": 0.014,
+   "tilt": 7.38
+  },
+  "hand": {
+   "ok": 0.986,
+   "fell": 0.014,
+   "touched": 0.0,
+   "tilt": 5.92
+  }
+ },
+ {
+  "inner": 26.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 164.6,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 73.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.917,
+   "fell": 0.083,
+   "touched": 0.028,
+   "tilt": 7.21
+  },
+  "hand": {
+   "ok": 1.0,
+   "fell": 0.0,
+   "touched": 0.0,
+   "tilt": 5.33
+  }
+ },
+ {
+  "inner": 26.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 164.6,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 83.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.778,
+   "fell": 0.222,
+   "touched": 0.042,
+   "tilt": 12.35
+  },
+  "hand": {
+   "ok": 0.792,
+   "fell": 0.208,
+   "touched": 0.083,
+   "tilt": 12.55
+  }
+ },
+ {
+  "inner": 26.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 164.6,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 83.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.861,
+   "fell": 0.139,
+   "touched": 0.0,
+   "tilt": 9.31
+  },
+  "hand": {
+   "ok": 0.903,
+   "fell": 0.097,
+   "touched": 0.028,
+   "tilt": 8.78
+  }
+ },
+ {
+  "inner": 26.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 180.6,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 73.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.875,
+   "fell": 0.125,
+   "touched": 0.014,
+   "tilt": 8.74
+  },
+  "hand": {
+   "ok": 0.972,
+   "fell": 0.028,
+   "touched": 0.028,
+   "tilt": 6.38
+  }
+ },
+ {
+  "inner": 26.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 180.6,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 73.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.958,
+   "fell": 0.042,
+   "touched": 0.0,
+   "tilt": 5.83
+  },
+  "hand": {
+   "ok": 0.986,
+   "fell": 0.014,
+   "touched": 0.0,
+   "tilt": 5.61
+  }
+ },
+ {
+  "inner": 26.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 180.6,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 83.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.75,
+   "fell": 0.25,
+   "touched": 0.056,
+   "tilt": 13.31
+  },
+  "hand": {
+   "ok": 0.833,
+   "fell": 0.167,
+   "touched": 0.056,
+   "tilt": 11.24
+  }
+ },
+ {
+  "inner": 26.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 180.6,
+  "gap_straight_mm": 58.0,
+  "gap_stand_mm": 83.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.833,
+   "fell": 0.167,
+   "touched": 0.0,
+   "tilt": 10.3
+  },
+  "hand": {
+   "ok": 0.903,
+   "fell": 0.097,
+   "touched": 0.014,
+   "tilt": 8.84
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 158.2,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.903,
+   "fell": 0.097,
+   "touched": 0.042,
+   "tilt": 7.67
+  },
+  "hand": {
+   "ok": 0.875,
+   "fell": 0.125,
+   "touched": 0.069,
+   "tilt": 9.5
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 158.2,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.903,
+   "fell": 0.097,
+   "touched": 0.042,
+   "tilt": 7.8
+  },
+  "hand": {
+   "ok": 0.889,
+   "fell": 0.111,
+   "touched": 0.042,
+   "tilt": 9.04
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 158.2,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.931,
+   "fell": 0.069,
+   "touched": 0.0,
+   "tilt": 6.79
+  },
+  "hand": {
+   "ok": 0.889,
+   "fell": 0.069,
+   "touched": 0.069,
+   "tilt": 7.72
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 158.2,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 75.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.764,
+   "fell": 0.236,
+   "touched": 0.056,
+   "tilt": 12.68
+  },
+  "hand": {
+   "ok": 0.708,
+   "fell": 0.292,
+   "touched": 0.056,
+   "tilt": 15.19
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 158.2,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 75.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.847,
+   "fell": 0.153,
+   "touched": 0.014,
+   "tilt": 9.58
+  },
+  "hand": {
+   "ok": 0.833,
+   "fell": 0.167,
+   "touched": 0.042,
+   "tilt": 10.98
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 158.2,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 75.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.875,
+   "fell": 0.125,
+   "touched": 0.0,
+   "tilt": 8.69
+  },
+  "hand": {
+   "ok": 0.903,
+   "fell": 0.097,
+   "touched": 0.028,
+   "tilt": 8.6
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 170.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.889,
+   "fell": 0.111,
+   "touched": 0.056,
+   "tilt": 8.19
+  },
+  "hand": {
+   "ok": 0.972,
+   "fell": 0.014,
+   "touched": 0.028,
+   "tilt": 5.96
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 170.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.931,
+   "fell": 0.056,
+   "touched": 0.028,
+   "tilt": 6.25
+  },
+  "hand": {
+   "ok": 0.958,
+   "fell": 0.028,
+   "touched": 0.042,
+   "tilt": 6.36
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 170.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.931,
+   "fell": 0.069,
+   "touched": 0.014,
+   "tilt": 6.76
+  },
+  "hand": {
+   "ok": 0.944,
+   "fell": 0.014,
+   "touched": 0.042,
+   "tilt": 5.88
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 170.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 75.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.75,
+   "fell": 0.25,
+   "touched": 0.056,
+   "tilt": 13.29
+  },
+  "hand": {
+   "ok": 0.847,
+   "fell": 0.153,
+   "touched": 0.042,
+   "tilt": 11.0
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 170.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 75.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.903,
+   "fell": 0.097,
+   "touched": 0.0,
+   "tilt": 8.02
+  },
+  "hand": {
+   "ok": 0.889,
+   "fell": 0.111,
+   "touched": 0.028,
+   "tilt": 9.03
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 170.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 75.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.861,
+   "fell": 0.139,
+   "touched": 0.0,
+   "tilt": 9.09
+  },
+  "hand": {
+   "ok": 0.972,
+   "fell": 0.028,
+   "touched": 0.0,
+   "tilt": 6.35
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 186.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.889,
+   "fell": 0.111,
+   "touched": 0.042,
+   "tilt": 8.24
+  },
+  "hand": {
+   "ok": 0.958,
+   "fell": 0.028,
+   "touched": 0.028,
+   "tilt": 6.22
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 186.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.958,
+   "fell": 0.042,
+   "touched": 0.0,
+   "tilt": 5.85
+  },
+  "hand": {
+   "ok": 0.958,
+   "fell": 0.028,
+   "touched": 0.028,
+   "tilt": 6.07
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 186.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 65.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.958,
+   "fell": 0.042,
+   "touched": 0.0,
+   "tilt": 5.8
+  },
+  "hand": {
+   "ok": 0.958,
+   "fell": 0.014,
+   "touched": 0.028,
+   "tilt": 5.69
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 186.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 75.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.736,
+   "fell": 0.264,
+   "touched": 0.069,
+   "tilt": 13.74
+  },
+  "hand": {
+   "ok": 0.833,
+   "fell": 0.167,
+   "touched": 0.056,
+   "tilt": 11.3
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 186.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 75.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.875,
+   "fell": 0.125,
+   "touched": 0.0,
+   "tilt": 8.87
+  },
+  "hand": {
+   "ok": 0.931,
+   "fell": 0.069,
+   "touched": 0.014,
+   "tilt": 7.69
+  }
+ },
+ {
+  "inner": 30.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 186.9,
+  "gap_straight_mm": 50.0,
+  "gap_stand_mm": 75.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.861,
+   "fell": 0.139,
+   "touched": 0.014,
+   "tilt": 9.12
+  },
+  "hand": {
+   "ok": 0.958,
+   "fell": 0.042,
+   "touched": 0.0,
+   "tilt": 6.66
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 164.6,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 57.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.847,
+   "fell": 0.139,
+   "touched": 0.097,
+   "tilt": 9.12
+  },
+  "hand": {
+   "ok": 0.792,
+   "fell": 0.111,
+   "touched": 0.181,
+   "tilt": 9.35
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 164.6,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 57.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.875,
+   "fell": 0.083,
+   "touched": 0.056,
+   "tilt": 7.48
+  },
+  "hand": {
+   "ok": 0.778,
+   "fell": 0.069,
+   "touched": 0.181,
+   "tilt": 8.17
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 164.6,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 57.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.903,
+   "fell": 0.069,
+   "touched": 0.042,
+   "tilt": 6.75
+  },
+  "hand": {
+   "ok": 0.736,
+   "fell": 0.069,
+   "touched": 0.236,
+   "tilt": 8.09
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 164.6,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 67.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.792,
+   "fell": 0.208,
+   "touched": 0.056,
+   "tilt": 11.76
+  },
+  "hand": {
+   "ok": 0.778,
+   "fell": 0.222,
+   "touched": 0.056,
+   "tilt": 13.03
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 164.6,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 67.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.875,
+   "fell": 0.125,
+   "touched": 0.014,
+   "tilt": 8.61
+  },
+  "hand": {
+   "ok": 0.875,
+   "fell": 0.125,
+   "touched": 0.028,
+   "tilt": 9.72
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 72.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 164.6,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 67.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.889,
+   "fell": 0.111,
+   "touched": 0.0,
+   "tilt": 8.21
+  },
+  "hand": {
+   "ok": 0.889,
+   "fell": 0.097,
+   "touched": 0.028,
+   "tilt": 8.9
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 177.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 57.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.875,
+   "fell": 0.125,
+   "touched": 0.069,
+   "tilt": 8.66
+  },
+  "hand": {
+   "ok": 0.861,
+   "fell": 0.056,
+   "touched": 0.139,
+   "tilt": 7.45
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 177.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 57.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.917,
+   "fell": 0.056,
+   "touched": 0.042,
+   "tilt": 6.4
+  },
+  "hand": {
+   "ok": 0.819,
+   "fell": 0.014,
+   "touched": 0.181,
+   "tilt": 6.27
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 177.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 57.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.958,
+   "fell": 0.028,
+   "touched": 0.014,
+   "tilt": 5.29
+  },
+  "hand": {
+   "ok": 0.819,
+   "fell": 0.069,
+   "touched": 0.181,
+   "tilt": 7.89
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 177.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 67.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.792,
+   "fell": 0.208,
+   "touched": 0.069,
+   "tilt": 11.94
+  },
+  "hand": {
+   "ok": 0.833,
+   "fell": 0.167,
+   "touched": 0.028,
+   "tilt": 11.21
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 177.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 67.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.847,
+   "fell": 0.153,
+   "touched": 0.014,
+   "tilt": 9.65
+  },
+  "hand": {
+   "ok": 0.917,
+   "fell": 0.083,
+   "touched": 0.028,
+   "tilt": 8.24
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 80.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 177.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 67.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.889,
+   "fell": 0.111,
+   "touched": 0.0,
+   "tilt": 8.18
+  },
+  "hand": {
+   "ok": 0.944,
+   "fell": 0.056,
+   "touched": 0.028,
+   "tilt": 7.22
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 193.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 57.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.903,
+   "fell": 0.097,
+   "touched": 0.028,
+   "tilt": 7.95
+  },
+  "hand": {
+   "ok": 0.889,
+   "fell": 0.028,
+   "touched": 0.111,
+   "tilt": 6.4
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 193.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 57.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.931,
+   "fell": 0.042,
+   "touched": 0.028,
+   "tilt": 5.92
+  },
+  "hand": {
+   "ok": 0.903,
+   "fell": 0.042,
+   "touched": 0.083,
+   "tilt": 6.7
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 125.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 193.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 57.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.958,
+   "fell": 0.014,
+   "touched": 0.028,
+   "tilt": 4.96
+  },
+  "hand": {
+   "ok": 0.847,
+   "fell": 0.014,
+   "touched": 0.139,
+   "tilt": 6.05
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 20.0,
+  "n": 36,
+  "area_cm2": 193.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 67.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.736,
+   "fell": 0.264,
+   "touched": 0.111,
+   "tilt": 13.74
+  },
+  "hand": {
+   "ok": 0.833,
+   "fell": 0.167,
+   "touched": 0.083,
+   "tilt": 11.27
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 24.0,
+  "n": 36,
+  "area_cm2": 193.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 67.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.847,
+   "fell": 0.153,
+   "touched": 0.014,
+   "tilt": 9.69
+  },
+  "hand": {
+   "ok": 0.917,
+   "fell": 0.083,
+   "touched": 0.028,
+   "tilt": 8.21
+  }
+ },
+ {
+  "inner": 34.0,
+  "outer": 90.0,
+  "cut": "mid",
+  "width": 135.0,
+  "zmp_in": 28.0,
+  "n": 36,
+  "area_cm2": 193.3,
+  "gap_straight_mm": 42.0,
+  "gap_stand_mm": 67.0,
+  "clean_ok": true,
+  "jig": {
+   "ok": 0.861,
+   "fell": 0.139,
+   "touched": 0.014,
+   "tilt": 9.16
+  },
+  "hand": {
+   "ok": 0.944,
+   "fell": 0.056,
+   "touched": 0.014,
+   "tilt": 7.17
+  }
+ }
+]

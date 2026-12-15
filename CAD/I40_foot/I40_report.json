@@ -1,0 +1,103 @@
+{
+ "inner_mm": 28.0,
+ "outer_mm": 80.0,
+ "toe_cut_mm": [
+  45.0,
+  18.0
+ ],
+ "heel_cut_mm": [
+  20.0,
+  10.0
+ ],
+ "gap_between_soles_mm": 54.0,
+ "gap_before_mm": 22.0,
+ "ribs": 7,
+ "L": {
+  "bounds": [
+   -80.0,
+   -28.0,
+   -59.0,
+   100.0,
+   80.0,
+   20.0
+  ],
+  "volume_mm3": 147182,
+  "volume_I38_mm3": 118072,
+  "sole_area_mm2": 18898,
+  "sole_area_I38_mm2": 14025,
+  "ankle_frame_clearance_mm": 1.5,
+  "ankle_frame_clearance_I38_mm": 1.5
+ },
+ "R": {
+  "bounds": [
+   -80.0,
+   -80.0,
+   -59.0,
+   100.0,
+   28.0,
+   20.0
+  ],
+  "volume_mm3": 147182,
+  "volume_I38_mm3": 118071,
+  "sole_area_mm2": 18898,
+  "sole_area_I38_mm2": 14025,
+  "ankle_frame_clearance_mm": 1.5,
+  "ankle_frame_clearance_I38_mm": 1.5
+ },
+ "gap_between_soles": [
+  {
+   "pose": "legs straight (the pose the zero is taken in)",
+   "I38": 22.0,
+   "I39": 54.0,
+   "I40": 54.0
+  },
+  {
+   "pose": "each hip roll 1 deg inward",
+   "I38": 9.8,
+   "I39": 41.8,
+   "I40": 41.8
+  },
+  {
+   "pose": "each hip roll 2 deg inward",
+   "I38": -2.4,
+   "I39": 29.6,
+   "I40": 29.6
+  },
+  {
+   "pose": "each hip roll 3 deg inward",
+   "I38": -14.6,
+   "I39": 17.4,
+   "I40": 17.4
+  },
+  {
+   "pose": "each foot turned 10 deg toe-in",
+   "I38": -11.2,
+   "I39": 35.2,
+   "I40": 35.2
+  },
+  {
+   "pose": "each foot turned 10 deg toe-out",
+   "I38": 2.5,
+   "I39": 40.3,
+   "I40": 33.5
+  },
+  {
+   "pose": "2 deg inward and 10 deg toe-in",
+   "I38": -34.9,
+   "I39": 11.5,
+   "I40": 11.5
+  },
+  {
+   "pose": "one foot 80 mm ahead, 2 deg inward, 10 deg toe-in",
+   "I38": -25.7,
+   "I39": 20.8,
+   "I40": 20.8
+  },
+  {
+   "pose": "one foot 80 mm ahead, 3 deg inward, 15 deg toe-in",
+   "I38": -46.5,
+   "I39": -1.1,
+   "I40": -1.1
+  }
+ ]
+}

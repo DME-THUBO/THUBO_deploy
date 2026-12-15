@@ -17,9 +17,10 @@ HARDWARE/calibration_before*.json
 HARDWARE/imu_mount.json
 
 # Design files, print projects and media: large, and not needed to run the robot.
-# CAD/I39_foot (the feet the I35 model carries; SOURCE/make_i39_feet.py reads it) is kept.
+# CAD/I39_foot and CAD/I40_foot (the feet; SOURCE/make_i40_feet.py reads the I40 folder) are kept.
 CAD/*
 !CAD/I39_foot/
+!CAD/I40_foot/
 A1_PROJECTS/
 STL/
 MP4/
