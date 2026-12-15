@@ -9,7 +9,7 @@ on the screen simulator of logikTHubo (project model of the I35, servo surrogate
 the training model), with what the real robot carries on
 its trunk: 0.5-1.0 kg more than the model (3.3-3.8 kg against 2.8 kg), centre of mass up to 80 mm higher and 30 mm to
 the front or back. Every case must end standing; the table says how far it got, how much it leaned and how close the
-soles came (plan view, 160 x 88 mm boxes, negative = one foot over the other), how far a joint target jumps in one
+soles came (plan view, the sole boxes of the model, negative = one foot over the other), how far a joint target jumps in one
 20 ms step (95th percentile and mean), the trunk's roll/pitch rate (rad/s rms) and the battery current the servo model
 fitted to the robot's log gives (A, mean). The rotor inertia at the joints is 0.005 kg m2 (logikTHubo.POLICY_ARMATURE)
 unless a case says otherwise: with the 0.04 of the first training the simulation hid the shaking the robot showed.
@@ -43,7 +43,6 @@ SHAKE, JUMP = 1.5, 4.                                        # limits of this ch
 RIPPLE, BUZZ = .4, .2                                        # shaking: part of a joint target above 3 Hz (deg rms, worst joint) and of the trunk's rate above 3 Hz (rad/s rms, worst axis);
                                                              # the dithering policies of the slow stage had 1.0-1.4 and 0.5-0.8
 RATE, FAST = 3., .04                                         # rad/s a joint may reach (the servo's top is 7); m/s the robot may walk faster than commanded
-HALF = (.08, .044)                                           # sole box half extents (m), as in the training repository's sole_gap
 
 
 def above(x, dt, lo=3.):
@@ -55,19 +54,20 @@ def above(x, dt, lo=3.):
 
 
 def sole_gap(m, d, feet):
-    pos = [d.xpos[b][:2] + d.xmat[b].reshape(3, 3)[:2, :2] @ off for b, off in feet]; yaw = [np.arctan2(d.xmat[b][3], d.xmat[b][0]) for b, _ in feet]
+    pos = [d.xpos[b][:2] + d.xmat[b].reshape(3, 3)[:2, :2] @ off for b, off, _ in feet]; yaw = [np.arctan2(d.xmat[b][3], d.xmat[b][0]) for b, _, _ in feet]
     along = [np.array([np.cos(y), np.sin(y)]) for y in yaw]; across = [np.array([-np.sin(y), np.cos(y)]) for y in yaw]; best = -np.inf
     for ax in along + across:
-        reach = sum(HALF[0] * abs(along[k] @ ax) + HALF[1] * abs(across[k] @ ax) for k in range(2)); best = max(best, abs((pos[1] - pos[0]) @ ax) - reach)
+        reach = sum(feet[k][2][0] * abs(along[k] @ ax) + feet[k][2][1] * abs(across[k] @ ax) for k in range(2)); best = max(best, abs((pos[1] - pos[0]) @ ax) - reach)
     return float(best)
 
 
 def soles(m):
-    """(body id, sole centre in the body frame, plan view) of both feet: the largest box of each ankle-roll body."""
+    """(body id, sole centre in the body frame, half length and half width) of both feet, plan view: the sole contact box of each ankle-roll body
+    (I39 feet: 160 x 76 mm, off the leg's centre line to the outside)."""
     out = []
     for side in ('left', 'right'):
-        b = m.body(f'{side}_ankle_roll').id; g = max((i for i in range(m.ngeom) if m.geom_bodyid[i] == b and m.geom_type[i] == mj.mjtGeom.mjGEOM_BOX), key=lambda i: m.geom_size[i][0] * m.geom_size[i][1])
-        out.append((b, m.geom_pos[g][:2].copy()))
+        b = m.body(f'{side}_ankle_roll').id; g = m.geom(f'{side}_sole_collision').id
+        out.append((b, m.geom_pos[g][:2].copy(), m.geom_size[g][:2].copy()))
     return out
 
 

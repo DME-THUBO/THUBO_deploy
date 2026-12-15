@@ -1,6 +1,6 @@
 {
  "calibrated": true,
- "note": "Saved by logikTHubo on 2026-12-15 19:05. count = zero_count + direction * angle_rad * 4096 / (2 pi).",
+ "note": "Saved by logikTHubo on 2026-12-15 21:29. count = zero_count + direction * angle_rad * 4096 / (2 pi).",
  "limits_deg": {
   "hip_yaw": [
    -15,
@@ -31,62 +31,62 @@
   "left_hip_yaw": {
    "id": 8,
    "direction": 1,
-   "zero_count": 2087
+   "zero_count": 2099
   },
   "left_hip_roll": {
    "id": 9,
    "direction": 1,
-   "zero_count": 1917
+   "zero_count": 1968
   },
   "left_hip_pitch": {
    "id": 10,
    "direction": -1,
-   "zero_count": 1848
+   "zero_count": 1839
   },
   "left_knee_pitch": {
    "id": 11,
    "direction": -1,
-   "zero_count": 2054
+   "zero_count": 2080
   },
   "left_ankle_pitch": {
    "id": 12,
    "direction": -1,
-   "zero_count": 2083
+   "zero_count": 2087
   },
   "left_ankle_roll": {
    "id": 13,
    "direction": 1,
-   "zero_count": 2150
+   "zero_count": 2093
   },
   "right_hip_yaw": {
    "id": 2,
    "direction": 1,
-   "zero_count": 3074
+   "zero_count": 3100
   },
   "right_hip_roll": {
    "id": 3,
    "direction": 1,
-   "zero_count": 2015
+   "zero_count": 2022
   },
   "right_hip_pitch": {
    "id": 4,
    "direction": 1,
-   "zero_count": 2598
+   "zero_count": 2632
   },
   "right_knee_pitch": {
    "id": 5,
    "direction": 1,
-   "zero_count": 2011
+   "zero_count": 2006
   },
   "right_ankle_pitch": {
    "id": 6,
    "direction": 1,
-   "zero_count": 2033
+   "zero_count": 2003
   },
   "right_ankle_roll": {
    "id": 7,
    "direction": 1,
-   "zero_count": 1826
+   "zero_count": 1836
   }
  },
  "variant": "I35",
