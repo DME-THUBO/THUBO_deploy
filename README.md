@@ -3,13 +3,25 @@
 This branch runs **I35 with the original 160 × 88 mm soles** on a PC and an Orange Pi 5.
 The GUI and its simulation use MuJoCo XML (MJCF). There is no URDF to import or convert.
 
+## I35 Orange Pi assembly
+
+[HZW loaded assembly](HZW/loaded_i35.xml) uses the same I35 parts with the 200 g power bank (3.097 kg estimated total).
+The supplied B1 STL is unchanged. Both XML files orient it on four 5 mm spacers at the pelvis mounting holes.
+This gives 1 mm nominal clearance over D1. Keep the 12 mm board standoffs. Verify screw fit on the printed part.
+The tray mass estimate is 140.17 g from the A1 PLA profile.
+
+Choose Orange Pi · LAN and hzw_i35_cem.npz in Walk. The direct connection expects a paired SSH key,
+a trusted host key and matching files in ~/thubo. Set THUBO_PC_IPV4 and THUBO_PI_IPV4 if the wired
+addresses differ from 192.168.68.67 and 192.168.68.68. HZW uses the SSH tunnel and a separate CEM controller.
+The desktop simulation and hardware controls share the same policy selector.
+
 ## Current structure
 
 | Item | File or setting |
 |---|---|
 | Robot description | [MODEL_I35_FOOT88/thubo_i35.xml](MODEL_I35_FOOT88/thubo_i35.xml) |
 | Geometry | [18 STL meshes](MODEL_I35_FOOT88/meshes), resolved relative to the XML |
-| Mass properties | [mass_properties.json](MODEL_I35_FOOT88/mass_properties.json), total model mass 2.839 kg |
+| Mass properties | [mass_properties.json](MODEL_I35_FOOT88/mass_properties.json), total model mass 2.897 kg |
 | Pelvis and hips | P0_I30 pelvis with I35 L1/R1 upper hip links |
 | Left and right legs | Hip yaw, roll, pitch → knee pitch → ankle pitch, roll |
 | Drive and sensing | 12 FEETECH STS3250 servos, IDs 2–13, BNO085 IMU |
@@ -31,9 +43,16 @@ python -m pip install numpy scipy mujoco pillow pyserial
 python logikTHubo.py
 ```
 
-The window opens on the I35 MJCF. Drag to rotate and scroll to zoom. Leave the robot disconnected
-to preview motions. Choose a foot spacing and press the up arrow to play the forward table.
-The other five motions are slow forward, left and right turns, stepping in place and reverse.
+The window opens on the I35 MJCF. Drag to orbit, scroll to zoom or choose a camera preset.
+Leave the robot disconnected for a preview. The right panel has three tabs.
+
+- **Walk** lets you choose a policy, adjust speed, duration and action scale, then run the simulation.
+- **Motions** previews six motion tables when disconnected and controls the standing robot when connected. Choose **Forward** to walk straight.
+- **Setup** groups foot spacing, calibration, IMU feedback and servo settings.
+
+The top bar shows the current body, foot spacing and connection state. **Stop** (`Esc`) requests
+a normal stop. **E-STOP** (`Backspace`) requests torque off. **View log** opens the recent messages.
+Keep `dashboard.py`, `console_widgets.py` and `viewport.py` beside `logikTHubo.py` on the PC.
 
 ## Offline checks
 
@@ -58,12 +77,12 @@ The Pi runtime needs NumPy and pyserial. The checked-in calibration belongs to o
 Verify joint IDs, directions and offsets before using a different assembly.
 
 On the Orange Pi (`numpy`, `pyserial`): `python3 thubo_pi.py`. With "Orange Pi (network)" as the port,
-"Connect" in logikTHubo finds the Pi, updates its files when the torque is off, and starts the runtime.
+"Connect" in logikTHubo uses the saved address or asks for it. Stop an outdated runtime before updating.
 SSH is by key only; the program never asks for or stores a password.
 
 ## Language: English / Korean
 
-The button at the bottom right of the main window ("English" / "한국어") switches every open window at
+The button at the top right of the main window ("English" / "한국어") switches every open window at
 once, and the choice is kept in the settings. `THUBO_LANG=en` in the environment starts in English.
 
 The texts in the code are Korean. `lang.py` translates each text on its way to the screen from
@@ -79,9 +98,9 @@ A text without a translation is shown in Korean.
 
 ## Before walking the real robot
 
-A policy starts on the real robot only if it carries a joint speed limit and the low-pass on its joint
+A standard neural policy starts on the real robot only if it carries a joint speed limit and the low-pass on its joint
 targets (`target_rate`, `target_wn` in the `.npz`), the IMU reads less than 5° of tilt while standing,
-and the battery is above the walking limit. The two policies in `POLICY/` are barred from the real robot
+and the battery is above the walking limit. The two older thubo_i35_iter policies in `POLICY/` are barred from the real robot
 (`not_for_robot`): the first fell, the second moved the joints at 6 rad/s and broke a hip part. They
 remain for the simulation on screen. A new policy starts at action scale 0.10, robot suspended or
 supported, raised by 0.05 per trial.

@@ -22,7 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TABLE_FILE = HERE / 'lang_en.json'
-SOURCES = ['logikTHubo.py', 'thubo_pi.py', 'HARDWARE/*.py', 'SOURCE/thubo_walk.py', 'SOURCE/export_policy.py']   # what can show a text in the program
+SOURCES = ['logikTHubo.py', 'dashboard.py', 'thubo_pi.py', 'HARDWARE/*.py', 'SOURCE/thubo_walk.py', 'SOURCE/export_policy.py']   # what can show a text in the program
 HANGUL = re.compile('[가-힣]')
 LANGS = ('ko', 'en')
 LANG = 'ko'

@@ -1,16 +1,18 @@
 """PC side of the Orange Pi link: the same interface as robot_core.Hardware, but every action is a request to
 thubo_pi.py on the robot (JSON lines over TCP). The 100 Hz loop, the IMU feedback and the fall protection run on the Pi."""
-import base64, io, json, re, socket, subprocess, threading, time, zlib
+import os, base64, io, json, re, socket, subprocess, threading, time, zlib
 from pathlib import Path
 import numpy as np
 import robot_core as rc
 
 TCP_PORT = 8765
+DIRECT_PORT = 'Orange Pi · LAN'
+IP_PORT = 'Orange Pi · IPv4'
 PI_PORT = 'Orange Pi (네트워크)'
-SSH_USER = 'orangepi'
+SSH_USER = os.getenv('THUBO_SSH_USER', 'orangepi')
 ROOT = Path(__file__).resolve().parents[1]            # the project folder: thubo_pi.py and HARDWARE/ are sent from here
 QUIET = dict(creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-SSH = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=6', '-o', 'StrictHostKeyChecking=accept-new']      # key login only: never asks for a password
+SSH = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=6', '-o', 'StrictHostKeyChecking=yes']      # key login only: never asks for a password
 
 
 def port_open(host, port, timeout=1.5):
@@ -34,56 +36,22 @@ def arp_table():
     return {m.group(1): m.group(2).lower().replace(':', '-') for m in re.finditer(r'(\d+\.\d+\.\d+\.\d+)\s+([0-9a-fA-F]{2}(?:[-:][0-9a-fA-F]{2}){5})', out)}
 
 
-def local_nets():
-    try:
-        ips = socket.gethostbyname_ex(socket.gethostname())[2]
-    except OSError:
-        ips = []
-    return sorted({ip.rsplit('.', 1)[0] for ip in ips if not ip.startswith(('127.', '169.254.', '198.18.'))})
-
-
-def sweep(port, timeout=1.2):
-    """Addresses on this PC's /24 networks that accept a connection on `port` (also fills the ARP table)."""
-    hits = []; lock = threading.Lock()
-    def one(ip):
-        if port_open(ip, port, timeout):
-            with lock:
-                hits.append(ip)
-    ts = [threading.Thread(target=one, args=(f'{net}.{k}',), daemon=True) for net in local_nets() for k in range(1, 255)]
-    for t in ts:
-        t.start()
-    for t in ts:
-        t.join(timeout + 1)
-    return sorted(hits)
-
-
 def locate(addr='', mac=''):
-    """Find the Orange Pi: the saved address if it still answers, else the saved network card (MAC) at its new address,
-    else any machine on the local network that runs thubo_pi. Returns an address or ''."""
+    """Reconnect only to the saved address or its paired adapter in the local ARP cache."""
     host = addr.partition(':')[0]
     if host and (port_open(host, TCP_PORT) or port_open(host, 22)):
         return host
-    running = sweep(TCP_PORT)
     if mac:
         for ip, m in arp_table().items():
-            if m == mac.lower() and (ip in running or port_open(ip, 22)):
+            if m == mac.lower() and (port_open(ip, TCP_PORT) or port_open(ip, 22)):
                 return ip
-        sweep(22)                                           # machines that were silent so far show up in the ARP table after this
-        for ip, m in arp_table().items():
-            if m == mac.lower():
-                return ip
-    if len(running) == 1:
-        return running[0]
-    for ip in sweep(22):                                    # not running anywhere: the machine that lets this PC in by key and holds the robot program
-        try:
-            if ssh(ip, 'test -d ~/thubo', timeout=10)[0] == 0:
-                return ip
-        except Exception:
-            pass
     return ''
 
 
 def ssh(host, command, timeout=25):
+    if not (re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*', SSH_USER)
+            and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', host)):
+        raise ValueError('Invalid SSH user or host')
     r = subprocess.run(['ssh', *SSH, f'{SSH_USER}@{host}', command], capture_output=True, text=True, encoding='utf8', errors='replace', timeout=timeout, **QUIET)
     return r.returncode, (r.stdout + r.stderr).strip()
 
@@ -99,31 +67,29 @@ def hello(host, timeout=3.0):
 
 
 def prepare(host, log=lambda m: None):
-    """Make sure the Orange Pi runs the same robot program as this PC: send the files and (re)start it over SSH when it
-    is missing or older. A running program that holds the robot's torque is never restarted."""
-    want = rc.code_hash(ROOT); h = hello(host)
-    if h is None and ssh(host, "pgrep -f '[p]ython3 -u thubo_pi.py'")[0] == 0:
-        time.sleep(1.0); h = hello(host)                     # it runs: perhaps it was just busy
-        if h and h.get('code') == want:
+    """Install on an idle Pi only. Never terminate an active runtime or overwrite its files."""
+    want = rc.code_hash(ROOT)
+    h = hello(host)
+    if h:
+        if h.get('code') == want:
             return '실행 중'
-    if h is None and ssh(host, "pgrep -f '[p]ython3 -u thubo_pi.py'")[0] == 0:
-        raise RuntimeError('Orange Pi의 실행부가 응답하지 않습니다: 다른 조작 프로그램(다른 PC나 다른 logikTHubo 창)이 연결 중일 수 있습니다.\n그쪽 연결을 끊은 뒤 다시 하세요.')
-    if h and h.get('code') == want:
-        return '실행 중'
-    if h and (h.get('st') or {}).get('torque_on'):
-        return 'Orange Pi의 실행부가 이 PC와 다른 판이지만 로봇의 토크가 켜져 있어 그대로 둡니다 (비상정지 후 다시 연결하면 갱신).'
+        raise RuntimeError('Orange Pi runtime differs. Stop it manually with the robot supported before updating.')
+    check, message = ssh(host, "pgrep -f '^([^ ]*/)?[p]ython[^ ]* .*thubo_pi[.]py' >/dev/null")
+    if check == 0:
+        raise RuntimeError('Orange Pi runtime already in use. Check for an existing LAN session.')
+    if check != 1:
+        raise RuntimeError('Verify SSH key pairing and known_hosts before updating. ' + message[-300:])
     log('Orange Pi에 실행 파일을 보내고 실행부를 시작합니다…')
-    code, out = ssh(host, 'mkdir -p ~/thubo/HARDWARE && python3 -c "import numpy, serial"')
+    code, out = ssh(host, 'mkdir -p ~/thubo/HARDWARE ~/thubo/HZW ~/thubo/POLICY && python3 -c "import numpy, serial"')
     if code == 255:
         raise RuntimeError(f'Orange Pi({host})에 SSH 키로 접속할 수 없습니다.\n(이 PC의 키를 Orange Pi에 한 번 등록해야 합니다.)\n\n{out[-300:]}')
     if code:
         raise RuntimeError(f'Orange Pi에 numpy / pyserial이 없습니다. Orange Pi에서 한 번 실행하세요:\nsudo apt install -y python3-numpy python3-serial\n\n{out[-300:]}')
-    for sub in ('', 'HARDWARE/'):
-        files = [str(ROOT / f) for f in rc.PI_FILES if (f.startswith('HARDWARE/') if sub else '/' not in f)]
+    for sub in ('', 'HARDWARE/', 'HZW/', 'POLICY/'):
+        files = [str(ROOT / f) for f in rc.PI_FILES if (f.startswith(sub) if sub else '/' not in f)]
         r = subprocess.run(['scp', '-q', *SSH, *files, f'{SSH_USER}@{host}:thubo/{sub}'], capture_output=True, text=True, encoding='utf8', errors='replace', timeout=60, **QUIET)
         if r.returncode:
             raise RuntimeError(f'Orange Pi로 파일을 보내지 못했습니다.\n\n{r.stderr[-300:]}')
-    ssh(host, "pkill -f '[p]ython3 -u thubo_pi.py'; sleep 0.5")       # its own call: a command line that also held the start command would match the pattern and kill itself
     ssh(host, 'cd ~/thubo && (nohup python3 -u thubo_pi.py > thubo_pi.log 2>&1 &) ; sleep 0.3')
     t0 = time.time()
     while time.time() - t0 < 15:
@@ -215,8 +181,11 @@ class RemoteHardware:
                 except OSError:
                     pass
             self.f = None; self.sock = None; self.st = {}; self.sent = set()
+            if getattr(self,'tunnel',None) is not None:
+                self.tunnel.close()
+                self.tunnel = None
 
-    def connect(self, addr, auto=True):
+    def connect(self, addr, auto=True, source=None, exact=False):
         """addr = host or host:port. Gets the robot program on the Pi ready (auto), sends this PC's calibration, then lets
         the Pi look for the servos. Returns (ids, volts)."""
         self.close(); host, _, port = addr.strip().partition(':'); self.addr = addr.strip()
@@ -225,15 +194,23 @@ class RemoteHardware:
             if len(note) > 12:
                 self.log(note)
         try:
-            self.sock = socket.create_connection((host, int(port or TCP_PORT)), timeout=3.0)
+            self.sock = socket.create_connection((host, int(port or TCP_PORT)), timeout=3.0, source_address=(source,0) if source else None)
         except OSError as e:
             self.sock = None; raise RuntimeError(f'Orange Pi({addr})에 연결할 수 없습니다.\nOrange Pi에서 thubo_pi.py가 실행 중인지, 같은 네트워크인지 확인하세요.\n\n{e}')
-        self.sock.settimeout(8.0); self.f = self.sock.makefile('rwb'); self.mac = arp_table().get(host, self.mac)
+        self.sock.settimeout(8.0); self.f = self.sock.makefile('rwb'); self.mac = '' if host=='127.0.0.1' else arp_table().get(host, self.mac)
         try:
             self.info = self.call('hello')
             if self.info.get('name') != 'thubo_pi':
                 raise RuntimeError('상대가 thubo_pi가 아닙니다.')
-            self.call('cal', cal=self.cal()); self.call('scale', v=self._scale.tolist()); self.call('fb', on=self.fb_on, gains=self.gains); self.call('servo', speed=self.servo_speed, dead=self.servo_dead)
+            if exact and (self.info.get('simulated') or not self.info.get('hzw')):
+                raise RuntimeError('LAN requires the physical HZW runtime.')
+            if exact and self.info.get('code') != rc.code_hash(ROOT):
+                raise RuntimeError('Update thubo_pi on the Orange Pi before connecting via LAN.')
+            if not self.torque_on:
+                self.call('cal',cal=self.cal())
+                self.call('scale',v=self._scale.tolist())
+                self.call('fb',on=self.fb_on,gains=self.gains)
+                self.call('servo',speed=self.servo_speed,dead=self.servo_dead)
             try:
                 out = self.call('connect'); self.servo_error = ''
             except RuntimeError as e:                        # the link is fine but the Pi sees no servo board yet: stay connected for the IMU
@@ -340,8 +317,8 @@ class RemoteHardware:
         """The calibration saved on this PC goes to the Pi (it is also sent at every connect)."""
         self.call('cal', cal=self.cal())
 
-    def stand(self, stand_ref, stand_cmd, ramp_s=3.0):
-        self.stand_cmd = np.asarray(stand_cmd, float); self.call('stand', ref=np.asarray(stand_ref, float).tolist(), cmd=self.stand_cmd.tolist(), ramp=ramp_s)
+    def stand(self, stand_ref, stand_cmd, ramp_s=3.0, imu=False):
+        self.stand_cmd = np.asarray(stand_cmd, float); self.call('stand', ref=np.asarray(stand_ref, float).tolist(), cmd=self.stand_cmd.tolist(), ramp=ramp_s, imu=bool(imu))
 
     def set_stand(self, stand_ref, stand_cmd):
         self.stand_cmd = np.asarray(stand_cmd, float); self.call('set_stand', ref=np.asarray(stand_ref, float).tolist(), cmd=self.stand_cmd.tolist())
@@ -354,6 +331,14 @@ class RemoteHardware:
                 self.call('push', key=key, name=name, data=base64.b64encode(buf.getvalue()).decode()); self.sent.add(key)
         except RuntimeError as e:
             self.log(str(e))
+
+    def hzw(self, cycles, mode, speed, identity):
+        if not self.info.get('hzw') or self.info.get('code') != rc.code_hash(ROOT):
+            raise RuntimeError('HZW requires a matching Orange Pi runtime.')
+        self.call('hzw', cycles=cycles, mode=mode, speed=speed, identity=identity)
+
+    def hzw_speed(self, speed):
+        self.call('hzw_speed', speed=speed)
 
     def policy(self, path, cmd, seconds, scale=None):
         """Walk with the policy file `path` on the Pi (the file is sent once per connection)."""

@@ -20,6 +20,13 @@ import pi_client as pc
 import bno085_rvc as rvc
 import rl_policy
 import lang
+os.environ["THUBO_HZW_NUMPY"]="1"
+from HZW import profile as hz
+from HZW.replay import Replay
+
+
+def open_policy(path, reference=False):
+    return hz.Profile(path,reference) if hz.is_hzw(path) else rl_policy.Policy.load(path)
 
 APP = 'logikTHubo'
 MOTIONS = [('walk_forward', '전진', 'Up'), ('walk_slow_first_trial', '저속 전진', 'w'), ('turn_left', '좌회전', 'Left'),
@@ -119,6 +126,7 @@ class LiveSim:
         mj.mj_resetData(self.m, self.d); self.d.qpos[:] = self.stand_q; mj.mj_forward(self.m, self.d)
         self.servo = self.stand_cmd.copy(); self.pending = []; self.u = np.zeros(12); self.sp = self.stand_cmd.copy(); self.table = False
         self.current = None; self.k = 0; self.queue.clear(); self.fallen = False; self.last_cmd = self.stand_cmd.copy(); self.tilt = 0.
+        self.replay_error = None
         self.walk = None; self.walk_cmd = np.zeros(3); self.walk_quit = False; self.servo_of()
 
     def start_policy(self, pol, cmd, seconds):
@@ -145,6 +153,26 @@ class LiveSim:
     def step(self):
         """Advance one command period. Returns the joint command (rad) issued in this period."""
         m, d, p, fb = self.m, self.d, self.p, self.fb
+        if isinstance(self.walk,Replay):
+            walk = self.walk
+            try:
+                self.last_cmd = walk.step(float(self.walk_cmd[0]),self.walk_quit)
+                d.qpos[:] = walk.qpos
+                d.qvel[:] = walk.qvel
+                d.time = walk.time
+                mj.mj_forward(m,d)
+                self.tilt=float(np.degrees(np.arccos(np.clip(d.xmat[self.pel][8],-1,1))))
+                if walk.done:
+                    self.replay_error=walk.reason or ''
+                    self.walk=None
+                    self.pending=[]
+                    self.sp=self.stand_cmd.copy(); self.servo=self.stand_cmd.copy()
+                    self.u.fill(0)
+                    self.last_cmd=self.stand_cmd.copy()
+            except Exception as exc:
+                self.reset()
+                self.replay_error=str(exc)
+            return self.last_cmd
         if self.walk is not None:                            # a learned policy drives the joints: no table, no table feedback
             if not self.fallen:
                 self.last_cmd = self.walk.tick(self.sense, self.walk_cmd, self.walk_quit).copy(); self.last_wl = .5; self.advance(self.last_cmd)
@@ -242,24 +270,35 @@ class TrunkWindow:
 
     def __init__(self, app, one_press=False):
         tk, ttk = app.tk, app.ttk; self.app = app; self.hw = app.hw; self.P = 0.; self.R = 0.; self.auto = None; self.title = f'{APP} · IMU 몸통 영점'; self.one_press = one_press
-        self.win = win = tk.Toplevel(app.root); win.title(self.title); win.configure(bg=app.BG); win.resizable(False, False); S = ('Malgun Gothic', 9); F = ('Malgun Gothic', 10)
-        ttk.Label(win, wraplength=470, font=S, foreground='#9fb3c8', justify='left', text=(
+        self.win = win = tk.Toplevel(app.root); win.title(self.title); win.configure(bg=app.BG); win.resizable(False, False); S = ('Malgun Gothic', -12); F = ('Malgun Gothic', -13)
+        ttk.Label(win, wraplength=542, font=S, foreground='#b7c6da', justify='left', text=(
             '로봇이 평평한 바닥에 두 발로 서 있고 손을 뗀 상태에서 씁니다.\n'
             '① "IMU로 자동 맞춤": IMU가 잰 기울기가 0이 될 때까지 몸통을 움직입니다 (IMU 보드가 골반에 평평하게 붙어 있어야 맞습니다).\n'
             '② 화살표 버튼: 눈으로 보면서 몸통을 직접 기울입니다.\n'
-            '③ 똑바로 섰으면 "이 자세를 영점으로 저장". 저장하지 않고 닫으면 원래 자세로 돌아갑니다.')).grid(row=0, column=0, columnspan=3, padx=10, pady=(8, 6), sticky='w')
-        self.l_imu = ttk.Label(win, text='', font=('Malgun Gothic', 11, 'bold')); self.l_imu.grid(row=1, column=0, columnspan=3, padx=10, sticky='w')
-        self.l_fix = ttk.Label(win, text='', font=F); self.l_fix.grid(row=2, column=0, columnspan=3, padx=10, pady=(2, 6), sticky='w')
-        pad = ttk.Frame(win); pad.grid(row=3, column=0, padx=10, pady=4, sticky='w'); B = lambda text, cmd, r, c: ttk.Button(pad, text=text, width=13, style='S.TButton', takefocus=0, command=cmd).grid(row=r, column=c, padx=2, pady=2)
+            '③ 똑바로 섰으면 "이 자세를 영점으로 저장". 저장하지 않고 닫으면 원래 자세로 돌아갑니다.')).grid(row=0, column=0, columnspan=2, padx=18, pady=(14, 12), sticky='ew')
+        win.columnconfigure(0, weight=1)
+        self.l_imu = ttk.Label(win, text='', font=('Malgun Gothic', -15, 'bold'), foreground='#51e1c2',
+                               background='#0f1723', padding=(12, 9, 12, 1), wraplength=520)
+        self.l_imu.grid(row=1, column=0, columnspan=2, padx=18, sticky='ew')
+        self.l_fix = ttk.Label(win, text='', font=F, background='#0f1723', padding=(12, 1, 12, 9), wraplength=520)
+        self.l_fix.grid(row=2, column=0, columnspan=2, padx=18, sticky='ew')
+        pad = ttk.Frame(win)
+        pad.grid(row=3, column=0, padx=(16, 10), pady=12)
+
+        def B(text, cmd, r, c):
+            ttk.Button(pad, text=text, width=13, style='S.TButton', takefocus=0, command=cmd).grid(
+                row=r, column=c, padx=2, pady=2, ipady=2)
         B('▲ 앞으로', lambda: self.jog(-1, 0), 0, 1); B('◀ 왼쪽으로', lambda: self.jog(0, 1), 1, 0); B('오른쪽으로 ▶', lambda: self.jog(0, -1), 1, 2); B('▼ 뒤로', lambda: self.jog(1, 0), 2, 1)
-        side = ttk.Frame(win); side.grid(row=3, column=1, padx=10, sticky='n')
+        side = ttk.Frame(win)
+        side.grid(row=3, column=1, padx=(10, 18), pady=12)
+        side.columnconfigure(0, minsize=82)
         ttk.Label(side, text='한 번에', font=F).grid(row=0, column=0, sticky='w'); self.step = tk.StringVar(value='0.5')
-        ttk.Combobox(side, textvariable=self.step, values=list(self.STEP), width=4, state='readonly').grid(row=0, column=1, padx=4); ttk.Label(side, text='°', font=F).grid(row=0, column=2)
+        ttk.Combobox(side, textvariable=self.step, values=list(self.STEP), width=5, font=F, state='readonly').grid(row=0, column=1, padx=4); ttk.Label(side, text='°', font=F).grid(row=0, column=2)
         ttk.Button(side, text='IMU로 자동 맞춤', style='S.TButton', takefocus=0, command=self.start_auto).grid(row=1, column=0, columnspan=3, pady=(8, 2), sticky='we')
         ttk.Button(side, text='처음 자세로', style='S.TButton', takefocus=0, command=self.reset).grid(row=2, column=0, columnspan=3, pady=2, sticky='we')
-        self.msg = tk.StringVar(value=''); ttk.Label(win, textvariable=self.msg, wraplength=470, font=S, foreground='#ffd27f', justify='left').grid(row=4, column=0, columnspan=3, padx=10, pady=(4, 2), sticky='w')
-        tk.Button(win, text='이 자세를 영점으로 저장', bg='#2e7d32', fg='white', activebackground='#388e3c', activeforeground='white', font=('Malgun Gothic', 10, 'bold'), relief='flat', bd=0, takefocus=0,
-                  command=self.save).grid(row=5, column=0, columnspan=3, padx=10, pady=(4, 10), ipady=5, sticky='we')
+        self.msg = tk.StringVar(value=''); ttk.Label(win, textvariable=self.msg, wraplength=542, font=S, foreground='#ffc777', justify='left').grid(row=4, column=0, columnspan=2, padx=18, pady=(0, 6), sticky='w')
+        tk.Button(win, text='이 자세를 영점으로 저장', bg='#51e1c2', fg='#0d2827', activebackground='#82edd5', activeforeground='#0d2827', cursor='hand2', font=('Malgun Gothic', -14, 'bold'), relief='flat', bd=0, takefocus=0,
+                  command=self.save).grid(row=5, column=0, columnspan=2, padx=18, pady=(0, 16), ipady=7, sticky='ew')
         win.protocol('WM_DELETE_WINDOW', self.close); self.tick()
         if one_press:                                        # "IMU 자동 영점" of the main panel: level by the IMU, save, done
             self.start_auto()
@@ -298,7 +337,7 @@ class TrunkWindow:
     def start_auto(self):
         if self.auto is not None:
             return
-        self.auto = dict(n=0, old=(self.hw.trim_res or {}).get('t'), t0=time.time(), wait=0.); self.msg.set('IMU로 재는 중… (IMU 방향을 아직 못 맞췄으면 먼저 몸통을 앞으로 8° 숙였다 돌아옵니다)')
+        self.auto = dict(n=0, old=(self.hw.trim_res or {}).get('t'), t0=time.time(), wait=0.); self.msg.set('IMU로 재는 중… (IMU 방향을 아직 못 맞췄으면 먼저 몸통을 앞으로 5° 숙였다 돌아옵니다)')
         try:
             self.hw.imu_trim()
         except Exception as e:
@@ -403,47 +442,72 @@ class CalWindow:
         tk, ttk = app.tk, app.ttk; self.app = app; self.hw = app.hw; self.goal = {}; self.alive = True; self.pi = app.hw is app.remote
         self.where = 'Orange Pi 경유' if self.pi else None
         self.win = win = tk.Toplevel(app.root); win.title(f'{APP} · 영점 설정 / 보정' + (' · Orange Pi 경유' if self.pi else '')); win.configure(bg=app.BG); win.resizable(False, False)
-        cal = load_cal(); self.cal = cal; S = ('Malgun Gothic', 9); F = ('Malgun Gothic', 10)
-        ttk.Label(win, wraplength=900, font=S, foreground='#9fb3c8', justify='left', text=(
+        cal = load_cal(); self.cal = cal; S = ('Malgun Gothic', -12); F = ('Malgun Gothic', -13)
+        style = ttk.Style(win)
+        style.configure('Joint.TButton', font=('Malgun Gothic', -12, 'bold'), padding=(5, 2))
+        style.configure('Joint.TEntry', background='#0f1723', fieldbackground='#0f1723',
+                        foreground='#eef4fc', insertcolor='#eef4fc', padding=(3, 2))
+        win.columnconfigure(0, weight=1)
+        ttk.Label(win, wraplength=944, font=S, foreground='#b7c6da', justify='left', text=(
             '순서  ① 서보 검색으로 12개가 응답하는지 확인  ② 로봇을 매달고, 관절마다 ＋ 를 눌러 오른쪽 설명대로 움직이는지 확인 (반대로 움직이면 "방향"을 눌러 뒤집기)  '
             '③ 토크를 끄고 다리를 곧게 편 중립 자세(발바닥 수평, 발끝 정면)로 잡은 뒤 "현재 자세를 전체 영점으로"  ④ 저장.  '
-            '조립 때 서보를 2048에 두고 휠을 끼웠다면 ③ 대신 "전체 2048"을 써도 됩니다.')).grid(row=0, column=0, columnspan=2, padx=10, pady=(8, 4), sticky='w')
-        top = ttk.Frame(win); top.grid(row=1, column=0, columnspan=2, sticky='w', padx=10)
+            '조립 때 서보를 2048에 두고 휠을 끼웠다면 ③ 대신 "전체 2048"을 써도 됩니다.')).grid(row=0, column=0, columnspan=2, padx=16, pady=(12, 9), sticky='ew')
+        top = ttk.Frame(win)
+        top.grid(row=1, column=0, columnspan=2, sticky='ew', padx=16)
         for text, cmd in [('서보 검색', self.scan), ('현재값 읽기', self.read_all), ('현재 자세를 전체 영점으로', self.zero_all), ('전체 2048', self.all_2048), ('좌우 다리 맞바꾸기', self.swap_legs), ('토크 끄기', self.torque_off)]:
-            ttk.Button(top, text=text, style='S.TButton', takefocus=0, command=self.guard(cmd)).pack(side='left', padx=(0, 6))
+            if cmd == self.torque_off:
+                tk.Button(top, text=text, command=self.guard(cmd), bg='#dc354a', fg='white',
+                          activebackground='#f35465', activeforeground='white', relief='flat', bd=0,
+                          cursor='hand2', takefocus=0, font=('Malgun Gothic', -12, 'bold'),
+                          padx=12, pady=5).pack(side='right')
+            else:
+                ttk.Button(top, text=text, style='S.TButton', takefocus=0, command=self.guard(cmd)).pack(side='left', padx=(0, 5))
         ttk.Label(top, text='조그 크기', font=F).pack(side='left', padx=(10, 4))
-        self.jog_deg = tk.StringVar(value='3'); ttk.Combobox(top, textvariable=self.jog_deg, values=['1', '3', '5', '10'], width=3, state='readonly').pack(side='left')
+        self.jog_deg = tk.StringVar(value='3'); ttk.Combobox(top, textvariable=self.jog_deg, values=['1', '3', '5', '10'], width=3, font=F, state='readonly').pack(side='left')
         ttk.Label(top, text='°', font=F).pack(side='left')
         self.live = tk.BooleanVar(value=True); ttk.Checkbutton(top, text='실시간 읽기', variable=self.live).pack(side='left', padx=10)
-        grid = ttk.Frame(win); grid.grid(row=2, column=0, columnspan=2, padx=10, pady=6, sticky='w')
+        grid = ttk.Frame(win)
+        grid.grid(row=2, column=0, columnspan=2, padx=16, pady=10, sticky='ew')
+        grid.columnconfigure(0, weight=1)
+        grid.columnconfigure(10, weight=2)
         for c, h in enumerate(['관절', 'ID', '방향', '영점', '현재값', '각도', '조그', '', '', '', '＋ 방향으로 움직이면']):
-            ttk.Label(grid, text=h, font=S, foreground='#9fb3c8').grid(row=0, column=c, padx=4, sticky='w')
+            if c == 7:
+                continue
+            ttk.Label(grid, text=h, font=('Malgun Gothic', -12, 'bold'), foreground='#9cb0c8',
+                      background='#0f1723', padding=(7, 4), anchor='w' if c in (0, 10) else 'center').grid(
+                          row=0, column=c, columnspan=2 if c == 6 else 1, sticky='nsew', pady=(0, 4))
         self.rows = []
         for i, n in enumerate(w.NAMES):
             side, jn = n.split('_', 1); j = cal['joints'][n]; r = dict(name=n, id=tk.StringVar(value=str(j['id'])), dir=int(j['direction']), zero=tk.StringVar(value=str(j['zero_count'])), pos=None)
             y = i + 1 + (i >= 6)
-            ttk.Label(grid, text=f'{SIDE_KO[side]} {JOINT_KO[jn]}', font=F, width=15).grid(row=y, column=0, padx=4, pady=1, sticky='w')
-            ttk.Entry(grid, textvariable=r['id'], width=4, font=F, justify='center').grid(row=y, column=1, padx=4)
-            r['bdir'] = ttk.Button(grid, text='+1' if r['dir'] > 0 else '−1', width=4, style='S.TButton', takefocus=0, command=lambda k=i: self.flip(k)); r['bdir'].grid(row=y, column=2, padx=4)
-            ttk.Entry(grid, textvariable=r['zero'], width=6, font=F, justify='center').grid(row=y, column=3, padx=4)
+            ttk.Label(grid, text=f'{SIDE_KO[side]} {JOINT_KO[jn]}', font=('Malgun Gothic', -13, 'bold'),
+                      foreground='#78e4d0' if i < 6 else '#9ac7ff', width=16).grid(
+                          row=y, column=0, padx=7, pady=1, sticky='ew')
+            ttk.Entry(grid, textvariable=r['id'], width=4, font=F, style='Joint.TEntry', justify='center').grid(row=y, column=1, padx=4)
+            r['bdir'] = ttk.Button(grid, text='+1' if r['dir'] > 0 else '−1', width=4, style='Joint.TButton', takefocus=0, command=lambda k=i: self.flip(k)); r['bdir'].grid(row=y, column=2, padx=4, pady=1)
+            ttk.Entry(grid, textvariable=r['zero'], width=6, font=F, style='Joint.TEntry', justify='center').grid(row=y, column=3, padx=4)
             r['lpos'] = ttk.Label(grid, text='—', width=6, font=F, anchor='e'); r['lpos'].grid(row=y, column=4, padx=4)
             r['lang'] = ttk.Label(grid, text='—', width=8, font=F, anchor='e'); r['lang'].grid(row=y, column=5, padx=4)
-            ttk.Button(grid, text='−', width=3, style='S.TButton', takefocus=0, command=self.guard(lambda k=i: self.jog(k, -1))).grid(row=y, column=6, padx=(8, 1))
-            ttk.Button(grid, text='＋', width=3, style='S.TButton', takefocus=0, command=self.guard(lambda k=i: self.jog(k, +1))).grid(row=y, column=7, padx=(1, 8))
-            ttk.Button(grid, text='영점', width=5, style='S.TButton', takefocus=0, command=self.guard(lambda k=i: self.zero_one(k))).grid(row=y, column=8, padx=4)
-            ttk.Button(grid, text='중앙', width=5, style='S.TButton', takefocus=0, command=self.guard(lambda k=i: self.center_one(k))).grid(row=y, column=9, padx=4)
-            ttk.Label(grid, text=JOINT_HINT[jn], font=S, foreground='#c8d2dc').grid(row=y, column=10, padx=4, sticky='w')
+            ttk.Button(grid, text='−', width=3, style='Joint.TButton', takefocus=0, command=self.guard(lambda k=i: self.jog(k, -1))).grid(row=y, column=6, padx=(8, 1))
+            ttk.Button(grid, text='＋', width=3, style='Joint.TButton', takefocus=0, command=self.guard(lambda k=i: self.jog(k, +1))).grid(row=y, column=7, padx=(1, 8))
+            ttk.Button(grid, text='영점', width=5, style='Joint.TButton', takefocus=0, command=self.guard(lambda k=i: self.zero_one(k))).grid(row=y, column=8, padx=4)
+            ttk.Button(grid, text='중앙', width=5, style='Joint.TButton', takefocus=0, command=self.guard(lambda k=i: self.center_one(k))).grid(row=y, column=9, padx=4)
+            ttk.Label(grid, text=JOINT_HINT[jn], font=S, foreground='#b7c6da').grid(row=y, column=10, padx=7, sticky='w')
             self.rows.append(r)
-        ttk.Frame(grid, height=8).grid(row=7, column=0)
-        idf = ttk.Frame(win); idf.grid(row=3, column=0, sticky='w', padx=10, pady=(0, 4))
+        tk.Frame(grid, height=1, bg='#324256').grid(row=7, column=0, columnspan=11, sticky='ew', pady=5)
+        idf = ttk.Frame(win)
+        idf.grid(row=3, column=0, sticky='w', padx=16, pady=(0, 2))
         ttk.Label(idf, text='서보 ID 바꾸기 (그 서보 하나만 연결한 상태에서):  현재', font=S).pack(side='left')
-        self.id_old = tk.StringVar(value='1'); ttk.Entry(idf, textvariable=self.id_old, width=4, font=F, justify='center').pack(side='left', padx=4)
+        self.id_old = tk.StringVar(value='1'); ttk.Entry(idf, textvariable=self.id_old, width=4, font=F, style='Joint.TEntry', justify='center').pack(side='left', padx=4)
         ttk.Label(idf, text='→ 새 ID', font=S).pack(side='left')
-        self.id_new = tk.StringVar(value='1'); ttk.Entry(idf, textvariable=self.id_new, width=4, font=F, justify='center').pack(side='left', padx=4)
+        self.id_new = tk.StringVar(value='1'); ttk.Entry(idf, textvariable=self.id_new, width=4, font=F, style='Joint.TEntry', justify='center').pack(side='left', padx=4)
         ttk.Button(idf, text='변경', style='S.TButton', takefocus=0, command=self.guard(self.change_id)).pack(side='left', padx=4)
         self.msg = tk.StringVar(value='저장됨: 보정 완료' if cal.get('calibrated') else cal.get('todo_ko', '아직 보정 전 (기본값 표시 중)'))
-        ttk.Label(win, textvariable=self.msg, foreground='#ffd27a', font=F, wraplength=640, justify='left').grid(row=4, column=0, padx=10, pady=(2, 10), sticky='w')
-        ttk.Button(win, text='저장 (보정 완료)', takefocus=0, command=self.guard(self.save)).grid(row=4, column=1, padx=10, pady=(2, 10), sticky='e')
+        ttk.Label(win, textvariable=self.msg, foreground='#ffc777', font=S, wraplength=736, justify='left').grid(row=4, column=0, padx=16, pady=(2, 12), sticky='w')
+        tk.Button(win, text='저장 (보정 완료)', takefocus=0, command=self.guard(self.save), cursor='hand2',
+                  bg='#51e1c2', fg='#0d2827', activebackground='#82edd5', activeforeground='#0d2827',
+                  relief='flat', bd=0, font=('Malgun Gothic', -14, 'bold'), padx=18, pady=8).grid(
+                      row=3, column=1, rowspan=2, padx=16, pady=(0, 12), sticky='e')
         win.protocol('WM_DELETE_WINDOW', self.close); win.bind('<BackSpace>', lambda e: None if isinstance(e.widget, tk.Entry) else app.emergency())
         win.after(200, self.first_scan); win.after(900, self.poll)
 
@@ -620,141 +684,39 @@ class CalWindow:
         self.app.cal_win = None; self.win.destroy()
 
 
-class App:
-    BG = '#1d2126'
+from dashboard import Dashboard
+
+
+class App(Dashboard):
 
     def __init__(self, scaling=None):
         import tkinter as tk
         from tkinter import ttk, messagebox, simpledialog
-        from PIL import Image, ImageTk
-        self.tk, self.ttk, self.mb, self.sd, self.Image, self.ImageTk = tk, ttk, messagebox, simpledialog, Image, ImageTk
+        self.tk, self.ttk, self.mb, self.sd = tk, ttk, messagebox, simpledialog
         lang.install(); lang.set_language(os.environ.get('THUBO_LANG') or load_settings().get('lang', 'ko'))      # every text goes through lang.tr() on its way to the screen
         self.set = load_settings(); self.var = var = self.set['variant']; self.motions = load_motions(self.set[wkey(var)], var)
         self.sim = sim = LiveSim(self.motions, model=VARIANTS[var]['model'], kp=VARIANTS[var].get('kp', 80.), kd=VARIANTS[var].get('kd', 1.5)); self.cal_win = None; self.trunk_win = None
         self.root = root = tk.Tk(); root.title(f'{APP} · THUBO {var}'); root.configure(bg=self.BG)
         if scaling:
             root.tk.call('tk', 'scaling', scaling)
-        F = ('Malgun Gothic', 11); FB = ('Malgun Gothic', 11, 'bold'); S = ('Malgun Gothic', 9); W, H = 860, 645; BG = self.BG
-        style = ttk.Style(); style.theme_use('clam')
-        style.configure('TFrame', background=BG); style.configure('TLabel', background=BG, foreground='#e6e9ec', font=F)
-        style.configure('TLabelframe', background=BG, foreground='#9fb3c8'); style.configure('TLabelframe.Label', background=BG, foreground='#9fb3c8', font=F)
-        style.configure('TButton', font=FB, padding=6); style.configure('Go.TButton', font=FB, padding=8); style.configure('S.TButton', font=('Malgun Gothic', 10), padding=3)
-        style.configure('TCheckbutton', background=BG, foreground='#e6e9ec', font=('Malgun Gothic', 10)); style.map('TCheckbutton', background=[('active', BG)])
-        self.view = view = tk.Label(root, bg='black', bd=0); view.grid(row=0, column=0, padx=(10, 6), pady=10)
-        side = ttk.Frame(root); side.grid(row=0, column=1, sticky='ns', padx=(4, 10), pady=10)
-        self.size = (H, W); self.renderer = mj.Renderer(sim.m, H, W); self.cam = cam = mj.MjvCamera(); cam.azimuth = 135; cam.elevation = -14; cam.distance = 1.3
-        self.look = np.array([0., 0., .24]); self.photo = None; self.wall = time.perf_counter(); self.simt = 0.; self.dragp = None; self.shown = None
+        self.connecting = False
+        self.link_error = ''
+        self.direct_ids = []
+        self.ui_state = None
+        self.table_ok = False
         self.logvar = tk.StringVar(value='하중 보상을 1.0으로 맞췄습니다: 새 동작표는 실제 서보 기록에 맞춰 만들어 1.0이 맞는 값입니다 (이전 설정 0.5는 예전 동작표용).' if self.set.pop('scale_note', False)
                                    else '준비됨 · 연결 전에는 화면의 시뮬레이션만 움직입니다.'); self.save_settings(); self.msgs = []; self.local = Hardware(self.msgs.append, HERE / 'LOGS')   # the streaming thread never touches Tk: tick() shows its messages
         self.remote = pc.RemoteHardware(self.msgs.append, load_cal); self.remote.fb_on = bool(self.set['imu_fb']); self.hw = self.local      # hw = whichever link is in use: USB adapter on this PC, or the Orange Pi
-
-        # The only way to walk is the policy from reinforcement learning. The table motions (forward, turn, step in place ...)
-        # have no buttons and no keys any more: a Space or arrow key pressed for a dialog used to start them on the real robot.
-        pf = ttk.LabelFrame(side, text='강화학습 보행 (I35)'); pf.pack(fill='x', pady=(0, 6))
-        p0 = ttk.Frame(pf); p0.pack(fill='x', padx=8, pady=(4, 2)); have = self.policies()
-        first = self.set.get('policy') if self.set.get('policy') in have and not self.policy_banned(self.set.get('policy')) else next((n for n in have if not self.policy_banned(n)), have[0] if have else '')
-        self.pol_name = tk.StringVar(value=first)   # the policy of last time, unless it has been barred from the robot since: then the newest that is not
-        self.pol_box = ttk.Combobox(p0, textvariable=self.pol_name, values=have, width=27, state='readonly', font=S); self.pol_box.pack(side='left')
-        self.pol_box.configure(postcommand=lambda: self.pol_box.configure(values=self.policies())); self.pol_box.bind('<<ComboboxSelected>>', lambda e: (root.focus_set(), self.policy_picked()))
-        ttk.Button(p0, text='가져오기', style='S.TButton', takefocus=0, command=self.policy_import).pack(side='right')
-        p1 = ttk.Frame(pf); p1.pack(fill='x', padx=8, pady=(2, 5))
-        known = self.set.get('policy') == first and bool(first)                # another policy than last time: back to the careful first speed, not the one used with the old policy
-        lo, hi = self.policy_range(first)
-        self.pol_vx = tk.StringVar(value=f'{min(max(float(self.set.get("policy_vx", lo)), lo), hi) if known else lo:.2f}'); self.pol_sec = tk.StringVar(value=f'{int(self.set.get("policy_s", 6)) if known else 4}')
-        self.pol_spin = ttk.Spinbox(p1, textvariable=self.pol_vx, from_=lo, to=hi, increment=0.01, width=4, state='readonly', format='%.2f', takefocus=0, command=self.policy_speed); self.pol_spin.pack(side='left')
-        ttk.Label(p1, text='m/s', font=S).pack(side='left', padx=(2, 6))
-        ttk.Spinbox(p1, textvariable=self.pol_sec, from_=2, to=30, increment=1, width=3, state='readonly', takefocus=0).pack(side='left')
-        ttk.Label(p1, text='초', font=S).pack(side='left', padx=(2, 6))
-        ttk.Label(p1, text='(앞으로 걷는 속도 · 걷는 시간)', font=S, foreground='#9fb3c8').pack(side='left')
-        p1b = ttk.Frame(pf); p1b.pack(fill='x', padx=8, pady=(0, 5)); top = self.policy_scale(first)
-        self.pol_size = tk.StringVar(value=f'{min(max(float(self.set.get("policy_scale", .1)), .1), top) if known else .1:.2f}')   # a policy new to this program starts with the smallest steps
-        ttk.Label(p1b, text='동작 크기', font=S).pack(side='left', padx=(0, 4))
-        self.pol_size_spin = ttk.Spinbox(p1b, textvariable=self.pol_size, from_=.1, to=top, increment=0.05, width=4, state='readonly', format='%.2f', takefocus=0); self.pol_size_spin.pack(side='left')
-        ttk.Label(p1b, text=f'(처음엔 0.10, 괜찮으면 0.05씩 · 학습 값 {top:.2f})', font=S, foreground='#9fb3c8').pack(side='left', padx=(6, 0))
-        p2 = ttk.Frame(pf); p2.pack(fill='x', padx=8, pady=(0, 6))
-        ttk.Button(p2, text='RL 보행 시작', style='Go.TButton', takefocus=0, command=self.policy_walk).pack(side='left', expand=True, fill='x', padx=(0, 3))
-        ttk.Button(p2, text='정지 [Esc]', style='Go.TButton', takefocus=0, command=self.clear_queue).pack(side='left', expand=True, fill='x', padx=(3, 0))
-        ttk.Button(side, text='화면 처음으로 [R]', style='S.TButton', takefocus=0, command=self.reset_sim).pack(fill='x', pady=(0, 6))
-        root.bind('<Escape>', lambda e: self.clear_queue()); root.bind('r', lambda e: self.reset_sim()); root.bind('<BackSpace>', lambda e: self.emergency())
-
-        info = ttk.LabelFrame(side, text='화면 시뮬레이션'); info.pack(fill='x')
-        self.labels = {}
-        for i, k in enumerate(['동작', '위치', '기울기']):
-            ttk.Label(info, text=k, foreground='#9fb3c8', font=('Malgun Gothic', 10)).grid(row=i, column=0, sticky='w', padx=8, pady=1)
-            self.labels[k] = ttk.Label(info, text='-', width=30, font=('Malgun Gothic', 10)); self.labels[k].grid(row=i, column=1, sticky='w', padx=4)
-
-        hwf = ttk.LabelFrame(side, text='실기 로봇'); hwf.pack(fill='x', pady=6)
-        r0 = ttk.Frame(hwf); r0.pack(fill='x', padx=8, pady=(4, 2))
-        ttk.Label(r0, text='포트', font=('Malgun Gothic', 10)).pack(side='left')
-        self.port = tk.StringVar(value=self.set.get('port', '')); self.port_box = ttk.Combobox(r0, textvariable=self.port, width=17, state='readonly', font=('Malgun Gothic', 10)); self.port_box.pack(side='left', padx=6)
-        self.port_box.configure(postcommand=lambda: self.port_box.configure(values=self.ports()))      # a newly plugged adapter shows up when the list opens
-        self.port_box.bind('<<ComboboxSelected>>', lambda e: root.focus_set())
-        ttk.Button(r0, text='새로고침', style='S.TButton', takefocus=0, command=self.refresh_ports).pack(side='left')
-        r1 = ttk.Frame(hwf); r1.pack(fill='x', padx=8, pady=2)
-        self.b_conn = ttk.Button(r1, text='연결', takefocus=0, width=10, command=self.toggle_conn); self.b_conn.pack(side='left', expand=True, fill='x', padx=(0, 3))
-        self.b_stand = ttk.Button(r1, text='서기 (토크 ON)', takefocus=0, width=14, command=self.stand); self.b_stand.pack(side='left', expand=True, fill='x', padx=(3, 0))
-        r2 = ttk.Frame(hwf); r2.pack(fill='x', padx=8, pady=2)
-        ttk.Button(r2, text='영점 설정 / 보정', style='S.TButton', takefocus=0, command=self.open_cal).pack(side='left', expand=True, fill='x')
-        r2b = ttk.Frame(hwf); r2b.pack(fill='x', padx=8, pady=2)
-        ttk.Label(r2b, text='기체', font=('Malgun Gothic', 10)).pack(side='left')
-        ttk.Label(r2b, text=VARIANTS[var]['label'], font=('Malgun Gothic', 10)).pack(side='left', padx=(4, 12))
-        ttk.Label(r2b, text='발 간격', font=('Malgun Gothic', 10)).pack(side='left')
-        self.width = tk.StringVar(value=f'{self.set[wkey(var)]} mm')
-        self.width_box = ttk.Combobox(r2b, textvariable=self.width, values=[f'{v} mm' for v in widths(var)], width=7, state='readonly', font=('Malgun Gothic', 10)); self.width_box.pack(side='left', padx=(4, 0))
-        self.width_box.bind('<<ComboboxSelected>>', lambda e: self.set_width())
-        r3 = ttk.Frame(hwf); r3.pack(fill='x', padx=8, pady=2)
-        ttk.Label(r3, text='하중 보상   왼쪽 다리', font=('Malgun Gothic', 10)).pack(side='left')
-        self.scale_l = tk.StringVar(value=f'{self.set["scale_left"]:.1f}'); self.scale_r = tk.StringVar(value=f'{self.set["scale_right"]:.1f}')
-        ttk.Spinbox(r3, textvariable=self.scale_l, from_=0.0, to=1.5, increment=0.1, width=4, state='readonly', format='%.1f', takefocus=0, command=self.set_scale).pack(side='left', padx=(4, 10))
-        ttk.Label(r3, text='오른쪽 다리', font=('Malgun Gothic', 10)).pack(side='left')
-        ttk.Spinbox(r3, textvariable=self.scale_r, from_=0.0, to=1.5, increment=0.1, width=4, state='readonly', format='%.1f', takefocus=0, command=self.set_scale).pack(side='left', padx=(4, 0))
-        self.set_scale(save=False)
-        r3b = ttk.Frame(hwf); r3b.pack(fill='x', padx=8, pady=2)                # what the servos themselves are set to: written at the next stand
-        ttk.Label(r3b, text='서보 불감대', font=('Malgun Gothic', 10)).pack(side='left')
-        self.dead = tk.StringVar(value=str(int(self.set['servo_dead']))); self.vmax = tk.StringVar(value=str(int(self.set['servo_speed'])))
-        ttk.Spinbox(r3b, textvariable=self.dead, from_=0, to=sb.DEAD_MAX, increment=1, width=3, state='readonly', takefocus=0, command=self.set_servo).pack(side='left', padx=(4, 10))
-        ttk.Label(r3b, text='속도 상한', font=('Malgun Gothic', 10)).pack(side='left')
-        ttk.Spinbox(r3b, textvariable=self.vmax, from_=0, to=4000, increment=100, width=5, state='readonly', takefocus=0, command=self.set_servo).pack(side='left', padx=(4, 4))
-        ttk.Label(r3b, text='칸/초', font=('Malgun Gothic', 10)).pack(side='left')
-        self.set_servo(save=False)
-        r4 = ttk.Frame(hwf); r4.pack(fill='x', padx=8, pady=2)                  # the IMU has its own USB-serial adapter: the URT-2 servo board cannot carry it
-        self.l_imu = ttk.Label(r4, text='PC IMU', font=('Malgun Gothic', 10)); self.l_imu.pack(side='left'); self.pi_imu = tk.StringVar(value='Pi')
-        self.imu = None; self.imu_port = tk.StringVar(value=self.set.get('imu_port') or rvc.NONE)
-        self.imu_box = ttk.Combobox(r4, textvariable=self.imu_port, width=6, state='readonly', font=('Malgun Gothic', 10)); self.imu_box.pack(side='left', padx=6)
-        self.imu_box.configure(postcommand=lambda: self.imu_box.configure(values=self.imu_ports())); self.imu_box.bind('<<ComboboxSelected>>', lambda e: root.focus_set())
-        self.b_imu = ttk.Button(r4, text='IMU 연결', style='S.TButton', takefocus=0, command=self.toggle_imu); self.b_imu.pack(side='left')
-        ttk.Button(r4, text='장착 보정', style='S.TButton', takefocus=0, command=self.imu_mount).pack(side='right')
-        r5 = ttk.Frame(hwf); r5.pack(fill='x', padx=8, pady=2)
-        self.fb_var = tk.BooleanVar(value=bool(self.set['imu_fb'])); self.local.fb_on = bool(self.set['imu_fb'])
-        ttk.Checkbutton(r5, text='IMU 자세 보정', variable=self.fb_var, takefocus=0, command=self.set_fb).pack(side='left')
-        self.head_var = tk.BooleanVar(value=bool(self.set['imu_head']))      # keeps the walking direction with the hip yaws (needs the heading of the Orange Pi's BNO085)
-        ttk.Checkbutton(r5, text='방향 유지', variable=self.head_var, takefocus=0, command=self.set_fb).pack(side='left', padx=(10, 0))
-        self.gain = tk.StringVar(value=f'{float(self.set["imu_gain"]):.1f}')      # 1.0 = the gains found in simulation; start low on the real robot
-        ttk.Spinbox(r5, textvariable=self.gain, from_=0.1, to=1.5, increment=0.1, width=4, state='readonly', format='%.1f', takefocus=0, command=self.set_fb).pack(side='right')
-        ttk.Label(r5, text='세기', font=('Malgun Gothic', 10)).pack(side='right', padx=(0, 4))
-        self.local.fb.update(self.fb_gains()); self.remote.gains = self.fb_gains()
-        r6 = ttk.Frame(hwf); r6.pack(fill='x', padx=8, pady=2)                  # zero by the IMU: one press, or by hand in the window
-        ttk.Button(r6, text='IMU 자동 영점', style='S.TButton', takefocus=0, command=lambda: self.imu_zero(True)).pack(side='left', fill='x', expand=True, padx=(0, 4))
-        ttk.Button(r6, text='몸통 영점 (직접)', style='S.TButton', takefocus=0, command=self.imu_zero).pack(side='left', fill='x', expand=True)
-        tk.Button(hwf, text='비상정지 · 토크 OFF   [Backspace]', bg='#c62828', fg='white', activebackground='#e53935', activeforeground='white', font=FB, relief='flat', bd=0,
-                  takefocus=0, command=self.emergency).pack(fill='x', padx=8, pady=(6, 4), ipady=7)
-        self.l_state = ttk.Label(hwf, text='', font=('Malgun Gothic', 10, 'bold')); self.l_state.pack(fill='x', padx=8)
-        self.l_health = ttk.Label(hwf, text='', font=S, foreground='#9fb3c8'); self.l_health.pack(fill='x', padx=8, pady=(0, 6))
-        ttk.Label(side, textvariable=self.logvar, wraplength=320, foreground='#ffd27a', font=('Malgun Gothic', 10), justify='left').pack(fill='x', pady=2)
-        foot = ttk.Frame(side); foot.pack(fill='x', side='bottom')
-        ttk.Label(foot, text='화면 드래그: 시점 회전 · 휠: 확대', foreground='#9fb3c8', font=S).pack(side='left')
-        self.b_lang = ttk.Button(foot, text=self.lang_name(), style='S.TButton', takefocus=0, width=8, command=self.switch_language); self.b_lang.pack(side='right')      # one click: Korean <-> English
-
-        view.bind('<B1-Motion>', self.drag); view.bind('<ButtonRelease-1>', lambda e: setattr(self, 'dragp', None))
-        view.bind('<MouseWheel>', lambda e: setattr(cam, 'distance', float(np.clip(cam.distance * (0.9 if e.delta > 0 else 1.1), .5, 4))))
-        self.names = {n: l for n, l, _ in MOTIONS}
-        self.refresh_ports(); root.protocol('WM_DELETE_WINDOW', self.quit); root.resizable(False, False); self.tick()
+        self.build_workspace({k: VARIANTS[k] for k in variants()}, widths, wkey, MOTIONS,
+                             sb.DEAD_MAX, rvc.NONE, sb.SIM_PORT)
+        self.tick()
 
     def log(self, s):
         self.logvar.set(s)
+        self.record(s)
 
     def ports(self):
-        return sb.list_ports() + [pc.PI_PORT]
+        return sb.list_ports() + [pc.DIRECT_PORT, pc.PI_PORT]
 
     def refresh_ports(self):
         ports = self.ports(); self.port_box.configure(values=ports)
@@ -762,10 +724,25 @@ class App:
             self.port.set(ports[0])
         self.root.focus_set()
 
+    def table_walk(self, name):
+        """A basic-walk button. On the real robot the first one after each stand asks before the robot moves."""
+        hw = self.hw
+        if not hw.standing:
+            self.table_ok = False
+        elif not self.table_ok:
+            if not self.mb.askokcancel(f'{APP} · 기본 걸음', f'기체: {VARIANTS[self.var]["label"]} · 발 간격 {self.set[wkey(self.var)]} mm 동작표\n\n'
+                                       '미리 만든 걸음을 그대로 재생하고 IMU로 조금 보정합니다. 실물의 영점이 틀어져 발 사이가 좁으면 발이 서로 걸릴 수 있습니다.\n'
+                                       '처음에는 "제자리 걸음"부터, 로봇을 매달거나 받친 상태에서 해 보세요. 멈추려면 [Esc], 토크를 끄려면 [Backspace].\n\n실물 로봇을 움직일까요?'):
+                return
+            self.table_ok = True
+        self.play(name)
+
     def play(self, name):
         hw, sim = self.hw, self.sim
         if hw.alive() and not hw.standing:
             self.log('기립 자세로 이동하는 중입니다. 도착한 뒤 누르세요.'); return
+        if hw is self.remote and hw.st.get('hzw_active'):
+            return
         if hw.standing:
             if sim.fallen:
                 self.reset_sim()
@@ -778,7 +755,13 @@ class App:
 
     def clear_queue(self):
         """Stop [Esc]: a policy walk ends in an orderly way; anything still queued is dropped."""
-        self.sim.queue.clear(); self.hw.clear(); self.policy_stop()
+        self.sim.queue.clear(); self.hw.clear()
+        self.sim.walk_quit=True
+        if self.hw is self.remote and self.remote.st.get('hzw_active'):
+            self.hw.policy_stop()
+            self.log('HZW · STOP')
+            return
+        self.policy_stop()
 
     # ---- walking with a policy from reinforcement learning ----
     def policies(self):
@@ -788,40 +771,138 @@ class App:
     def policy_banned(self, name):
         """True for a policy file marked 'not_for_robot' (or unreadable)."""
         try:
-            return bool(rl_policy.Policy.load(POLICY_DIR / name).meta.get('not_for_robot'))
+            return bool(open_policy(POLICY_DIR / name).meta.get('not_for_robot'))
         except Exception:
             return True
 
     def policy_range(self, name):
         """Forward speeds (m/s) the policy file was trained to walk straight at: the speed box offers nothing else."""
         try:
-            meta = rl_policy.Policy.load(POLICY_DIR / name).meta; lo, hi = meta.get('forward_vx') or (.05, meta.get('vx_range', (0., .4))[1]); return round(float(lo), 2), round(float(hi), 2)
+            meta = open_policy(POLICY_DIR / name).meta; lo, hi = meta.get('forward_vx') or (.05, meta.get('vx_range', (0., .4))[1]); return round(float(lo), 2), round(float(hi), 2)
         except Exception:
             return .05, .4
 
     def policy_scale(self, name):
         """Action scale the policy file was trained with: the largest the size box offers."""
         try:
-            return round(float(rl_policy.Policy.load(POLICY_DIR / name).meta['action_scale']), 2)
+            return round(float(open_policy(POLICY_DIR / name).meta['action_scale']), 2)
         except Exception:
             return .35
 
-    def policy_picked(self):
-        """Another policy was chosen: its own speed range, starting at the slowest."""
-        lo, hi = self.policy_range(self.pol_name.get()); self.pol_spin.configure(from_=lo, to=hi); self.pol_vx.set(f'{lo:.2f}')
-        self.pol_size_spin.configure(to=self.policy_scale(self.pol_name.get())); self.pol_size.set('0.10')
+    def policy_picked(self, initial=False):
+        name = self.pol_name.get()
+        path = POLICY_DIR/name
+        try:
+            is_hzw = hz.is_hzw(path)
+        except Exception:
+            is_hzw = False
+        self.is_hzw = is_hzw
+        lo,hi=self.policy_range(name)
+        self.pol_spin.configure(from_=lo,to=hi)
+        known = self.set.get('policy')==name
+        if is_hzw:
+            speed = self.set.get('hzw_vx',.10)
+            self.pol_vx.set(f'{min(max(float(speed),lo),hi):.2f}')
+            self.pol_time.configure(values=hz.SECONDS)
+            prev = str(self.set.get('hzw_seconds',hz.SECONDS[0]))
+            self.pol_sec.set(prev if prev in hz.SECONDS else hz.SECONDS[0])
+            self.scale_row.pack_forget()
+            self.hzw_row.pack(before=self.policy_buttons,fill='x',padx=0,pady=(0,4))
+            self.reference.set(False)
+        else:
+            self.hzw_row.pack_forget()
+            self.scale_row.pack(before=self.policy_buttons,fill='x',padx=0,pady=(0,5))
+            top=self.policy_scale(name)
+            self.pol_size_spin.configure(to=top)
+            self.pol_time.configure(values=(),from_=2,to=30,increment=1)
+            self.pol_sec.set(str(int(self.set.get('policy_s',4))) if known else '4')
+            self.pol_vx.set(f'{min(hi,max(lo,float(self.set.get("policy_vx",lo)))) if known else lo:.2f}')
+            self.pol_size.set(f'{min(top,max(.1,float(self.set.get("policy_scale",.1)))) if known else .1:.2f}')
+        if not initial:
+            self.set['policy']=name
+            if not is_hzw:
+                self.set.update(policy_vx=float(self.pol_vx.get()), policy_s=int(self.pol_sec.get()), policy_scale=float(self.pol_size.get()))
+            self.save_settings()
 
     def policy_cmd(self):
-        return (float(self.pol_vx.get()), 0., 0.)
+        return (float(self.pol_vx.get()),0.,0.)
 
     def policy_speed(self):
-        """The speed box was changed: a walk in progress follows."""
-        self.sim.walk_cmd = np.array(self.policy_cmd())
-        if self.hw.bus and (getattr(self.hw, 'pol_info', None) or {}).get('active'):
+        cmd=self.policy_cmd()
+        if self.is_hzw:
             try:
-                self.hw.policy_cmd(self.policy_cmd())
+                speed=hz.velocity(cmd[0])
+                if self.remote.bus and self.remote.st.get('hzw_active'):
+                    self.remote.hzw_speed(speed)
+                if isinstance(self.sim.walk,Replay):
+                    self.sim.walk_cmd=np.asarray(cmd)
+                self.set.update(hzw_vx=speed)
+                self.save_settings()
+            except (ValueError,RuntimeError) as exc:
+                self.log(str(exc))
+            return
+        self.sim.walk_cmd = np.array(cmd)
+        if self.hw.bus and (getattr(self.hw,'pol_info',None) or {}).get('active'):
+            try:
+                self.hw.policy_cmd(cmd)
             except RuntimeError as e:
                 self.log(str(e))
+
+    def hzw_walk(self, pol):
+        hw,sim=self.hw,self.sim
+        if self.connecting or self.cal_win or self.trunk_win:
+            self.log('HZW · Close calibration or wait for the connection.')
+            return
+        if sim.walk or sim.current or sim.queue or hw.busy or hw.jobs or self.remote.st.get('hzw_active'):
+            self.log('HZW · Stop the current motion first.')
+            return
+        speed=hz.velocity(float(self.pol_vx.get()))
+        seconds=self.pol_sec.get()
+        cycles=hz.CYCLES[hz.SECONDS.index(seconds)]
+        self.set.update(policy=self.pol_name.get(),hzw_vx=speed,hzw_seconds=seconds)
+        self.save_settings()
+        if hw.alive() and not hw.standing:
+            self.log('기립 자세로 이동하는 중입니다. 도착한 뒤 누르세요.')
+            return
+        if hw.standing or hw.torque_on:
+            if hw is not self.remote or not getattr(hw,'tunnel',None):
+                self.mb.showinfo('HZW','이더넷 연결을 먼저 누르세요.')
+                return
+            if not hw.standing or not hw.torque_on or not self.fb_var.get():
+                self.mb.showinfo('HZW','서기 (토크 ON)를 누르고 기립 대기 상태에서 실행하세요.')
+                return
+            hw.hzw(cycles,pol.mode,speed,pol.identity)
+            target='Orange Pi'
+        else:
+            self.reset_sim()
+            sim.walk=Replay(pol,sim.stand_q,sim.stand_cmd,cycles,speed)
+            sim.walk_cmd=np.array([speed,0.,0.])
+            sim.walk_quit=False
+            target='SIM'
+        self.log(f'HZW {pol.mode.upper()} · {target} · {speed:.2f} m/s · {seconds} s')
+
+    def walking_controls(self):
+        hw=self.remote
+        running=bool(self.sim.walk or hw.st.get('hzw_active') or (getattr(self.hw,'pol_info',None) or {}).get('active'))
+        direct=bool(hw.bus and getattr(hw,'tunnel',None))
+        lan=direct or (not self.hw.bus and self.port.get()==pc.DIRECT_PORT)
+        live=bool(self.hw.standing and self.hw.torque_on)
+        state=(running,direct,lan,live,self.is_hzw,lang.LANG,self.connecting,self.reference.get(),bool(self.hw.bus))
+        if self.ui_state!=state:
+            self.ui_state=state
+            if not self.connecting:
+                label=('이더넷 연결 해제' if direct else '이더넷 연결') if lan else ('연결 해제' if self.hw.bus else '연결')
+                self.b_conn.configure(text=label)
+        if self.is_hzw:
+            info=hw.pol_info or {}
+            if hw.st.get('hzw_active'):
+                line=f"Pi · {info.get('phase','')}   {info.get('t',0):.1f}s   {info.get('speed',float(self.pol_vx.get())):.2f} m/s"
+            elif isinstance(self.sim.walk,Replay):
+                line=f"SIM   {self.sim.walk.time:.1f} s   ·   {self.pol_vx.get()} m/s"
+            else:
+                line=('Orange Pi' if live and direct else 'SIM' if not live else 'LAN required')+'  ·  '+('IMU' if self.reference.get() else 'HZW CEM')
+            if line!=self.hzw_line.get():
+                self.hzw_line.set(line)
 
     def policy_stop(self):
         self.sim.walk_quit = True
@@ -836,7 +917,13 @@ class App:
         if not name:
             self.log('POLICY 폴더에 정책 파일이 없습니다. "가져오기"로 체크포인트(.pt)나 정책 파일(.npz)을 고르세요.'); return
         try:
-            pol = rl_policy.Policy.load(POLICY_DIR / name)
+            pol = open_policy(POLICY_DIR / name,self.reference.get())
+            if isinstance(pol,hz.Profile):
+                try:
+                    self.hzw_walk(pol)
+                except Exception as exc:
+                    self.mb.showerror('HZW',str(exc))
+                return
         except Exception as e:
             self.mb.showerror(f'{APP} · 강화학습 보행', f'정책 파일을 읽지 못했습니다.\n\n{e}'); return
         cmd = self.policy_cmd(); sec = float(self.pol_sec.get()); meta = pol.meta; size = pol.size(float(self.pol_size.get())); self.set.update(policy=name, policy_vx=cmd[0], policy_s=int(sec), policy_scale=size); self.save_settings()
@@ -874,7 +961,9 @@ class App:
         f = Path(f); self.set['policy_from'] = str(f.parent); self.save_settings(); POLICY_DIR.mkdir(exist_ok=True)
         if f.suffix == '.npz':
             try:
-                rl_policy.Policy.load(f)
+                incoming = open_policy(f)
+                if f.name.lower()==hz.NAME and not isinstance(incoming,hz.Profile):
+                    raise ValueError('Reserved HZW policy filename')
                 if f.parent.resolve() != POLICY_DIR.resolve():
                     shutil.copy2(f, POLICY_DIR / f.name)
             except Exception as e:
@@ -903,8 +992,50 @@ class App:
                 self.msgs.append(f'정책으로 바꾸지 못했습니다: {e}')
         threading.Thread(target=work, daemon=True).start()
 
+    def wired(self):
+        if self.connecting:
+            return
+        if self.hw.bus:
+            if getattr(self.hw,'tunnel',None):
+                self.toggle_conn()
+            else:
+                self.mb.showinfo(APP,'먼저 기존 연결을 해제하세요.')
+            return
+        if self.cal_win or self.trunk_win:
+            self.mb.showwarning(APP,'영점 설정 창을 먼저 닫으세요.')
+            return
+        import direct_lan
+        self.hw = self.remote
+        self.port.set(pc.DIRECT_PORT)
+        self.connecting = True
+        self.link_error = ''
+        self.direct_ids = []
+        self.b_conn.configure(state='disabled')
+        answer = []
+        def work():
+            try:
+                answer.append(direct_lan.connect(self.remote))
+            except Exception as exc:
+                answer.append(exc)
+        def done():
+            if not answer:
+                self.root.after(60,done)
+                return
+            self.connecting = False
+            self.b_conn.configure(state='normal')
+            if isinstance(answer[0],Exception):
+                self.link_error = str(answer[0])
+                self.mb.showerror('Orange Pi · LAN',self.link_error)
+                return
+            self.direct_ids,volts=answer[0]
+            self.set['port']=pc.DIRECT_PORT
+            self.save_settings()
+            self.log(f'Orange Pi · end1 · {len(self.direct_ids)}/12 · {volts:.1f} V')
+        threading.Thread(target=work,daemon=True).start()
+        self.root.after(60,done)
+
     def reset_sim(self):
-        self.sim.reset(); self.look[:] = [0, 0, .24]; self.wall = time.perf_counter(); self.simt = 0.; self.log('화면의 로봇을 처음 위치로 되돌렸습니다.')
+        self.sim.reset(); self.look[:] = [0, 0, .265]; self.wall = time.perf_counter(); self.simt = 0.; self.log('화면의 로봇을 처음 위치로 되돌렸습니다.')
 
     @staticmethod
     def lang_name():
@@ -945,10 +1076,10 @@ class App:
         mm = int(self.width.get().split()[0]); hw, sim = self.hw, self.sim; self.root.focus_set(); key = wkey(self.var)
         if mm == self.set[key]:
             return
-        if sim.current or sim.queue or hw.busy or hw.jobs or (hw.alive() and not hw.standing):
+        if sim.walk or sim.current or sim.queue or hw.busy or hw.jobs or (hw.alive() and not hw.standing):
             self.width.set(f'{self.set[key]} mm'); self.log('동작이 끝나고 기립 대기 상태일 때 발 간격을 바꾸세요.'); return
         self.motions = load_motions(mm, self.var); sim.use(self.motions); self.set[key] = mm; self.save_settings()
-        self.look[:] = [0, 0, .24]; self.wall = time.perf_counter(); self.simt = 0.
+        self.look[:] = [0, 0, .265]; self.wall = time.perf_counter(); self.simt = 0.
         if hw.alive():
             hw.set_stand(sim.stand_q[7:], sim.stand_cmd); self.log(f'발 간격 {mm} mm: 로봇이 새 기립 자세로 발을 옮깁니다 (발이 바닥에서 미끄러지니 살짝 들어 주세요).')
         else:
@@ -1014,7 +1145,7 @@ class App:
         if r.standing:                                           # standing on the floor: the robot finds the direction itself
             if r.busy or r.jobs:
                 self.mb.showinfo(APP, '동작이 끝나고 가만히 서 있을 때 누르세요.'); return
-            if self.mb.askokcancel(f'{APP} · IMU 방향 자동 맞춤', '로봇이 바닥에 서 있는 상태에서 몸통을 앞으로 8° 숙였다가 돌아옵니다 (약 4초).\n\n로봇에서 손을 뗐습니까? (매달린 상태에서는 맞출 수 없습니다.)'):
+            if self.mb.askokcancel(f'{APP} · IMU 방향 자동 맞춤', '로봇이 바닥에 서 있는 상태에서 몸통을 앞으로 5° 숙였다가 돌아옵니다 (약 6초).\n\n로봇에서 손을 뗐습니까? (매달린 상태에서는 맞출 수 없습니다.)'):
                 try:
                     r.imu_auto()
                 except Exception as e:
@@ -1062,6 +1193,8 @@ class App:
             if hw.torque_on and not self.mb.askokcancel(APP, '토크가 켜진 채로 연결을 끊으면 서보는 마지막 자세를 계속 유지합니다.\n(힘을 빼려면 먼저 비상정지를 누르세요.)\n\n연결을 끊을까요?'):
                 return
             hw.close(); self.log('연결을 끊었습니다.'); return
+        if self.port.get() == pc.DIRECT_PORT:
+            return self.wired()
         port = self.port.get(); pi = port == pc.PI_PORT; chosen = port
         if pi:
             if self.cal_win:
@@ -1094,7 +1227,8 @@ class App:
             if pi and not hw.bus and self.set.get('pi_addr') == port and not pc.port_open(port.partition(':')[0], 22):
                 self.set['pi_addr'] = ''; self.save_settings()          # the board moved: look for it again next time
 
-    def stand(self):
+    def stand(self, rise=False):
+        """Torque on and to the stand pose. rise: 'IMU stand', the slack robot gets up by itself, held upright by the IMU."""
         hw = self.hw
         if not hw.bus or hw.alive():
             return
@@ -1111,13 +1245,27 @@ class App:
         if hw is self.remote:
             i = hw.imu
             warn += '\n\nIMU (Orange Pi): ' + ('없음 → 오픈루프 (자세 보정·넘어짐 보호 없음)' if not i else
-                                               '값 수신 중 · 첫 동작 직전에 자동으로 방향을 맞춥니다 (몸통을 앞으로 8° 숙였다 돌아옴, 약 4초).\n   로봇이 바닥에 서 있고 손을 뗀 상태여야 맞춰지고, 매달린 상태면 오픈루프로 움직입니다.' if not i.get('mount') and i.get('auto') else
+                                               '값 수신 중 · 첫 동작 직전에 자동으로 방향을 맞춥니다 (몸통을 앞으로 5° 숙였다 돌아옴, 약 6초).\n   로봇이 바닥에 서 있고 손을 뗀 상태여야 맞춰지고, 매달린 상태면 오픈루프로 움직입니다.' if not i.get('mount') and i.get('auto') else
                                                '장착 보정 전 → 오픈루프 (자세 보정·넘어짐 보호 없음)' if not i.get('mount') else
                                                '데이터 끊김 → 오픈루프' if not i.get('ok') else f'사용 · 자세 보정 {"ON, 세기 " + self.gain.get() if hw.fb_on else "OFF"} · 35° 넘게 기울면 토크 OFF')
         if hw is self.local:
             s = self.imu.sample() if self.imu else None
             warn += '\n\nIMU: ' + ('연결 안 됨 → 오픈루프 (자세 보정·넘어짐 보호 없음)' if not self.imu else '장착 보정 전 → 오픈루프 (자세 보정·넘어짐 보호 없음)' if not self.imu.mount else
                                    '데이터 끊김 → 오픈루프' if not (s and s['ok']) else f'사용 · 자세 보정 {"ON" if self.local.fb_on else "OFF"} · 35° 넘게 기울면 토크 OFF')
+        if rise:
+            i = hw.imu if hw is self.remote else None; s = self.imu.sample() if hw is self.local and self.imu else None
+            if not ((i and i.get('mount') and i.get('ok')) if hw is self.remote else (s and s['ok'])):
+                self.mb.showerror(f'{APP} · IMU 기립', 'IMU 값이 없거나 IMU 방향을 아직 맞추지 않았습니다.\n"서기"로 한 번 세워 IMU 방향을 맞춘 뒤에 쓸 수 있습니다.'); return
+            if not self.mb.askokcancel(f'{APP} · IMU 기립', f'기체: {label} · 발 간격 {self.set[wkey(self.var)]} mm 동작표{warn}\n\n'
+                                       '로봇이 힘이 빠져 늘어진 상태(쪼그려 앉았거나 줄에 매달려 처진 상태)에서 토크를 켜고 6초에 걸쳐 천천히 일어섭니다.\n'
+                                       '일어서는 동안 IMU로 몸통을 세우고, 25° 넘게 기울면 토크를 끕니다. 바닥에 누운 상태에서는 일어서지 못합니다.\n'
+                                       f'서보 설정: {self.servo_text()}' '\n\n두 발바닥이 바닥에 닿아 있고 주변이 비어 있습니까?'):
+                return
+            try:
+                self.reset_sim(); self.set_scale(save=False); hw.stand(self.sim.stand_q[7:], self.sim.stand_cmd, imu=True); self.log('실기: IMU 기립: 토크 ON, IMU로 몸통을 세우며 일어서는 중…')
+            except Exception as e:
+                self.mb.showerror(f'{APP} · IMU 기립 실패', str(e))
+            return
         if not self.mb.askokcancel(f'{APP} · 서기', f'기체: {label} · 발 간격 {self.set[wkey(self.var)]} mm 동작표\n(실물에 달린 고관절 부품과 다르면 발 위치가 약 3 cm 어긋납니다.){warn}\n\n'
                                    '서보 12개의 토크를 켜고 3초에 걸쳐 기립 자세(무릎을 굽힌 자세)로 움직입니다.\n' f'서보 설정: {self.servo_text()} (불감대가 다른 서보에는 새 값을 저장합니다.)' '\n\n로봇을 매달았거나 손으로 잡고 있습니까?'):
             return
@@ -1143,7 +1291,7 @@ class App:
             self.cal_win.win.lift(); return
         if self.remote.bus:                                      # connected through the Orange Pi: the window works on the Pi's servo bus
             self.hw = self.remote; self.cal_win = CalWindow(self); return
-        if self.port.get() == pc.PI_PORT:
+        if self.port.get() in (pc.PI_PORT, pc.DIRECT_PORT):
             self.mb.showinfo(APP, 'Orange Pi에 꽂힌 서보 보드로 영점을 잡으려면 먼저 "연결"을 누르세요.\n(서보 보드를 이 PC에 꽂았다면 포트에서 COM 포트를 고르세요.)'); return
         self.hw = self.local; self.cal_win = CalWindow(self)
 
@@ -1153,32 +1301,44 @@ class App:
         self.dragp = (e.x, e.y)
 
     def tick(self):
-        sim, hw, L = self.sim, self.hw, self.labels
+        self.walking_controls()
+        sim, hw = self.sim, self.hw
         target = time.perf_counter() - self.wall; n = 0
         while self.simt < target and n < 8:
             sim.step(); self.simt += .01; n += 1
         if n == 8:
             self.wall = time.perf_counter() - self.simt
-        d = sim.d; self.look[:] += .1 * (np.array([d.qpos[0], d.qpos[1], .24]) - self.look); self.cam.lookat[:] = self.look
-        self.renderer.update_scene(d, self.cam); self.photo = self.ImageTk.PhotoImage(self.Image.fromarray(self.renderer.render())); self.view.configure(image=self.photo)
-        L['동작'].configure(text='넘어짐' if sim.fallen else '강화학습 보행' if sim.walk else (self.names[sim.current] if sim.current else '기립 대기'), foreground='#ff7a7a' if sim.fallen else '#8fe39a')
-        L['위치'].configure(text=f'앞 {d.qpos[0]:+.2f} m · 왼쪽 {d.qpos[1]:+.2f} m · {sim.yaw_deg():+.0f}°'); L['기울기'].configure(text=f'{sim.tilt:.1f}° · {d.time:.1f} s')
+        if sim.replay_error:
+            self.log('HZW · '+sim.replay_error)
+            sim.replay_error=None
+        d = sim.d; self.look[:] += .1 * (np.array([d.qpos[0], d.qpos[1], .265]) - self.look); self.cam.lookat[:] = self.look
+        self.viewport.draw(sim)
         while self.msgs:
             self.log(self.msgs.pop(0))
         if getattr(self, 'new_policy', False):               # a checkpoint was just converted: show it in the box
             self.new_policy = False; have = self.policies(); self.pol_box.configure(values=have); self.pol_name.set(have[0] if have else ''); self.policy_picked()
         st = hw.state(); health = hw.health() or (self.local.imu_text().strip() if hw is self.local else '')
-        pi = bool(self.remote.bus) or (not self.local.bus and self.port.get() == pc.PI_PORT); i = self.remote.imu if self.remote.bus else None
-        key = (st, health, bool(self.imu), pi, None if i is None else (i.get('ok'), i.get('mount')))
+        pi = bool(self.remote.bus) or (not self.local.bus and self.port.get() in (pc.PI_PORT, pc.DIRECT_PORT)); i = self.remote.imu if self.remote.bus else None
+        # Display sensor discovery separately from the IMU feedback state.
+        if self.remote.bus and i is None:
+            hint = ('Searching for BNO085…' if lang.LANG=='en' else 'BNO085 검색 중…')
+            health = (health+'\n'+hint).strip()
+        elif i and i.get('recovered') and i.get('ok'):
+            tilt = np.degrees(np.arccos(np.clip(np.cos(i['roll'])*np.cos(i['pitch']),-1,1)))
+            health += f"\nBNO085 · HZW · {tilt:.1f}° · {1000*i['age']:.0f} ms"
+        key = (st, health, bool(self.imu), pi, lang.LANG, None if i is None else (i.get('ok'), i.get('mount')))
         if key != self.shown:
             self.shown = key; live = hw.standing or hw.busy
             if pi:                                           # the IMU sits on the Orange Pi: nothing to choose or connect here
                 self.l_imu.configure(text='IMU'); self.imu_box.configure(textvariable=self.pi_imu, state='disabled')
-                self.b_imu.configure(state='disabled', text='연결하면 자동' if not self.remote.bus else 'IMU 없음' if i is None else '사용 중' if i.get('ok') else '값 수신 중' if not i.get('mount') else '데이터 끊김')
+                self.b_imu.configure(state='disabled', text='연결하면 자동' if not self.remote.bus else ('Searching' if lang.LANG=='en' else '검색 중') if i is None else '사용 중' if i.get('ok') else '값 수신 중' if not i.get('mount') else '데이터 끊김')
             else:
                 self.l_imu.configure(text='PC IMU'); self.imu_box.configure(textvariable=self.imu_port, state='readonly'); self.b_imu.configure(state='normal', text='IMU 해제' if self.imu else 'IMU 연결')
+            if getattr(hw,'tunnel',None):
+                st=st.replace('Orange Pi','LAN · end1')
             self.l_state.configure(text=st, foreground='#ff9f43' if live or hw.alive() else ('#8fe39a' if hw.bus else '#9fb3c8')); self.l_health.configure(text=health)
-            self.b_conn.configure(text='연결 해제' if hw.bus else '연결'); self.b_stand.configure(state='normal' if hw.bus and not hw.alive() else 'disabled')
+            self.b_stand.configure(state='normal' if hw.bus and not hw.alive() else 'disabled'); self.b_rise.configure(state='normal' if hw.bus and not hw.alive() else 'disabled')
+        self.update_display(st, health)
         self.root.after(15, self.tick)
 
     def quit(self):
@@ -1192,6 +1352,7 @@ class App:
         self.local.close(); self.remote.close()
         if self.imu:
             self.imu.close()
+        self.viewport.close()
         self.root.destroy()
 
 
@@ -1280,6 +1441,11 @@ if __name__ == '__main__':
         sys.exit(selftest())
     try:
         app = App()
+        if '--hzw' in sys.argv:
+            app.pol_name.set(hz.NAME)
+            app.policy_picked()
+        if '--lan' in sys.argv:
+            app.root.after(300,app.wired)
         if '--cal' in sys.argv:
             app.open_cal()
         app.root.mainloop()

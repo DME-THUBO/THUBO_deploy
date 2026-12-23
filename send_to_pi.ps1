@@ -11,6 +11,12 @@ Copy-Item -LiteralPath (Join-Path $here 'thubo_pi.py') -Destination $dst
 foreach ($name in 'servo_bus.py', 'robot_core.py', 'bno085.py', 'bno085_uart.py', 'rl_policy.py', 'calibration.json') {
     Copy-Item -LiteralPath (Join-Path $here "HARDWARE\$name") -Destination (Join-Path $dst 'HARDWARE')
 }
+New-Item -ItemType Directory -Force (Join-Path $dst 'HZW') | Out-Null
+foreach ($name in '__init__.py', 'controller.py', 'guard.py', 'parameters.py', 'clearance.py', 'robot.py', 'profile.py') {
+    Copy-Item -LiteralPath (Join-Path $here "HZW\$name") -Destination (Join-Path $dst 'HZW')
+}
+New-Item -ItemType Directory -Force (Join-Path $dst 'POLICY') | Out-Null
+Copy-Item -LiteralPath (Join-Path $here 'POLICY\hzw_i35_cem.npz') -Destination (Join-Path $dst 'POLICY')
 # 동작표(.npz)만: thubo_pi.py --keys (Orange Pi 키보드 조작)에서 씁니다. PC의 logikTHubo로 조작할 때는 PC가 보내 줍니다.
 foreach ($folder in 'MOTION_I35_FOOT88') {
     $src = Join-Path $here $folder

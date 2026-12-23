@@ -1,5 +1,5 @@
 <mujoco model="THUBO_I35">
-<!-- I33 body with the I35 upper hip frames L1/R1 (RAINBOW2-I35-L1-R1). Kinematics and ranges as I33; hip-yaw link inertia recomputed for the new shape. -->
+<!-- I35 with original 160 x 88 mm feet and B1 Orange Pi tray. Pelvis-local STL pose maps (x,y,z) mm to (z-88,x-90,y+98). -->
 <compiler angle="radian" meshdir="meshes"/>
 <option timestep="0.002" integrator="implicitfast" gravity="0 0 -9.81" iterations="80"/>
 <size njmax="1000" nconmax="200"/>
@@ -27,12 +27,42 @@
 </asset><worldbody><light pos="1 -2 3" dir="-1 2 -3" diffuse="0.8 0.8 0.8"/><light pos="-1 2 3" dir="1 -2 -3" diffuse="0.35 0.35 0.35"/><geom name="floor" type="plane" size="6 6 .1" material="floor" contype="1" conaffinity="0"/>
 <body name="pelvis" pos="0 0 0.409">
 <freejoint name="root"/><site name="imu" pos="0 0 0.079" size=".004" rgba="1 0 0 1"/>
-<inertial mass="1.1186837" pos="-0.0634300995 -1.67685887e-07 0.0664709577" fullinertia="0.00237592953 0.00339621656 0.00457403935 4.2981388e-08 -0.000372855211 2.56560644e-10"/>
+<inertial mass="1.1773131662982" pos="-0.0598334637759895 -1.59342492355833e-07 0.0689787663903851" fullinertia="0.00268623364465484 0.00396754124232109 0.00518196946852008 4.23075366742381e-08 -0.00057753672807026 -2.13701885849655e-10"/>
 <geom class="vis" name="P0_I30" mesh="P0_I30" rgba="0.13 0.42 0.50 1"/>
-<geom class="vis" name="B1_OrangePi5_M3" mesh="B1_OrangePi5_M3" rgba="0.25 0.48 0.51 1"/>
+<geom class="vis" name="B1_OrangePi5_M3" mesh="B1_OrangePi5_M3" pos="-0.088 -0.090 0.098" quat="0.5 0.5 0.5 0.5" rgba="0.25 0.48 0.51 1"/>
 <geom class="vis" name="N1_front_nameplate" mesh="N1_front_nameplate" rgba="0.87 0.64 0.18 1"/>
 <geom class="vis" name="D1_driver_tray" mesh="D1_driver_tray" rgba="0.89 0.61 0.19 1"/>
 <geom class="vis" name="T1_battery_tray" mesh="T1_battery_tray" rgba="0.89 0.39 0.12 1"/>
+<!-- Four 5 mm risers clear D1. Cylinders represent spacers with fasteners. -->
+<geom class="vis" name="tray_spacer_1" type="cylinder" pos="-0.078 -0.079 0.0955" size="0.0035 0.0025" rgba="0.86 0.63 0.25 1"/>
+<geom class="vis" name="tray_screw_1" type="cylinder" pos="-0.078 -0.079 0.10385" size="0.00275 0.00085" rgba="0.69 0.72 0.76 1"/>
+<geom class="vis" name="tray_spacer_2" type="cylinder" pos="-0.078 0.079 0.0955" size="0.0035 0.0025" rgba="0.86 0.63 0.25 1"/>
+<geom class="vis" name="tray_screw_2" type="cylinder" pos="-0.078 0.079 0.10385" size="0.00275 0.00085" rgba="0.69 0.72 0.76 1"/>
+<geom class="vis" name="tray_spacer_3" type="cylinder" pos="0.052 -0.079 0.0955" size="0.0035 0.0025" rgba="0.86 0.63 0.25 1"/>
+<geom class="vis" name="tray_screw_3" type="cylinder" pos="0.052 -0.079 0.10385" size="0.00275 0.00085" rgba="0.69 0.72 0.76 1"/>
+<geom class="vis" name="tray_spacer_4" type="cylinder" pos="0.052 0.079 0.0955" size="0.0035 0.0025" rgba="0.86 0.63 0.25 1"/>
+<geom class="vis" name="tray_screw_4" type="cylinder" pos="0.052 0.079 0.10385" size="0.00275 0.00085" rgba="0.69 0.72 0.76 1"/>
+<geom class="vis" name="opi_standoff_1" type="cylinder" pos="-0.009945 -0.04693 0.109" size="0.0029 0.006" rgba="0.86 0.63 0.25 1"/>
+<geom class="vis" name="opi_screw_1" type="cylinder" pos="-0.009945 -0.04693 0.11705" size="0.0024 0.00085" rgba="0.69 0.72 0.76 1"/>
+<geom class="vis" name="opi_standoff_2" type="cylinder" pos="-0.009945 0.04693 0.109" size="0.0029 0.006" rgba="0.86 0.63 0.25 1"/>
+<geom class="vis" name="opi_screw_2" type="cylinder" pos="-0.009945 0.04693 0.11705" size="0.0024 0.00085" rgba="0.69 0.72 0.76 1"/>
+<geom class="vis" name="opi_standoff_3" type="cylinder" pos="0.045945 -0.04693 0.109" size="0.0029 0.006" rgba="0.86 0.63 0.25 1"/>
+<geom class="vis" name="opi_screw_3" type="cylinder" pos="0.045945 -0.04693 0.11705" size="0.0024 0.00085" rgba="0.69 0.72 0.76 1"/>
+<geom class="vis" name="opi_standoff_4" type="cylinder" pos="0.045945 0.04693 0.109" size="0.0029 0.006" rgba="0.86 0.63 0.25 1"/>
+<geom class="vis" name="opi_screw_4" type="cylinder" pos="0.045945 0.04693 0.11705" size="0.0024 0.00085" rgba="0.69 0.72 0.76 1"/>
+<!-- Orange Pi 5 visual envelope on 12 mm standoffs. The 75 g payload is already in the pelvis inertia. -->
+<geom class="vis" name="orange_pi_pcb" type="box" pos="0.0180961 -8.02e-05 0.1156" size="0.0309 0.05 0.0006" rgba="0.06 0.36 0.20 1"/>
+<geom class="vis" name="orange_pi_heatsink" type="box" pos="0.018 0 0.1192" size="0.014 0.015 0.003" rgba="0.18 0.20 0.22 1"/>
+<geom class="vis" name="orange_pi_heatsink_fin_1" type="box" pos="0.007 0 0.1242" size="0.001 0.015 0.002" rgba="0.34 0.36 0.38 1"/>
+<geom class="vis" name="orange_pi_heatsink_fin_2" type="box" pos="0.0125 0 0.1242" size="0.001 0.015 0.002" rgba="0.34 0.36 0.38 1"/>
+<geom class="vis" name="orange_pi_heatsink_fin_3" type="box" pos="0.018 0 0.1242" size="0.001 0.015 0.002" rgba="0.34 0.36 0.38 1"/>
+<geom class="vis" name="orange_pi_heatsink_fin_4" type="box" pos="0.0235 0 0.1242" size="0.001 0.015 0.002" rgba="0.34 0.36 0.38 1"/>
+<geom class="vis" name="orange_pi_heatsink_fin_5" type="box" pos="0.029 0 0.1242" size="0.001 0.015 0.002" rgba="0.34 0.36 0.38 1"/>
+<geom class="vis" name="orange_pi_ethernet" type="box" pos="0.021 0.0415 0.1232" size="0.0082 0.0104 0.007" rgba="0.69 0.72 0.76 1"/>
+<geom class="vis" name="orange_pi_usb" type="box" pos="0.0016 0.043 0.1242" size="0.0078 0.0088 0.008" rgba="0.69 0.72 0.76 1"/>
+<geom class="vis" name="orange_pi_usb_insert" type="box" pos="0.0016 0.0519 0.1242" size="0.005 0.0001 0.0025" rgba="0.08 0.37 0.72 1"/>
+<geom class="vis" name="orange_pi_gpio_header" type="box" pos="-0.007 -0.006 0.1177" size="0.003 0.026 0.0015" rgba="0.085 0.09 0.10 1"/>
+<geom class="vis" name="orange_pi_gpio_pins" type="box" pos="-0.007 -0.006 0.1212" size="0.0015 0.025 0.002" rgba="0.74 0.57 0.22 1"/>
 <geom class="vis" name="motor_L1" mesh="motor" pos="-0.05 0.055 0.043" quat="0.707106781 0 -0.707106781 0" rgba="0.17 0.19 0.22 1"/>
 <geom class="vis" name="motor_R1" mesh="motor" pos="-0.05 -0.055 0.043" quat="0.707106781 0 -0.707106781 0" rgba="0.17 0.19 0.22 1"/>
 <body name="left_hip_yaw" pos="-0.05 0.055 0.043">

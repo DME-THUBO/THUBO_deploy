@@ -22,7 +22,11 @@ CREEP = 4 * 2 * np.pi / 4096          # the standing pose follows a changed sett
 TILT_TICKS = 5
 N_BACK = 100                  # 10 ms periods of the glide back to the stand pose after a broken-off policy walk
 N_DOWN = 30                   # 10 ms periods to bring both feet down (policy's default pose) when a walk is broken off mid-step, and to wait there
-NOD = np.deg2rad(8.)          # forward lean of the trunk used to find the IMU mounting
+NOD = np.deg2rad(5.)          # forward lean of the trunk used to find the IMU mounting (8 deg until 2026-12-16: the real robot, heavier on top than the model, sometimes fell forward)
+NOD_RAMP = 200                # 10 ms periods of the lean and of the way back
+NOD_SHAKE, NOD_BACK = 1.5, 2.5  # deg: the standing robot sways a little by itself; more than this (rms about the mean / difference after coming back) and the result is refused
+TRIM_SHAKE, TRIM_N = 1.0, 200   # deg rms, and how many 10 ms readings the zero trim averages: a real robot is never as still as 0.5 deg at every single reading
+POL_TILT, POL_TILT_N = np.deg2rad(18.), 5   # a learned walk ends, crouching down on both feet, when the trunk leans more than this for so many 20 ms steps: before the fall, not after it (sound walks lean 4-9 deg)
 STALE_TILT = np.deg2rad(10.)  # standing still but the IMU says more than this: the saved mounting is not the sensor's any more
 HEAD_MAX = np.deg2rad(8.)     # largest hip-yaw correction of the heading hold
 HEAD_SWING, HEAD_STANCE = np.deg2rad(60.) * .01, np.deg2rad(20.) * .01      # how fast it may change per 10 ms: foot in the air / foot carrying the robot
@@ -41,11 +45,18 @@ POL_RATE = 2.0                # rad/s: a policy walks the real robot only if its
 POL_WN = 12.                  # rad/s: and only if its targets pass a second-order low-pass of this or less ('target_wn'): the policies of the slow stage without it
                               # reversed their targets in 29 % of the steps (1 deg rms above 3 Hz at every joint) - the robot would have buzzed
 POL_JUMP = np.deg2rad(8.)     # mean change of a joint target per 20 ms (over 0.5 s) above which the walk ends; sound 4 deg, buzzing 13 deg
+STAND_S, STAND_TILT, STAND_TICKS = 6.0, np.deg2rad(25.), 10   # 'IMU stand' from a slack robot: seconds of the rise; trunk beyond this lean for so many 10 ms periods = torque off
 TRIM_MAX = 25.                # deg: a lean beyond this is not trimmed by the IMU (sensor not flat on the pelvis, or the zero is far off)
 CAL_PATH = Path(__file__).with_name('calibration.json')
 
 
 PI_FILES = ['thubo_pi.py', 'HARDWARE/servo_bus.py', 'HARDWARE/robot_core.py', 'HARDWARE/bno085.py', 'HARDWARE/bno085_uart.py', 'HARDWARE/rl_policy.py']
+
+
+PI_FILES.extend('HZW/' + name + '.py' for name in ('__init__','parameters','controller','guard','clearance','robot','profile'))
+
+
+PI_FILES.append('POLICY/hzw_i35_cem.npz')
 
 
 def code_hash(root):
@@ -88,11 +99,12 @@ class Hardware:
         self.ids = list(range(1, 13)); self.last = None; self.port = None; self.first = ''; self.tel = None
         self.log_dir = log_dir; self.log_sim = False; self.csv = None; self.rows = []; self.tick = 0; self.t_start = 0.
         self.blind_told = False; self.pol_cmd = np.zeros(3); self.pol_quit = False; self.pol_info = None; self.sync_ok = None
-        self.imu = None; self.fb_on = True; self.fb = dict(ankle_p=0., ankle_d=.05, hip_p=.25, max_offset=.12, head=1.)      # gains of thubo_walk.Feedback; head = heading hold on (1) / off (0)
+        self.recovered_imu = None; self.imu = None; self.imu_stand = False; self.fb_on = True; self.fb = dict(ankle_p=0., ankle_d=.05, hip_p=.25, max_offset=.12, head=1.)      # gains of thubo_walk.Feedback; head = heading hold on (1) / off (0)
         self.head_ref = None; self.yoff = np.zeros(2); self.head_err = None; self.head_lost = False; self.trim_req = None; self.trim_res = None; self.zero_goal = None; self.shift = np.zeros(12)
         self.tilt_limit = np.deg2rad(35.); self.att = None; self.tilted = 0; self.fell = False; self.peak_tilt = 0.
         self.part = None; self.keep_lock = threading.Lock(); threading.Thread(target=self.keeper, daemon=True).start()
         self.servo_speed = SERVO_SPEED; self.servo_dead = SERVO_DEAD      # None / 0 = leave the servos as they are / no limit
+        self.hzw_live = 0.; self.hzw_active = False; self.hzw_speed = .10
         self.auto_mount = True; self.want_mount = False; self.nod_now = False      # find the IMU mounting by a small forward lean (nod): before the first motion, or at once on request
 
     def keeper(self):
@@ -153,13 +165,13 @@ class Hardware:
         (hanging or hand-held robot, feet slipping): the IMU then stays unused. Returns True when the mounting was set."""
         imu = self.imu; lean = np.zeros(12); lean[[HP, 6 + HP]] = -NOD; self.pace = time.perf_counter()      # hip pitch + swings the leg back = trunk back, so lean with -
         hold = lambda q, n, collect=False: self.hold(q, n, 'imu_mount', collect); mean = self.mean_up
-        ramp = lambda a, b, n=120: self.glide(base + a * lean, base + b * lean, n, 'imu_mount')
+        ramp = lambda a, b, n=NOD_RAMP: self.glide(base + a * lean, base + b * lean, n, 'imu_mount')
         ang = lambda a, b: float(np.rad2deg(np.arccos(np.clip(a @ b, -1, 1))))
         try:
-            self.log('IMU 방향을 자동으로 맞춥니다: 몸통을 앞으로 조금 숙였다가 돌아옵니다 (약 4초).')
+            self.log('IMU 방향을 자동으로 맞춥니다: 몸통을 앞으로 조금 숙였다가 돌아옵니다 (약 6초).')
             u0, s0 = mean(hold(base, 40, True)); ramp(0, 1); hold(base + lean, 50); u1, s1 = mean(hold(base + lean, 40, True)); ramp(1, 0); hold(base, 50); u2, s2 = mean(hold(base, 40, True))
             a, back, want = ang(u0, u1), ang(u0, u2), float(np.rad2deg(NOD))
-            if max(s0, s1, s2) > 1.0 or back > 1.5:
+            if max(s0, s1, s2) > NOD_SHAKE or back > NOD_BACK:
                 raise ValueError(f'로봇이 가만히 있지 않았습니다 (흔들림 {max(s0, s1, s2):.1f}°, 돌아온 뒤 차이 {back:.1f}°)')
             if not .5 * want <= a <= 1.5 * want:
                 raise ValueError(f'몸통이 {a:.1f}° 움직였습니다 (기대 {want:.0f}°)')
@@ -188,10 +200,11 @@ class Hardware:
 
     @staticmethod
     def mean_up(ups):
-        """(mean direction, largest deviation from it in deg) of the collected 'up' directions."""
+        """(mean direction, rms deviation from it in deg) of the collected 'up' directions. (The largest single deviation,
+        used until 2026-12-16, refused a robot that only swayed as every standing robot does.)"""
         if len(ups) < 10:
             raise IOError('IMU 데이터가 오지 않습니다')
-        u = ups.mean(0); u /= np.linalg.norm(u); return u, float(np.rad2deg(np.arccos(np.clip(ups @ u / np.linalg.norm(ups, axis=1), -1, 1)).max()))
+        u = ups.mean(0); u /= np.linalg.norm(u); return u, float(np.rad2deg(np.sqrt(np.mean(np.arccos(np.clip(ups @ u / np.linalg.norm(ups, axis=1), -1, 1)) ** 2))))
 
     def trim(self, base):
         """How far the pelvis leans while the robot stands, for the zero trim. Standing alone cannot tell a leaning pelvis from
@@ -201,8 +214,8 @@ class Hardware:
         trim_res for the control program, which turns it into zero corrections. Streaming thread only."""
         imu = self.imu; self.pace = time.perf_counter(); deg = lambda v: float(np.rad2deg(v))
         try:
-            self.hold(base, 80, 'imu_trim'); u0, shake = self.mean_up(self.hold(base, 80, 'imu_trim', True)); M = np.array(imu.mount, float)      # plain stand pose, feedback off, settled
-            if shake > .5:
+            self.hold(base, 80, 'imu_trim'); u0, shake = self.mean_up(self.hold(base, TRIM_N, 'imu_trim', True)); M = np.array(imu.mount, float)      # plain stand pose, feedback off, settled
+            if shake > TRIM_SHAKE:
                 raise ValueError(f'로봇이 가만히 있지 않았습니다 (흔들림 {shake:.1f}°)')
             k = int(np.argmax(np.abs(u0))); z = np.zeros(3); z[k] = np.sign(u0[k]); x = M[0] - (M[0] @ z) * z; x /= np.linalg.norm(x); N = np.array([x, np.cross(z, x), z])
             up = N @ u0; pitch, roll, lean = float(np.arcsin(np.clip(-up[0], -1, 1))), float(np.arctan2(up[1], up[2])), deg(np.arccos(np.clip(up[2], -1, 1)))
@@ -316,10 +329,19 @@ class Hardware:
     def hold_counts(self):
         return self.counts(self.hold_q())
 
-    def stand(self, stand_ref, stand_cmd, ramp_s=3.0):
-        """Torque on and move smoothly from the present pose to the standing pose, then wait for motions."""
+    def stand(self, stand_ref, stand_cmd, ramp_s=3.0, imu=False):
+        """Torque on and move smoothly from the present pose to the standing pose, then wait for motions. With imu the robot
+        rises by itself from a slack pose: slowly, the trunk kept upright by the IMU all the way, torque off if it tips over."""
         if self.alive():
             raise RuntimeError('이미 전송 중입니다.')
+        if imu:
+            a = self.imu.sample() if self.imu is not None else None
+            if a is None or not a['ok']:
+                raise RuntimeError('IMU 값이 없거나 IMU 방향을 아직 맞추지 않았습니다.\n"서기"로 한 번 세워 IMU 방향을 맞춘 뒤에 IMU 기립을 쓸 수 있습니다.')
+            if a['tilt'] > STAND_TILT:
+                raise RuntimeError(f'몸통이 이미 {np.rad2deg(a["tilt"]):.0f}° 기울어 있습니다 ({np.rad2deg(STAND_TILT):.0f}° 초과).\n몸통을 세운 상태(쪼그려 앉았거나 매달린 상태)에서만 일어섭니다.')
+            ramp_s = max(ramp_s, STAND_S)
+        self.imu_stand = bool(imu)
         self.check(); self.stand_ref = np.asarray(stand_ref, float); self.stand_cmd = np.asarray(stand_cmd, float)
         now = np.array([self.bus.position(i) for i in self.ids], float)
         if np.abs(now - self.hold_counts()).max() > 1200:
@@ -336,10 +358,34 @@ class Hardware:
                 self.jobs.append((name, motion))
 
     # ---- walking with a learned policy (rl_policy) ----
-    def can_policy(self):
+    def hzw(self, cycles, mode="imu", speed=.10, identity=None):
+        from HZW import robot
+        speed = robot.velocity(speed)
+        if mode == "cem" and identity != robot.PROFILE.identity:
+            raise ValueError("Selected HZW weights do not match the Orange Pi")
+        if mode not in ("imu","cem") or type(cycles) is not int or cycles not in robot.CYCLES:
+            raise ValueError("Unsupported HZW cycle count")
+        why = self.can_policy(self.hzw_imu())
+        if why:
+            raise RuntimeError(why)
+        robot.check(self)
+        with self.lock:
+            if self.hzw_active or self.jobs or self.busy or self.stop.is_set():
+                raise RuntimeError("HZW requires idle standing")
+            self.hzw_live = time.monotonic()
+            self.hzw_speed = speed
+            self.hzw_active = True
+            self.pol_quit = False
+            self.jobs.append(('hzw', dict(cycles=cycles, mode=mode)))
+
+    def hzw_imu(self):
+        return self.recovered_imu if self.recovered_imu is not None else self.imu
+
+    def can_policy(self, sensor=None):
         """'' when a policy walk can start now, else the reason."""
-        s = self.imu.sample() if self.imu is not None else None
-        if self.imu is None or (s is not None and ('yaw' not in s or 'gz' not in s)):
+        imu = self.imu if sensor is None else sensor
+        s = imu.sample() if imu is not None else None
+        if imu is None or (s is not None and ('yaw' not in s or 'gz' not in s)):
             return '강화학습 보행에는 자이로와 방향까지 주는 IMU가 필요합니다: Orange Pi에 연결된 BNO085로만 할 수 있습니다.'
         if s is None or s.get('age', 0.) > .1:
             return 'IMU 데이터가 오지 않습니다 (센서가 재시작했거나 배선이 빠졌습니다). 자동으로 다시 켜는 중입니다: 잠시 뒤 상태 줄에 IMU 각도가 다시 보이면 누르세요. 계속 안 오면 센서 전원(VIN)·GND 선을 확인하세요.'
@@ -350,7 +396,11 @@ class Hardware:
         if np.rad2deg(s.get('tilt', 0.)) > POL_TILT_START:
             return (f'서 있는데 IMU는 몸통이 {np.rad2deg(s["tilt"]):.1f}° 기울었다고 읽습니다 ({POL_TILT_START:.0f}° 초과). 눈으로 봐서 몸통이 똑바르면 IMU 보드가 움직인 것입니다: '
                     '보드를 골반에 단단히 고정하고 "장착 보정"을 다시 하세요. 실제로 기울어 있으면 영점을 다시 잡으세요. 이 상태로 걸으면 정책이 넘어지는 중이라고 보고 크게 움직입니다.')
-        v = float(np.median(self.tel['volt'])) if self.tel else POL_VOLT_START
+        if self.tel is None or not np.isfinite(self.tel['volt']).all():
+            return "Servo voltage telemetry unavailable"
+        v = float(np.min(self.tel['volt']))
+        if v < POL_VOLT:
+            return f"Servo supply below running limit ({v:.1f} V)"
         if v < POL_VOLT_START:
             return f'배터리 전압이 {v:.1f} V 입니다. 3셀 리튬 배터리는 완충 12.6 V이고, {POL_VOLT_START} V 아래에서는 걷는 동안 전압이 무너져 서보가 힘을 잃습니다. 충전한 뒤 누르세요.'
         return ''
@@ -405,7 +455,7 @@ class Hardware:
         pol = job['policy']; scale = pol.size(job.get('scale')); walk = rl_policy.Walk(pol, base, self.hold_q(), job['seconds']); stamp = time.strftime('%Y%m%d_%H%M%S')
         with self.keep_lock:
             self.part = dict(path=self.csv.with_name(f'policy_{stamp}.part'), rec=walk.rec, n=0) if self.csv else None
-        self.miss = np.zeros(12, int); blind = 0; late = 0; state = dict(q=np.asarray(base, float), s=None); text = '끝'; low = 0; shake = []; jumps = []; n_rec = 0; prev = None
+        self.miss = np.zeros(12, int); blind = 0; late = 0; state = dict(q=np.asarray(base, float), s=None); text = '끝'; low = 0; lean = 0; shake = []; jumps = []; n_rec = 0; prev = None
         self.tel['peak_load'][:] = 0; self.tel['peak_err'][:] = 0; self.peak_tilt = 0.; self.tilted = 0; self.pace = time.perf_counter(); info = self.pol_info = dict(active=True, phase='in', t=0., late=0, text='')
 
         def sense():
@@ -430,7 +480,10 @@ class Hardware:
                 if low >= POL_VOLT_N:
                     raise IOError(f'서보 전압이 {v:.1f} V까지 떨어졌습니다 (전원이 전류를 못 댑니다: 배터리 충전 상태·전원 용량·전원선 굵기 확인)')
                 if walk.phase == 'walk' and len(walk.rec) > n_rec:
-                    n_rec = len(walk.rec); shake = (shake + [s['gx'] ** 2 + s['gy'] ** 2] if s is not None and s['ok'] else shake)[-25:]
+                    n_rec = len(walk.rec); lean = lean + 1 if s is not None and s['ok'] and s['tilt'] > POL_TILT else 0
+                    if lean >= POL_TILT_N:
+                        raise IOError(f'몸통이 {np.rad2deg(s["tilt"]):.0f}° 기울었습니다 ({np.rad2deg(POL_TILT):.0f}° 초과): 넘어지기 전에 걸음을 멈춥니다')
+                    shake = (shake + [s['gx'] ** 2 + s['gy'] ** 2] if s is not None and s['ok'] else shake)[-25:]
                     jumps = (jumps + [float(np.abs(target - prev).mean())] if prev is not None else jumps)[-25:]; prev = np.array(target)
                     if len(shake) == 25 and np.sqrt(np.mean(shake) / 2) > POL_SHAKE:
                         raise IOError(f'몸통이 심하게 떨립니다 (초당 {np.rad2deg(np.sqrt(np.mean(shake) / 2)):.0f}°): 이 정책은 실제 로봇에 맞지 않습니다')
@@ -520,6 +573,8 @@ class Hardware:
 
     def clear(self):
         with self.lock:
+            if any(j[0]=='hzw' for j in self.jobs):
+                self.hzw_active = False
             self.jobs.clear()
 
     def servo_setup(self):
@@ -550,13 +605,19 @@ class Hardware:
             if slow is not None:
                 bus.s.timeout = 0.005                                # a lost reply may not hold the 10 ms command stream for long
             bus.prepare(self.ids, limit); self.last = now.copy(); bus.sync_goal(self.ids, now); bus.torque(self.ids, True); self.torque_on = True
-            n = max(int(ramp_s * 100), 1); t0 = time.perf_counter()
+            n = max(int(ramp_s * 100), 1); t0 = time.perf_counter(); tip = 0
             for k in range(1, n + 1):
                 if self.stop.is_set():
                     return
-                s = k / n; s = 3 * s * s - 2 * s ** 3; self.last = np.round(now + s * (self.hold_counts() - now)); bus.sync_goal(self.ids, self.last)
+                s = k / n; s = 3 * s * s - 2 * s ** 3; goal = self.hold_counts()
+                if self.imu_stand:                           # rising alone: the IMU keeps the trunk upright (more and more as the legs take the load) and watches for tipping
+                    goal = self.counts(self.hold_q() + s * self.feedback(.5)); a = self.att
+                    tip = tip + 1 if a is not None and a['ok'] and a['tilt'] > STAND_TILT else 0
+                    if tip >= STAND_TICKS or self.tilted >= TILT_TICKS:
+                        self.log(f'실기: IMU 기립 중 몸통이 {np.rad2deg(a["tilt"]):.0f}° 기울어 토크를 껐습니다.'); self.fall(); return
+                self.last = np.round(now + s * (goal - now)); bus.sync_goal(self.ids, self.last)
                 time.sleep(max(t0 + k * .01 - time.perf_counter(), 0))
-            self.standing = True; self.log('실기: 기립 자세에 도달했습니다. 보행은 강화학습 보행(RL 보행 시작)으로만 시작됩니다.')
+            self.standing = True; self.log('실기: 기립 자세에 도달했습니다. 기본 걸음 또는 RL 보행을 시작할 수 있습니다.')
             idle = 0; base = self.hold_q().copy(); t0 = time.perf_counter()
             if self.can_nod():                               # one quiet second on the stand pose before the IMU is trusted
                 for k in range(1, 101):
@@ -596,6 +657,12 @@ class Hardware:
                         self.flush()
                     t0 = max(t0 + .01, time.perf_counter() - .02); time.sleep(max(t0 - time.perf_counter(), 0)); continue
                 self.busy = True
+                if job[0] == 'hzw':
+                    from HZW import robot
+                    base = robot.stream(self, job[1])
+                    if base is None:
+                        return
+                    t0 = time.perf_counter(); idle = 0; continue
                 if job[0] == 'policy':                           # a learned policy instead of a table
                     base = self.run_policy(job[1], base)
                     if base is None:

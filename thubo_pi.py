@@ -21,6 +21,7 @@ import servo_bus as sb
 import robot_core as rc
 import bno085
 import rl_policy
+from HZW import robot as hzw_runtime
 
 TCP_PORT = 8765
 VERSION = 1
@@ -56,21 +57,32 @@ class Robot:
         print(text, flush=True); self.out.append(text); del self.out[:-30]
 
     def status(self):
-        hw = self.hw; imu = hw.imu; s = None
+        hw = self.hw; imu = hw.hzw_imu(); s = None
         if imu is not None:
-            s = hw.att if hw.alive() else imu.sample()
+            s = imu.sample()
         msgs, self.out = self.out, []
         return dict(bus=bool(hw.bus), alive=hw.alive(), standing=hw.standing, busy=hw.busy, jobs=len(hw.jobs), torque_on=hw.torque_on, fell=hw.fell,
-                    health=hw.health() or hw.imu_text().strip(), fb_on=hw.fb_on, msgs=msgs, trim=hw.trim_res, pol=hw.pol_info,
-                    imu=None if imu is None else dict(ok=bool(s and s['ok']), mount=bool(imu.mount), auto=hw.can_nod(), roll=float(s['roll']) if s else 0., pitch=float(s['pitch']) if s else 0.))
+                    health=hw.health() or hw.imu_text().strip(), fb_on=hw.fb_on, msgs=msgs, trim=hw.trim_res, pol=hw.pol_info, hzw_active=hw.hzw_active,
+                    imu=None if imu is None else dict(recovered=hw.recovered_imu is not None,age=float(s['age']) if s else None,ok=bool(s and s['ok']), mount=bool(imu.mount), auto=hw.can_nod(), roll=float(s['roll']) if s else 0., pitch=float(s['pitch']) if s else 0.))
 
     def handle(self, r):
         """One request from the control program. Returns the extra fields of the reply."""
         hw = self.hw; op = r.get('op')
+        if hw.hzw_active and op not in ('hello','status','clear','emergency','policy_stop','hzw_speed'):
+            raise RuntimeError("HZW is active. Stop walking before changing settings.")
         if op == 'hello':
-            return dict(name='thubo_pi', version=VERSION, code=CODE, imu=hw.imu is not None, mount=bool(hw.imu and hw.imu.mount), imu_id=getattr(hw.imu, 'id', None))
+            return dict(name='thubo_pi', version=VERSION, hzw=True, simulated=self.port==sb.SIM_PORT, code=CODE, imu=hw.hzw_imu() is not None, mount=bool(hw.hzw_imu() and hw.hzw_imu().mount), imu_id=getattr(hw.hzw_imu(), 'id', None))
         if op == 'status':
+            if hw.hzw_active:
+                hw.hzw_live = time.monotonic()
             return {}
+        if op == 'hzw':
+            hw.hzw(r.get('cycles'), r.get('mode','imu'), r.get('speed'), r.get('identity')); return {}
+        if op == 'hzw_speed':
+            if not hw.hzw_active:
+                raise RuntimeError('HZW is no longer active')
+            hw.hzw_speed = hzw_runtime.velocity(r.get('speed'))
+            return dict(speed=hw.hzw_speed)
         if op == 'cal':
             text = json.dumps(r['cal'], indent=1, ensure_ascii=False)
             if not self.cal_path.exists() or self.cal_path.read_text(encoding='utf-8-sig') != text:
@@ -81,9 +93,10 @@ class Robot:
                 return dict(found=list(hw.ids), volt=float(hw.tel['volt'].min()), port=hw.port, kept=True)
             port = r.get('port') or self.port or servo_port(); found, volt = hw.connect(port); return dict(found=found, volt=volt, port=port)
         if op == 'stand':
+            promote_imu(hw)
             if not hw.bus:                                   # the servo board was plugged in after the control program connected
                 hw.connect(r.get('port') or self.port or servo_port())
-            hw.stand(np.array(r['ref'], float), np.array(r['cmd'], float), float(r.get('ramp', 3.0))); return {}
+            hw.stand(np.array(r['ref'], float), np.array(r['cmd'], float), float(r.get('ramp', 3.0)), bool(r.get('imu'))); return {}
         if op == 'set_stand':
             hw.set_stand(np.array(r['ref'], float), np.array(r['cmd'], float)); return {}
         if op == 'push':
@@ -164,10 +177,10 @@ class Robot:
         raise RuntimeError(f'모르는 명령: {op}')
 
 
-def serve(robot, port=TCP_PORT, token=None, ready=None, stop=None):
+def serve(robot, port=TCP_PORT, token=None, ready=None, stop=None, bind=''):
     """One control program at a time. A client that stops talking for 6 s is dropped; the robot then finishes the motion
     in progress and keeps standing (it never goes limp just because the network failed)."""
-    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); srv.bind(('', port)); srv.listen(1); srv.settimeout(.5)
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM); srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); srv.bind((bind, port)); srv.listen(1); srv.settimeout(.5)
     if ready:
         ready.set()
     while not (stop and stop.is_set()):
@@ -187,6 +200,8 @@ def serve(robot, port=TCP_PORT, token=None, ready=None, stop=None):
                 if not real and r.get('op') != 'hello':          # a look-up only says hello; a control program goes on
                     real = True; print(f'조작 프로그램이 연결했습니다: {addr[0]}', flush=True)
                 try:
+                    if r.get('op') in ('hzw','hzw_speed') and addr[0] != '127.0.0.1':
+                        raise RuntimeError('Use the paired Orange Pi LAN link to start HZW.')
                     if token and r.get('token') != token:
                         raise RuntimeError('접속 암호(token)가 다릅니다.')
                     with robot.lock:
@@ -276,23 +291,46 @@ def find_imu(a):
             return None, f'I2C: {e}\nUART: {str(e2).splitlines()[0]}'
 
 
+def promote_imu(hw):
+    if hw.recovered_imu is not None and not (hw.alive() or hw.torque_on or hw.hzw_active):
+        hw.imu, hw.recovered_imu = hw.recovered_imu, None
+
+
 def imu_watch(robot, a, stop, period=3.0):
-    """Bring the IMU (back) while the robot is limp: a sensor that was plugged in late, or one that hung and got its power cycled.
-    Never while the torque is on: a sensor appearing in the middle of standing or walking would switch the feedback on with a jump."""
-    hw = robot.hw; why = ''; dead = 0
+    """Discover while standing. Never inject a new sensor into an active stance."""
+    hw = robot.hw
+    why = ''
+    dead = 0
     while not stop.wait(period):
-        if hw.torque_on or hw.alive():
-            dead = 0; continue
-        if hw.imu is not None:
-            dead = 0 if time.monotonic() - max(hw.imu.tq, hw.imu.tg) < 1. else dead + 1
-            if dead >= 2:                                    # silent for two looks in a row: drop it and search again
-                old, hw.imu = hw.imu, None; old.close(); robot.say('IMU에서 데이터가 오지 않습니다: 다시 찾습니다 (그동안 오픈루프).'); dead = 0
+        with robot.lock:
+            promote_imu(hw)
+            if hw.hzw_active or hw.busy or hw.jobs or (hw.alive() and not hw.standing):
+                dead = 0
+                continue
+            imu = hw.hzw_imu()
+            if imu is not None:
+                dead = 0 if time.monotonic()-min(imu.tq,imu.tg)<1. else dead+1
+                if dead < 2:
+                    continue
+                if hw.imu is imu:
+                    hw.imu = None
+                else:
+                    hw.recovered_imu = None
+                dead = 0
+        if imu is not None:
+            imu.close()
+        # Only the watcher owns probe I/O. Keep network and motor threads responsive.
+        found, text = find_imu(a)
+        if found is None:
+            if text != why:
+                why = text
+                robot.say('BNO085 offline. Retrying.')
             continue
-        imu, text = find_imu(a)
-        if imu:
-            hw.imu = imu; why = ''; robot.say(text)
-        elif text != why:
-            why = text; print(text, flush=True); robot.say('IMU 없음: ' + text.splitlines()[0][:150])
+        with robot.lock:
+            hw.recovered_imu = found
+            promote_imu(hw)
+            why = ''
+            robot.say(text)
 
 
 def main():
@@ -300,8 +338,10 @@ def main():
     ap.add_argument('--port', help='servo adapter, e.g. /dev/ttyACM0 (default: first USB serial port)'); ap.add_argument('--tcp', type=int, default=TCP_PORT); ap.add_argument('--token')
     ap.add_argument('--bus', type=int, help='I2C bus number of the BNO085 (default: search all)'); ap.add_argument('--addr', type=lambda s: int(s, 0)); ap.add_argument('--no-imu', action='store_true'); ap.add_argument('--imu-uart', help='serial port of a BNO085 wired for UART-SHTP (default /dev/ttyS0)')
     ap.add_argument('--keys', action='store_true'); ap.add_argument('--body', default='I35', choices=list(BODIES)); ap.add_argument('--width', type=int, default=135)
+    ap.add_argument('--local-only', action='store_true', help='Only accept loopback clients via a direct SSH tunnel')
     ap.add_argument('--sim', action='store_true'); a = ap.parse_args()
     imu = None; stop = threading.Event()
+    bind = '127.0.0.1' if a.local_only else ''
     if a.sim:
         a.port = sb.SIM_PORT; fake = bno085.FakeBNO(); threading.Thread(target=level_feeder, args=(fake, stop), daemon=True).start()
         imu = bno085.BNO085(fake, mount=bno085.IDENTITY).start(); print('모의 실행: 가상 서보 + 가상 IMU')
@@ -314,9 +354,9 @@ def main():
     print(f'thubo_pi v{VERSION} · 서보 포트 {a.port or "자동"} · TCP {a.tcp}' + (' · 접속 암호 사용' if a.token else ''))
     try:
         if a.keys:
-            threading.Thread(target=serve, args=(robot, a.tcp, a.token, None, stop), daemon=True).start(); keyboard(robot, load_local(a.body, a.width))
+            threading.Thread(target=serve, args=(robot, a.tcp, a.token, None, stop, bind), daemon=True).start(); keyboard(robot, load_local(a.body, a.width))
         else:
-            serve(robot, a.tcp, a.token, None, stop)
+            serve(robot, a.tcp, a.token, None, stop, bind)
     except KeyboardInterrupt:
         print('\n종료합니다. 서보는 지금 상태를 유지합니다 (힘을 빼려면 다시 실행해 e).')
     finally:
