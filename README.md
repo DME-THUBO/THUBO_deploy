@@ -5,10 +5,12 @@ The GUI and its simulation use MuJoCo XML (MJCF). There is no URDF to import or 
 
 ## I35 Orange Pi assembly
 
-[HZW loaded assembly](HZW/loaded_i35.xml) uses the same I35 parts with the 200 g power bank (3.097 kg estimated total).
-The supplied B1 STL is unchanged. Both XML files orient it on four 5 mm spacers at the pelvis mounting holes.
-This gives 1 mm nominal clearance over D1. Keep the 12 mm board standoffs. Verify screw fit on the printed part.
-The tray mass estimate is 140.17 g from the A1 PLA profile.
+[HZW assembly](HZW/loaded_i35.xml) and the default I35 share a single B1 tray mounted directly on P0.
+The rear D1 and T1 trays and 5 mm spacers are removed. The Orange Pi remains on 12 mm standoffs.
+The blue 3S pack (65 × 19 × 70 mm, 300 g) and grey power bank (108 × 15 × 50 mm, 200 g)
+are assumed envelopes, length × thickness × height. Each has 0.5 mm nominal clearance per side.
+Verify actual packs, retention and wiring before assembly. The 40 g driver is a mass allowance under B1,
+with its final attachment still unspecified.
 
 Choose Orange Pi · LAN and hzw_i35_cem.npz in Walk. The direct connection expects a paired SSH key,
 a trusted host key and matching files in ~/thubo. Set THUBO_PC_IPV4 and THUBO_PI_IPV4 if the wired
@@ -20,8 +22,8 @@ The desktop simulation and hardware controls share the same policy selector.
 | Item | File or setting |
 |---|---|
 | Robot description | [MODEL_I35_FOOT88/thubo_i35.xml](MODEL_I35_FOOT88/thubo_i35.xml) |
-| Geometry | [18 STL meshes](MODEL_I35_FOOT88/meshes), resolved relative to the XML |
-| Mass properties | [mass_properties.json](MODEL_I35_FOOT88/mass_properties.json), total model mass 2.897 kg |
+| Geometry | [16 STL meshes](MODEL_I35_FOOT88/meshes), resolved relative to the XML |
+| Mass properties | [mass_properties.json](MODEL_I35_FOOT88/mass_properties.json), total model mass 3.010 kg |
 | Pelvis and hips | P0_I30 pelvis with I35 L1/R1 upper hip links |
 | Left and right legs | Hip yaw, roll, pitch → knee pitch → ankle pitch, roll |
 | Drive and sensing | 12 FEETECH STS3250 servos, IDs 2–13, BNO085 IMU |
