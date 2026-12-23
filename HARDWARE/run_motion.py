@@ -1,11 +1,11 @@
-"""Play a THUBO I30 motion table on 12 FEETECH STS3250 bus servos.
+"""Play a THUBO I35 motion table on 12 FEETECH STS3250 bus servos.
 
 NOT TESTED ON HARDWARE. Written from the FEETECH STS (SMS_STS) memory table: torque enable 40,
 goal position 42 (2 bytes, little endian), present position 56. Verify these against your servo
 manual / FD software before powering the robot, and keep the robot hanging from a support for the first runs.
 
-  python run_motion.py ../MOTION/walk_slow_first_trial.npz                 # dry run: prints, sends nothing
-  python run_motion.py ../MOTION/walk_slow_first_trial.npz --port /dev/ttyUSB0 --go
+  python run_motion.py ../MOTION_I35_FOOT88/w135/walk_slow_first_trial.npz                 # dry run: prints, sends nothing
+  python run_motion.py ../MOTION_I35_FOOT88/w135/walk_slow_first_trial.npz --port /dev/ttyUSB0 --go
   python run_motion.py --port /dev/ttyUSB0 --read                          # print present counts (for calibration.json)
 
 calibration.json holds, per joint: servo id, direction (+1/-1) and the count at the model zero pose

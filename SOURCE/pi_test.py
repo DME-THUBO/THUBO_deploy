@@ -18,7 +18,7 @@ sys.path.insert(0, str(FINAL)); sys.path.insert(0, str(FINAL / 'HARDWARE'))
 import logikTHubo as L
 import servo_bus as sb, robot_core as rc, bno085, bno085_rvc as rvc, pi_client, thubo_pi
 
-VAR, MM = 'I33', 135
+VAR, MM = L.DEFAULT_BODY, L.BASE_WIDTH
 RES = {}
 
 

@@ -1,4 +1,4 @@
-"""THUBO I30 walking: ZMP/LIPM gait planner + whole-body IK + position-servo simulation.
+"""THUBO I35 walking: ZMP/LIPM gait planner + whole-body IK + position-servo simulation.
 
 The planner outputs joint position commands only (100 Hz), i.e. what a FEETECH bus servo accepts.
 Nothing here has been run on hardware; the servo model is an assumed surrogate.
@@ -13,7 +13,7 @@ from scipy.sparse.linalg import spsolve
 
 FINAL = Path(__file__).resolve().parents[1]
 import os
-MODEL = Path(os.environ.get('THUBO_MODEL', FINAL / 'MODEL' / 'thubo_i30.xml'))
+MODEL = Path(os.environ.get('THUBO_MODEL', FINAL / 'MODEL_I35_FOOT88' / 'thubo_i35.xml'))
 G = 9.81
 JN = ['hip_yaw', 'hip_roll', 'hip_pitch', 'knee_pitch', 'ankle_pitch', 'ankle_roll']
 NAMES = [f'{s}_{j}' for s in ('left', 'right') for j in JN]

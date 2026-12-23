@@ -1,3 +1,9 @@
+# logikTHubo · I35 기존 발
+
+현재 기체는 I35 고관절과 160 × 88 mm 발 조합입니다. [MJCF](MODEL_I35_FOOT88/thubo_i35.xml), [메시 18개](MODEL_I35_FOOT88/meshes), [동작표 24개](MOTION_I35_FOOT88)를 함께 사용합니다. 골반 메시 P0_I30.stl도 이 기체에 필요합니다. PC에서 python logikTHubo.py를 실행하면 연결 전 화면에서 동작을 확인할 수 있습니다. 처음 시작할 때 발 간격은 135 mm입니다.
+
+실행과 검증 방법은 [현재 사용 안내](README.md)를 따르세요. 아래 내용은 과거 개발 기록입니다. 이전 기체, 설계 도구와 동작표는 [정리 전 커밋](https://github.com/DME-THUBO/THUBO_deploy/tree/24152a6831dcc294bfde2e19f8c82a6c15448d25)에 남아 있습니다.
+
 # THUBO I30 최종 조립본 · 보행 패키지
 
 2026-12-05 · I30 일체형 골반 + I26 다리 + Orange Pi 5 트레이 + 명판 + STS3250 12개 · 길이 mm

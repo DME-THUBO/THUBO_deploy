@@ -1,4 +1,4 @@
-"""logikTHubo: THUBO I30 / I33 / I35 제어 프로그램.
+"""logikTHubo: THUBO I35 제어 프로그램.
 
 버튼·키보드로 보행 동작을 골라 화면의 시뮬레이션으로 재생하고, 서보 버스에 연결해 "서기"를 누른 뒤에는
 같은 동작표를 실기 로봇(FEETECH STS3250 12개)에 100 Hz 위치 명령으로 보낸다. 영점 설정/보정 창 포함.
@@ -42,25 +42,21 @@ COUNT = 2 * np.pi / 4096                                   # rad per servo count
 SERVO = dict(speed=rc.SERVO_SPEED, dead=rc.SERVO_DEAD)     # what the real servos are set to (counts/s, counts): the servos on screen behave the same
 POLICY_DIR = HERE / 'POLICY'        # walking policies from reinforcement learning (SOURCE/export_policy.py), for the I35 body
 RL_PYTHON = Path(os.environ.get('THUBO_RL_PYTHON') or Path.home() / 'miniforge3' / 'envs' / 'THUBO_mjlab' / 'python.exe')      # the MJLab environment's Python, to turn a checkpoint (.pt) into a policy file
-BASE_WIDTH = 125         # foot spacing (mm) of the tables directly in MOTION/; other spacings live in MOTION/w<mm>/ (SOURCE/make_widths.py)
-# Which hip links are on the robot. Each body has its own MuJoCo model and its own motion tables: the hip axes sit in different
-# places (I30 roll/pitch axes 39/71 mm from the centre, I33 everything on one line at 55 mm), so the tables are not interchangeable.
-VARIANTS = {'I30': dict(label='I30 고관절', model=HERE / 'MODEL' / 'thubo_i30.xml', motion=HERE / 'MOTION', base=BASE_WIDTH),
-            'I33': dict(label='I33 고관절', model=HERE / 'MODEL_I33' / 'thubo_i33.xml', motion=HERE / 'MOTION_I33', base=None),
-            # I35 = I33 with the reshaped upper hip frames L1/R1 (GitHub tag RAINBOW2-I35-L1-R1): same joint centres as I33, own model and tables
-            # with the feet the robot has (sole 160 x 88 mm; the learned walks are trained on these), and with the I40 feet (CAD/I40_foot) once they are printed and fitted
-            'I35': dict(label='I35 · 기존 발', model=HERE / 'MODEL_I35_FOOT88' / 'thubo_i35.xml', motion=HERE / 'MOTION_I35_FOOT88', base=None, kp=60., kd=1.68),
-            'I40': dict(label='I35 · I40 발', model=HERE / 'MODEL_I35' / 'thubo_i35.xml', motion=HERE / 'MOTION_I35', base=None, kp=60., kd=1.68)}      # the servo the I35 tables are built for (SOURCE/make_widths.py, from the robot's logs of 2026-12-15)
+DEFAULT_BODY = 'I35'
+BASE_WIDTH = 135
+VARIANTS = {
+    DEFAULT_BODY: dict(label='I35 · 기존 발', model=HERE / 'MODEL_I35_FOOT88' / 'thubo_i35.xml',
+                       motion=HERE / 'MOTION_I35_FOOT88', kp=60., kd=1.68),
+}
 
 
-def motion_dir(mm, var='I30'):
-    V = VARIANTS[var]; return V['motion'] if mm == V['base'] else V['motion'] / f'w{mm}'
+def motion_dir(mm, var=DEFAULT_BODY):
+    return VARIANTS[var]['motion'] / f'w{mm}'
 
 
-def widths(var='I30'):
-    V = VARIANTS[var]
-    extra = [int(d.name[1:]) for d in V['motion'].glob('w*') if d.name[1:].isdigit() and all((d / f'{n}.npz').exists() for n, _, _ in MOTIONS)]
-    return sorted(([V['base']] if V['base'] else []) + extra)
+def widths(var=DEFAULT_BODY):
+    return sorted(int(d.name[1:]) for d in VARIANTS[var]['motion'].glob('w*')
+                  if d.name[1:].isdigit() and all((d / f'{n}.npz').is_file() for n, _, _ in MOTIONS))
 
 
 def variants():
@@ -68,36 +64,34 @@ def variants():
 
 
 def wkey(var):
-    return 'width_mm' if var == 'I30' else f'width_mm_{var}'      # the chosen foot spacing is remembered per body
+    return f'width_mm_{var}'
 
 
-def load_motions(mm=BASE_WIDTH, var='I30'):
+def load_motions(mm=BASE_WIDTH, var=DEFAULT_BODY):
     out = {}
     for name, _, _ in MOTIONS:
         path = motion_dir(mm, var) / f'{name}.npz'
-        if not path.exists() and name == 'turn_right' and var == 'I30' and mm == BASE_WIDTH:
-            w.save_reference(w.plan(w.Gait(n_steps=12, step=0.0, turn=-np.deg2rad(8)), verbose=False), path)
         m = np.load(path)
         out[name] = dict(t=m['t'], qcmd=m['qcmd'], qref=m['qref'], wl=m['wl'])
     return out
 
 
 def load_settings():
-    s = dict(variant='I35', scale_left=1.0, scale_right=1.0, scale_for=0, pi_addr='', pi_mac='', port='', imu_fb=True, imu_gain=0.5, imu_port='', imu_head=True, servo_speed=rc.SERVO_SPEED, servo_dead=rc.SERVO_DEAD, feet_for=0)
+    s = dict(variant=DEFAULT_BODY, scale_left=1.0, scale_right=1.0, scale_for=0, pi_addr='', pi_mac='', port='', imu_fb=True, imu_gain=0.5, imu_port='', imu_head=True, servo_speed=rc.SERVO_SPEED, servo_dead=rc.SERVO_DEAD)
     try:
         s.update(json.loads(SETTINGS.read_text(encoding='utf8')))
     except Exception:
         pass
     if s.get('scale_for', 0) < 2:                            # the I35 tables of 2026-12-15 are built for the servo as logged: 1.0 is the right setting now
         s['scale_note'] = (s['scale_left'], s['scale_right']) != (1.0, 1.0); s.update(scale_left=1.0, scale_right=1.0, scale_for=2)
-    if s.get('feet_for', 0) < 1:                             # 'I35' meant the I40 feet for a day; it is the robot as it stands again, the I40 feet are their own entry
-        s['feet_note'] = s['variant'] == 'I35'; s['feet_for'] = 1
-    if s['variant'] not in variants():
-        s['variant'] = 'I30'
+    if DEFAULT_BODY not in variants():
+        raise FileNotFoundError(f"Missing MJCF or motion tables for {DEFAULT_BODY}: {VARIANTS[DEFAULT_BODY]['model']}")
+    # Keep calibration, address and servo settings, but never select a retired body.
+    s['variant'] = DEFAULT_BODY
     for var in variants():
         have = widths(var)
         if s.get(wkey(var)) not in have:
-            s[wkey(var)] = 135 if 135 in have else have[0]        # 125 mm let the real feet touch
+            s[wkey(var)] = BASE_WIDTH if BASE_WIDTH in have else have[0]        # 125 mm let the real feet touch
     return s
 
 
@@ -111,9 +105,9 @@ def id_text(ids):
 
 class LiveSim:
     """Same servo surrogate and IMU feedback as thubo_walk.simulate, advanced one 10 ms command at a time."""
-    def __init__(self, motions, cap=2.45, model=None, kp=80., kd=1.5):
+    def __init__(self, motions, cap=2.45, model=None, kp=VARIANTS[DEFAULT_BODY]['kp'], kd=VARIANTS[DEFAULT_BODY]['kd']):
         self.p = w.Plant(cap=cap, kp=kp, kd=kd); self.fb = w.Feedback()      # kp, kd = the servo the motion set was built for
-        self.m = mj.MjModel.from_xml_path(str(model or VARIANTS['I30']['model'])); self.d = mj.MjData(self.m)
+        self.m = mj.MjModel.from_xml_path(str(model or VARIANTS[DEFAULT_BODY]['model'])); self.d = mj.MjData(self.m)
         self.pel = self.m.body('pelvis').id; self.lo, self.hi = self.m.jnt_range[1:, 0].copy(), self.m.jnt_range[1:, 1].copy()
         self.sub = int(round(0.01 / self.m.opt.timestep)); self.queue = []; self.table_servo = (self.m.dof_armature[6:].copy(), self.m.dof_frictionloss[6:].copy(), cap); self.use(motions)
 
@@ -232,7 +226,7 @@ def leg_ik(m, q0, yaw=0., lift=(0., 0.), roll=0.):
 def lean_fix(m, stand_q, pitch_deg, roll_deg):
     """Joint offsets (12, rad) that stand the pelvis upright when the IMU found it leaning pitch_deg forward and roll_deg to
     the right in the stand pose. Forward/back lean goes to the two hip pitch joints (the trunk is turned back, the legs stay).
-    Sideways the pelvis is rolled back about the middle of the hip joints (110 mm apart on I33/I35, whatever the foot
+    Sideways the pelvis is rolled back about the middle of the hip joints (110 mm apart on I35, whatever the foot
     spacing) with both soles flat where they stand: the hip roll joints turn by the lean and the legs change length by
     +-(half the hip spacing) x sin(lean), which the leg inverse kinematics works out on the model."""
     fix = leg_ik(m, stand_q, roll=-np.deg2rad(roll_deg)) - stand_q[7:] if roll_deg else np.zeros(12)
@@ -703,9 +697,7 @@ class App:
         ttk.Button(r2, text='영점 설정 / 보정', style='S.TButton', takefocus=0, command=self.open_cal).pack(side='left', expand=True, fill='x')
         r2b = ttk.Frame(hwf); r2b.pack(fill='x', padx=8, pady=2)
         ttk.Label(r2b, text='기체', font=('Malgun Gothic', 10)).pack(side='left')
-        self.body = tk.StringVar(value=VARIANTS[var]['label'])
-        self.body_box = ttk.Combobox(r2b, textvariable=self.body, values=[VARIANTS[v]['label'] for v in variants()], width=10, state='readonly', font=('Malgun Gothic', 10)); self.body_box.pack(side='left', padx=(4, 12))
-        self.body_box.bind('<<ComboboxSelected>>', lambda e: self.set_variant())
+        ttk.Label(r2b, text=VARIANTS[var]['label'], font=('Malgun Gothic', 10)).pack(side='left', padx=(4, 12))
         ttk.Label(r2b, text='발 간격', font=('Malgun Gothic', 10)).pack(side='left')
         self.width = tk.StringVar(value=f'{self.set[wkey(var)]} mm')
         self.width_box = ttk.Combobox(r2b, textvariable=self.width, values=[f'{v} mm' for v in widths(var)], width=7, state='readonly', font=('Malgun Gothic', 10)); self.width_box.pack(side='left', padx=(4, 0))
@@ -962,21 +954,6 @@ class App:
         else:
             self.log(f'발 간격 {mm} mm 동작표로 바꿨습니다.')
 
-    def set_variant(self):
-        """Switch to the model and motion tables of the other hip links. Only while the robot is limp: the tables of one body
-        put the feet about 3 cm off on the other."""
-        var = next(v for v in VARIANTS if VARIANTS[v]['label'] == self.body.get()); hw, sim = self.hw, self.sim; self.root.focus_set()
-        if var == self.var:
-            return
-        if hw.alive() or hw.torque_on or sim.current or sim.queue:
-            self.body.set(VARIANTS[self.var]['label'])
-            self.log('기체는 로봇의 토크가 꺼져 있고 화면 동작이 끝났을 때만 바꿀 수 있습니다.' + (' (비상정지로 토크를 끄세요.)' if hw.alive() or hw.torque_on else '')); return
-        self.var = var; self.set['variant'] = var; mm = self.set[wkey(var)]; self.motions = load_motions(mm, var)
-        self.sim = LiveSim(self.motions, model=VARIANTS[var]['model'], kp=VARIANTS[var].get('kp', 80.), kd=VARIANTS[var].get('kd', 1.5)); self.renderer.close(); self.renderer = mj.Renderer(self.sim.m, *self.size)
-        self.width_box.configure(values=[f'{v} mm' for v in widths(var)]); self.width.set(f'{mm} mm'); self.root.title(f'{APP} · THUBO {var}')
-        self.look[:] = [0, 0, .24]; self.wall = time.perf_counter(); self.simt = 0.; self.save_settings()
-        self.log(f'기체를 {VARIANTS[var]["label"]}(발 간격 {mm} mm)로 바꿨습니다. 실물에 달린 고관절 부품과 같아야 합니다. 부품을 바꿔 달았다면 영점 설정을 다시 하세요.')
-
     def fb_gains(self):
         g = float(self.set['imu_gain']); return dict(ankle_p=0., ankle_d=.05 * g, hip_p=.25 * g, head=1. if self.set.get('imu_head', True) else 0.)
 
@@ -1129,7 +1106,7 @@ class App:
         label = VARIANTS[self.var]['label']; saved = cal.get('variant'); warn = ''
         if saved and saved != self.var:
             warn = f'\n\n※ 저장된 영점은 {VARIANTS.get(saved, dict(label=saved))["label"]} 상태에서 잡은 것입니다. 고관절 부품을 바꿔 달았다면 영점 설정을 먼저 다시 하세요.'
-        elif not saved and self.var != 'I30':
+        elif not saved:
             warn = '\n\n※ 저장된 영점에 기체 표시가 없습니다(이전 버전에서 저장). 고관절 부품을 바꿔 단 뒤라면 영점 설정을 먼저 다시 하세요.'
         if hw is self.remote:
             i = hw.imu
@@ -1219,10 +1196,18 @@ class App:
 
 
 def selftest():
+    import thubo_pi
+    if variants() != [DEFAULT_BODY] or list(thubo_pi.BODIES) != variants() or widths() != [125, 135, 145, 155]:
+        raise RuntimeError('Expected one I35 body and four complete sets of motion tables')
+    if w.MODEL.resolve() != VARIANTS[DEFAULT_BODY]['model'].resolve():
+        raise RuntimeError('The motion planner and GUI must use the same MJCF for this test')
     def chain(var, mm):
         """All six motions back to back in the screen simulation of one body and foot spacing."""
         motions = load_motions(mm, var); sim = LiveSim(motions, model=VARIANTS[var]['model'], kp=VARIANTS[var].get('kp', 80.), kd=VARIANTS[var].get('kd', 1.5)); rows = []
+        pi_motions = thubo_pi.load_local(var, mm)
         for name, label, _ in MOTIONS:
+            for key, values in motions[name].items():
+                np.testing.assert_array_equal(values, pi_motions[name][key])
             sim.enqueue(name)
         x0 = sim.d.qpos[:2].copy(); worst = 0.
         while (sim.queue or sim.current) and not sim.fallen:
@@ -1239,10 +1224,10 @@ def selftest():
     ok_other = True
     for var in variants():
         for mm in widths(var):
-            if (var, mm) != ('I30', BASE_WIDTH):
+            if (var, mm) != (DEFAULT_BODY, BASE_WIDTH):
                 _, s, r = chain(var, mm); ok_other = ok_other and not s.fallen and len(r) == len(MOTIONS)
     print('bodies:', variants(), '| every other body and foot spacing completes all six motions:', ok_other)
-    motions, sim, rows = chain('I30', BASE_WIDTH)
+    motions, sim, rows = chain(DEFAULT_BODY, BASE_WIDTH)
     import tempfile, shutil
     global CAL_PATH
     real = CAL_PATH; tmp = Path(tempfile.mkdtemp()) / 'calibration.json'; cal = json.loads(real.read_text(encoding='utf-8-sig')); cal['calibrated'] = True

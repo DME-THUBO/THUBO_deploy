@@ -1,38 +1,61 @@
-# logikTHubo — THUBO control program (PC) and robot-side runtime (Orange Pi 5)
+# logikTHubo · THUBO I35
 
-THUBO is a 12-DOF biped: 12 FEETECH STS3250 servos (IDs 2-13), an Orange Pi 5 on the pelvis,
-a BNO085 IMU. This branch holds the program used to debug and run it:
+This branch runs **I35 with the original 160 × 88 mm soles** on a PC and an Orange Pi 5.
+The GUI and its simulation use MuJoCo XML (MJCF). There is no URDF to import or convert.
 
-- `logikTHubo.py` — the control program on the PC (Tk). MuJoCo simulation on screen, connection to the
-  robot, zero setting / calibration, IMU mounting and zero, and the walk by a reinforcement-learning policy.
-- `thubo_pi.py` + `HARDWARE/` — the runtime on the Orange Pi: servo bus at 100 Hz, IMU, policy at 50 Hz,
-  guards (fall, voltage, shaking), logs. The PC sends these files to the Pi over SSH when it connects.
-- `POLICY/` — exported policies (`.npz`: network weights and the settings they were trained with).
-- `SOURCE/` — tools: `policy_eval.py` (a policy in the project's own servo model, many conditions),
-  `export_policy.py` (checkpoint → `.npz`), `pi_test.py` (tests of the runtime on virtual servos).
-- `MODEL*/`, `MOTION*/`, `CHECKS/` — MuJoCo models of the three hip variants (I30, I33, I35), motion
-  tables, check results and test fixtures.
-  The I35 hips come with two sets of feet, each its own entry in the program's body list:
-  "I35 · present feet" (`MODEL_I35_FOOT88`, `MOTION_I35_FOOT88`: sole 160 x 88 mm, what the robot wears and
-  what the learned walks are trained on; the default) and "I35 · I40 feet" (`MODEL_I35`, `MOTION_I35`: sole
-  180 x 108 mm, 28 mm to the inside and 80 mm to the outside of the leg's centre line, heel 80 mm, toe 100 mm,
-  the outline that walked best in `SOURCE/foot_study.py`). Pick the entry that matches the feet on the robot.
-  The servos themselves get a dead zone (2 counts, EEPROM addresses 26 / 27) and a speed limit (1200 counts/s,
-  goal speed) at every stand; both are settings in the hardware panel and are modelled in the screen simulation.
-  The foot's ribs were laid out with `SOURCE/foot_fea.py` (strength, a voxel finite-element check in numpy / scipy)
-  and checked against the rest of the leg with `SOURCE/part_clearance.py`.
+## Current structure
 
-The full notes, in Korean and in the order things happened, are in `README_KO.md`.
+| Item | File or setting |
+|---|---|
+| Robot description | [MODEL_I35_FOOT88/thubo_i35.xml](MODEL_I35_FOOT88/thubo_i35.xml) |
+| Geometry | [18 STL meshes](MODEL_I35_FOOT88/meshes), resolved relative to the XML |
+| Mass properties | [mass_properties.json](MODEL_I35_FOOT88/mass_properties.json), total model mass 2.839 kg |
+| Pelvis and hips | P0_I30 pelvis with I35 L1/R1 upper hip links |
+| Left and right legs | Hip yaw, roll, pitch → knee pitch → ankle pitch, roll |
+| Drive and sensing | 12 FEETECH STS3250 servos, IDs 2–13, BNO085 IMU |
+| Motion tables | [MOTION_I35_FOOT88](MOTION_I35_FOOT88), six motions at each of 125, 135, 145 and 155 mm |
+| Default foot spacing | 135 mm on a fresh installation. The GUI keeps a valid saved I35 spacing. |
 
-## Running
+Keep the XML and its meshes together. The pelvis mesh named `P0_I30.stl` is part of this assembly.
+The body name I35 selects the 88 mm soles. The previous branch revision
+[24152a6](https://github.com/DME-THUBO/THUBO_deploy/tree/24152a6831dcc294bfde2e19f8c82a6c15448d25)
+contains the retired I30 and I33 assemblies and the I35 alternative with 180 × 108 mm I40 feet.
+Both I35 variants used the filename `thubo_i35.xml`. Their mesh sets and motion tables differ.
 
-Python 3 with `numpy`, `mujoco`, `pillow`, `pyserial` (Tk comes with Python).
+## Preview the model on a PC
 
+Use a Python environment with Tk and install the following packages.
+
+```sh
+python -m pip install numpy scipy mujoco pillow pyserial
+python logikTHubo.py
 ```
-python logikTHubo.py              # the control program
-python logikTHubo.py --selftest   # checks without a robot
-python SOURCE/pi_test.py          # the Orange Pi runtime on virtual servos
+
+The window opens on the I35 MJCF. Drag to rotate and scroll to zoom. Leave the robot disconnected
+to preview motions. Choose a foot spacing and press the up arrow to play the forward table.
+The other five motions are slow forward, left and right turns, stepping in place and reverse.
+
+## Offline checks
+
+```sh
+python logikTHubo.py --selftest
+python SOURCE/pi_test.py
+python lang.py --check
 ```
+
+The first check runs all 24 table and spacing combinations and tests the virtual servo bus.
+The Pi suite uses simulated devices and local TCP connections. Results describe the simulator,
+not the physical robot. [Recorded motion checks](CHECKS/I35/width_variants.json) correspond to the
+original I35 model and tables from commit 594c801.
+
+## Orange Pi 5
+
+`logikTHubo.py` runs the PC interface. `thubo_pi.py` and `HARDWARE/` handle the 100 Hz servo loop,
+IMU feedback and 50 Hz policy inference on the Pi. The GUI sends the selected motion tables over
+the network. For standalone keyboard control the Pi loads the same I35 tables locally.
+Run `./send_to_pi.ps1 -Ip 127.0.0.1 -NoSend` in PowerShell to inspect the package without sending files.
+The Pi runtime needs NumPy and pyserial. The checked-in calibration belongs to one robot.
+Verify joint IDs, directions and offsets before using a different assembly.
 
 On the Orange Pi (`numpy`, `pyserial`): `python3 thubo_pi.py`. With "Orange Pi (network)" as the port,
 "Connect" in logikTHubo finds the Pi, updates its files when the torque is off, and starts the runtime.
@@ -63,11 +86,11 @@ and the battery is above the walking limit. The two policies in `POLICY/` are ba
 remain for the simulation on screen. A new policy starts at action scale 0.10, robot suspended or
 supported, raised by 0.05 per trial.
 
-## Not in this branch
+## Project files
 
-`.gitignore` leaves out: local settings (they hold the robot's network address), run logs, calibration
-backups, CAD / print projects / STL / videos / preview images, and caches. The one design folder kept is
-`CAD/I39_foot/` and `CAD/I40_foot/` (the feet: STEP, STL, the CadQuery scripts that build them, assembly notes in Korean). `HARDWARE/calibration.json`
-is the calibration of one robot: another robot needs its own (zero setting window).
-
-Training is in a separate repository (MJLab + RSL-RL, task `THUBO-Flat-Velocity`).
+- `POLICY/` contains exported networks. `SOURCE/export_policy.py` converts checkpoints and
+  `SOURCE/policy_eval.py` evaluates policies. Training lives in the MJLab repository.
+- `SOURCE/make_widths.py` rebuilds I35 motion tables and overwrites the requested widths.
+  It is unnecessary for GUI use.
+- `README_KO.md` records the development history. Paths in older entries refer to earlier revisions.
+- Local network settings, logs, calibration backups and print projects stay out of Git.

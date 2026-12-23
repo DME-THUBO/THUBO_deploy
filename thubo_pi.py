@@ -5,7 +5,7 @@ feedback and switches the torque off when the robot falls. Motions are started e
 (port "Orange Pi (네트워크)") or from this terminal with --keys.
 
   python3 thubo_pi.py                      wait for logikTHubo on TCP port 8765
-  python3 thubo_pi.py --keys --body I33    drive from the keyboard of this terminal (SSH is fine)
+  python3 thubo_pi.py --keys --body I35    drive from the keyboard of this terminal (SSH is fine)
   python3 thubo_pi.py --sim                dry run without robot: virtual servos and a virtual, level IMU
 
 Needs python3 (3.9+), numpy, pyserial. Written for and tried on a virtual servo bus and a virtual IMU only:
@@ -26,13 +26,14 @@ TCP_PORT = 8765
 VERSION = 1
 CODE = rc.code_hash(HERE)             # read once at start: what is running, even if the files are replaced later
 MOTIONS = ['walk_forward', 'walk_slow_first_trial', 'turn_left', 'turn_right', 'step_in_place', 'walk_backward']
-BODIES = {'I30': ('MOTION', 125), 'I33': ('MOTION_I33', None), 'I35': ('MOTION_I35_FOOT88', None), 'I40': ('MOTION_I35', None)}      # I35 = I35 hips with the feet the robot has; I40 = with the I40 feet
+BODIES = {'I35': 'MOTION_I35_FOOT88'}
 KEYS = {'\x1b[A': 'walk_forward', 'w': 'walk_slow_first_trial', '\x1b[D': 'turn_left', '\x1b[C': 'turn_right', ' ': 'step_in_place', '\x1b[B': 'walk_backward'}
 KO = dict(walk_forward='전진', walk_slow_first_trial='저속 전진', turn_left='좌회전', turn_right='우회전', step_in_place='제자리 걸음', walk_backward='후진')
 
 
 def load_local(body, width):
-    folder, base = BODIES[body]; d = HERE / folder if width == base else HERE / folder / f'w{width}'; out = {}
+    d = HERE / BODIES[body] / f'w{width}'
+    out = {}
     for name in MOTIONS:
         m = np.load(d / f'{name}.npz'); out[name] = dict(t=m['t'], qcmd=m['qcmd'], qref=m['qref'], wl=m['wl'])
     return out
@@ -298,7 +299,7 @@ def main():
     ap = argparse.ArgumentParser(description='THUBO robot-side program (Orange Pi 5)')
     ap.add_argument('--port', help='servo adapter, e.g. /dev/ttyACM0 (default: first USB serial port)'); ap.add_argument('--tcp', type=int, default=TCP_PORT); ap.add_argument('--token')
     ap.add_argument('--bus', type=int, help='I2C bus number of the BNO085 (default: search all)'); ap.add_argument('--addr', type=lambda s: int(s, 0)); ap.add_argument('--no-imu', action='store_true'); ap.add_argument('--imu-uart', help='serial port of a BNO085 wired for UART-SHTP (default /dev/ttyS0)')
-    ap.add_argument('--keys', action='store_true'); ap.add_argument('--body', default='I33', choices=list(BODIES)); ap.add_argument('--width', type=int, default=135)
+    ap.add_argument('--keys', action='store_true'); ap.add_argument('--body', default='I35', choices=list(BODIES)); ap.add_argument('--width', type=int, default=135)
     ap.add_argument('--sim', action='store_true'); a = ap.parse_args()
     imu = None; stop = threading.Event()
     if a.sim:

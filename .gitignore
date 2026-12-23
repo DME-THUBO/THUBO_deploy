@@ -17,17 +17,11 @@ HARDWARE/calibration_before*.json
 HARDWARE/imu_mount.json
 
 # Design files, print projects and media: large, and not needed to run the robot.
-# CAD/I39_foot and CAD/I40_foot (the feet; SOURCE/make_i40_feet.py reads the I40 folder) are kept.
-CAD/*
-!CAD/I39_foot/
-!CAD/I40_foot/
+CAD/
 A1_PROJECTS/
 STL/
 MP4/
 PREVIEW/
-
-# The servo's CAD shape (17 MB): build40.py checks the foot against it when it is there
-CAD/I40_foot/CAD_source/motor.brep
 
 # Motion tables of an experiment, not used by the program
 MOTION_I35_lift15_kp80/

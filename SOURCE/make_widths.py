@@ -1,8 +1,8 @@
 """Motion sets for wider foot spacing (the real robot's feet touched at 125 mm), each checked in simulation the way
 the robot is actually driven: no IMU (open loop) and with the panel's default half load compensation, too.
 
-Writes MOTION/w<mm>/<motion>.npz and CHECKS/width_variants.json.   python make_widths.py 135 145 155
-For the I33 hips set THUBO_VARIANT=I33 and THUBO_MODEL=<...>/MODEL_I33/thubo_i33.xml first: output goes to MOTION_I33/w<mm>/ and CHECKS/I33/.
+Writes MOTION_I35_FOOT88/w<mm>/<motion>.npz and CHECKS/I35/width_variants.json.
+Run python SOURCE/make_widths.py 125 135 145 155 to regenerate all four widths.
 """
 import json, os, sys
 from concurrent.futures import ProcessPoolExecutor
@@ -22,14 +22,13 @@ import thubo_walk as w
 # would need more than 80 % of the no-load speed the servo has at the 10.3 V the supply sags to.
 # THUBO_KP / THUBO_KD / THUBO_LIFT_MM override (first tables: 80, 1.5, 15).
 KP = float(os.environ.get('THUBO_KP', '60')); KD = float(os.environ.get('THUBO_KD', f'{.028 * KP:.3f}')); LIFT = float(os.environ.get('THUBO_LIFT_MM', '25')) / 1000
-# THUBO_ZMP_IN_MM: how far inside the leg's centre line the weight is carried on one foot. 22 for the 88 mm sole; 26 for the I40 feet
-# (inner edge at 28 mm), the value SOURCE/foot_study.py found best for them.
+# The centre of pressure is 22 mm inside the ankle for the 88 mm sole.
 ZMP_IN = float(os.environ.get('THUBO_ZMP_IN_MM', '22')) / 1000
 G = lambda **k: w.Gait(lift=LIFT, kp_assumed=KP, kd_assumed=KD, zmp_in=ZMP_IN, **k)
 BASE = {'walk_forward': G(n_steps=20, step=0.03 if LIFT > .02 else 0.04), 'walk_slow_first_trial': G(n_steps=12, step=0.02, t_step=0.6), 'step_in_place': G(n_steps=12, step=0.0),
         'turn_left': G(n_steps=12, step=0.0, turn=np.deg2rad(8)), 'turn_right': G(n_steps=12, step=0.0, turn=-np.deg2rad(8)), 'walk_backward': G(n_steps=12, step=-0.025)}
 def sole_boxes():
-    """Outline of each sole about its ankle point (m), from the model's sole contact boxes: the I39 / I40 feet are not the same to both sides."""
+    """Outline of each sole about its ankle point (m), from the model's sole contact boxes."""
     import mujoco as mj
     m = mj.MjModel.from_xml_path(str(w.MODEL)); out = []
     for side in ('left', 'right'):
@@ -39,9 +38,9 @@ def sole_boxes():
 
 SOLE = sole_boxes()
 OPEN = w.Feedback(ankle_d=0., hip_p=0.)
-VAR = os.environ.get('THUBO_VARIANT', 'I30')
-OUT = w.FINAL / 'MOTION' if VAR == 'I30' else w.FINAL / f'MOTION_{VAR}'
-CHK = w.FINAL / 'CHECKS' if VAR == 'I30' else w.FINAL / 'CHECKS' / VAR
+VAR = 'I35'
+OUT = w.FINAL / 'MOTION_I35_FOOT88'
+CHK = w.FINAL / 'CHECKS' / VAR
 
 
 def seg_dist(p, a, b):
@@ -65,8 +64,7 @@ def job(args):
         ref = w.plan(g, verbose=False)
     except ValueError as e:
         return dict(width_mm=mm, motion=name, error=str(e))
-    if not (VAR == 'I30' and mm == 125):
-        out = OUT / f'w{mm}'; out.mkdir(parents=True, exist_ok=True); w.save_reference(ref, out / f'{name}.npz')
+    out = OUT / f'w{mm}'; out.mkdir(parents=True, exist_ok=True); w.save_reference(ref, out / f'{name}.npz')
     half = dict(ref, qcmd=ref['qref'][:, 7:] + .5 * (ref['qcmd'] - ref['qref'][:, 7:])); row = dict(width_mm=mm, motion=name, planned_foot_gap_mm=round(foot_gap(ref['foot']), 1),
         hip_roll_deg=[round(float(np.rad2deg(ref['qref'][:, 7 + w.HR].min())), 1), round(float(np.rad2deg(ref['qref'][:, 7 + w.HR].max())), 1)], command_in_range=ref['report']['command_in_range'],
         joint_min_deg=[round(x, 1) for x in ref['report']['joint_min_deg'][:6]], joint_max_deg=[round(x, 1) for x in ref['report']['joint_max_deg'][:6]],
@@ -80,9 +78,11 @@ def job(args):
 
 
 if __name__ == '__main__':
+    if w.MODEL.resolve() != (w.FINAL / 'MODEL_I35_FOOT88' / 'thubo_i35.xml').resolve():
+        raise ValueError('Refusing to overwrite I35 motion tables with an external model')
     widths = [int(a) for a in sys.argv[1:]] or [135, 145, 155]
     with ProcessPoolExecutor(int(os.environ.get('THUBO_WORKERS', '10'))) as ex:      # 18 at once ran out of memory once
-        rows = list(ex.map(job, [(mm, n) for mm in ([125] if VAR == 'I30' else []) + widths for n in BASE]))
+        rows = list(ex.map(job, [(mm, n) for mm in widths for n in BASE]))
     CHK.mkdir(parents=True, exist_ok=True)
     (CHK / 'width_variants.json').write_text(json.dumps(dict(variant=VAR, model=str(w.MODEL.name), servo_kp_Nm_per_rad=KP, servo_kd_Nms_per_rad=KD, swing_lift_mm=LIFT * 1000, zmp_in_mm=ZMP_IN * 1000,
         note='Simulation only. imu = with IMU feedback (not on the robot yet), open = no feedback (how the robot runs), open_half_comp = open loop with load compensation 0.5 (panel default). cap = sustained torque limit N m.',
