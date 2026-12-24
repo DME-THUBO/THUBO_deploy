@@ -1,0 +1,93 @@
+{
+  "calibrated": false,
+  "note": "I35 mapping template. Measure and confirm the 12 mechanical zeros on this robot.",
+  "limits_deg": {
+    "hip_yaw": [
+      -15,
+      15
+    ],
+    "hip_roll": [
+      -30,
+      30
+    ],
+    "hip_pitch": [
+      -60,
+      45
+    ],
+    "knee_pitch": [
+      0,
+      100
+    ],
+    "ankle_pitch": [
+      -60,
+      60
+    ],
+    "ankle_roll": [
+      -30,
+      30
+    ]
+  },
+  "joints": {
+    "left_hip_yaw": {
+      "id": 8,
+      "direction": 1,
+      "zero_count": 2048
+    },
+    "left_hip_roll": {
+      "id": 9,
+      "direction": 1,
+      "zero_count": 2048
+    },
+    "left_hip_pitch": {
+      "id": 10,
+      "direction": -1,
+      "zero_count": 2048
+    },
+    "left_knee_pitch": {
+      "id": 11,
+      "direction": -1,
+      "zero_count": 2048
+    },
+    "left_ankle_pitch": {
+      "id": 12,
+      "direction": -1,
+      "zero_count": 2048
+    },
+    "left_ankle_roll": {
+      "id": 13,
+      "direction": 1,
+      "zero_count": 2048
+    },
+    "right_hip_yaw": {
+      "id": 2,
+      "direction": 1,
+      "zero_count": 2048
+    },
+    "right_hip_roll": {
+      "id": 3,
+      "direction": 1,
+      "zero_count": 2048
+    },
+    "right_hip_pitch": {
+      "id": 4,
+      "direction": 1,
+      "zero_count": 2048
+    },
+    "right_knee_pitch": {
+      "id": 5,
+      "direction": 1,
+      "zero_count": 2048
+    },
+    "right_ankle_pitch": {
+      "id": 6,
+      "direction": 1,
+      "zero_count": 2048
+    },
+    "right_ankle_roll": {
+      "id": 7,
+      "direction": 1,
+      "zero_count": 2048
+    }
+  },
+  "variant": "I35"
+}

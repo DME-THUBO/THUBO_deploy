@@ -1,0 +1,6 @@
+-r requirements.txt
+mujoco
+Pillow
+torch
+mjlab==1.6.1
+numba

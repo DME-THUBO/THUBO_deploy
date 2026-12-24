@@ -1,0 +1,10 @@
+__pycache__/
+.venv/
+LOGS/
+POLICY/*.npz
+MUJOCO_LOG.TXT
+*.pt
+!/POLICY/with_imu/model_2000.pt
+!/POLICY/without_imu/model_2000.pt
+calibration.json
+imu_mount.json
