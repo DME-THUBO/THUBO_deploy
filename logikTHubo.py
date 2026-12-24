@@ -21,8 +21,9 @@ from operator_policy import (
     HZW_WOIMU_EXPERIMENT, checkpoint_experiment, default_checkpoint, default_no_imu_checkpoint, inspect_actor,
 )
 from operator_service import PORT, PROTOCOL
-from robot_core import NAMES
+from robot_core import NAMES, POL_TMAX
 from robot_view import RobotView
+from joint_panel import JointPanel
 
 
 class Link:
@@ -182,7 +183,13 @@ class App:
         side.rowconfigure(5, weight=1)
         side.columnconfigure(0, weight=1)
         wrapping_labels = []
-        ttk.Label(side, text='THUBO I35', style='Title.TLabel').grid(row=0, sticky='w')
+        title = ttk.Frame(side)
+        title.grid(row=0, sticky='ew')
+        self.zeros = JointPanel(page, self)
+        self.zero_button = ttk.Button(title, text='Joint Calibration', style='Small.TButton',
+                                      command=self.zeros.show)
+        self.zero_button.pack(side='right')
+        ttk.Label(title, text='THUBO I35', style='Title.TLabel').pack(side='left')
 
         card = ttk.Frame(side, padding=12, style='Card.TFrame')
         card.grid(row=1, sticky='ew', pady=(6, 8))
@@ -209,10 +216,28 @@ class App:
                                      exportselection=False, width=27, font=self.fonts['body'])
         self.dropdown.grid(row=1, sticky='ew')
         self.dropdown.bind('<<ComboboxSelected>>', lambda event: self.select_policy())
+        self.vx = tk.StringVar(value='0.10')
+        self.duration = tk.StringVar(value='1.20')
+        self.support = tk.StringVar(value='Suspended')
+        self.hzw_controls = ttk.Frame(policy, style='Card.TFrame')
+        self.hzw_controls.grid(row=2,sticky='ew',pady=(6,0))
+        self.mode_box = ttk.Combobox(self.hzw_controls,values=('Suspended','Ground'),
+                                     state='readonly',textvariable=self.support,width=12)
+        self.hzw_controls.columnconfigure(1,weight=1)
+        self.mode_box.grid(row=0,column=0,columnspan=2,sticky='ew')
+        self.mode_box.bind('<<ComboboxSelected>>',lambda event:self.refresh_controls())
+        self.speed_box = ttk.Spinbox(self.hzw_controls,from_=.10,to=.30,increment=.01,
+                                     format='%.2f',textvariable=self.vx,width=7)
+        self.duration_box = ttk.Spinbox(self.hzw_controls,from_=.02,to=POL_TMAX,increment=.02,
+                                        format='%.2f',textvariable=self.duration,width=7)
+        for row,(label,widget) in enumerate((('Speed (m/s)',self.speed_box),
+                                             ('Walk time (s)',self.duration_box)),1):
+            ttk.Label(self.hzw_controls,text=label,style='Muted.TLabel').grid(row=row,column=0,sticky='w')
+            widget.grid(row=row,column=1,sticky='ew',padx=(8,0),pady=(4,0))
         self.walk_button = ttk.Button(policy, text='RL Walk', command=self.walk, style='Primary.TButton')
-        self.walk_button.grid(row=2, sticky='ew', pady=(6, 0))
+        self.walk_button.grid(row=3, sticky='ew', pady=(6, 0))
         policy_label = ttk.Label(policy, textvariable=self.policy_status, style='Muted.TLabel', wraplength=240)
-        policy_label.grid(row=3, sticky='w', pady=(6, 0))
+        policy_label.grid(row=4, sticky='w', pady=(6, 0))
         wrapping_labels.append(policy_label)
         ttk.Checkbutton(side, text='Connection and Calibration', variable=self.show_setup,
                         command=self.toggle_setup).grid(row=4, sticky='w', pady=6)
@@ -289,13 +314,12 @@ class App:
                    style='Small.TButton').pack(anchor='w')
 
         joints_tab, _ = self.setup_tab('Joints')
-        self.build_joint_fields(joints_tab)
+        self.build_joint_fields(ttk.Frame(joints_tab))
         actions = ttk.Frame(joints_tab, style='Card.TFrame')
         actions.pack(fill='x', pady=(6, 0))
         self.setup_buttons = []
         for index, (label, callback) in enumerate((
-            ('Read Joints', self.read_joints), ('Capture Zeros', self.capture_zero),
-            ('Save', self.save_calibration), ('Restore', self.restore_calibration),
+            ('관절 영점 화면', self.zeros.show), ('Restore', self.restore_calibration),
         )):
             button = ttk.Button(actions, text=label, command=callback, style='Small.TButton')
             row, col = divmod(index, 2)
@@ -304,6 +328,10 @@ class App:
 
         imu, imu_text = self.setup_tab('IMU')
         imu_text(textvariable=self.imu_readings)
+        self.imu_zero_button = ttk.Button(
+            imu, text='Zero IMU Level', command=self.zero_imu_level, style='Small.TButton')
+        self.imu_zero_button.pack(anchor='w', pady=(0, 4))
+        self.setup_buttons.append(self.imu_zero_button)
         for label, operation, notice in (
             ('Record IMU Upright', 'imu_level', 'Upright pose recorded. Tilt the robot forward and record the second pose.'),
             ('Record IMU Forward Tilt', 'imu_forward', 'IMU mount calibration saved.'),
@@ -370,6 +398,7 @@ class App:
         for key, record in calibration['joints'].items():
             for value, field in zip(self.fields[key], ('id', 'direction', 'zero_count')):
                 value.set(record[field])
+        self.zeros.telemetry()
 
     def read_joints(self, capture=False):
         try:
@@ -391,6 +420,10 @@ class App:
         self.submit('joints', apply, ids=ids)
 
     def capture_zero(self):
+        if (self.status or {}).get('zero_calibration'):
+            self.zeros.show()
+            self.zeros.request('capture')
+            return
         if messagebox.askokcancel('Capture Zeros', 'Confirm the robot is supported and all 12 joints are at mechanical zero.', parent=self.root):
             self.read_joints(capture=True)
 
@@ -459,7 +492,9 @@ class App:
             if path is not None:
                 mode = 'Without IMU' if checkpoint_experiment(path) == HZW_WOIMU_EXPERIMENT else 'With IMU'
                 self.options.setdefault(f'{mode} · {path.name} · Local', path)
-        self.options.update({f'With IMU · {entry["name"]}': entry for entry in policies})
+        for entry in policies:
+            mode = 'Without IMU' if entry.get('hzw_variant')=='without_imu' else 'With IMU'
+            self.options.setdefault(f'{mode} · {entry["name"]}', entry)
         self.dropdown.configure(values=list(self.options))
         if select_local or selected not in self.options:
             selected = next(iter(self.options), 'No local policy')
@@ -470,6 +505,7 @@ class App:
 
     def refresh_controls(self):
         status = self.status or {}
+        self.zeros.refresh()
         selected = self.options.get(self.selection.get())
         if self.preview_process is not None:
             message = 'Local HZW preview is running.'
@@ -485,24 +521,50 @@ class App:
             message = selected['error']
         elif status.get('state') == 'walking':
             message = 'A walk is in progress.'
+        elif status.get('state') == 'fault':
+            message = status.get('detail') or 'Controller fault. Check the Orange Pi status.'
         elif status.get('walk_ready'):
             message = f'{selected["name"]} ready.'
+        elif status.get('state') == 'positioning':
+            message = 'Moving to the saved standing pose.'
+        elif status.get('state') == 'released':
+            message = status.get('start_problem') or 'Torque released.'
         else:
-            message = status.get('walk_problem', '') or 'RL Walk requires mechanical zero, IMU, and sufficient battery voltage.'
+            message = status.get('walk_problem') or status.get('detail') or 'Waiting for controller status.'
+        variant = selected.get('hzw_variant') if isinstance(selected,dict) else None
+        unsupported = variant=='with_imu' and self.support.get()!='Ground'
+        if variant:
+            self.hzw_controls.grid()
+            if unsupported:
+                message = 'With IMU requires ground contact. Select Without IMU for suspension.'
+            elif status.get('calibrated') is False and status.get('state') != 'fault':
+                message = 'Joint Calibration · save the 12 joint zeros.'
+        else:
+            self.hzw_controls.grid_remove()
         self.policy_status.set(message)
         self.on_button.state(['!disabled'] if status.get('servo') and status.get('torque') is False
-                             and status.get('calibrated') and not self.working else ['disabled'])
+                             and status.get('calibrated') and not status.get('start_problem')
+                             and not self.working and self.zeros.draft is None else ['disabled'])
         self.off_button.state(['!disabled'] if status.get('servo') else ['disabled'])
         deployable = isinstance(selected, dict) and not selected['error']
         local_preview = status.get('simulation') and self.local_preview_ready(selected)
-        can_walk = (deployable or local_preview) and status.get('servo') and status.get('walk_ready') and not self.working
+        can_walk = (deployable or local_preview) and not unsupported and status.get('servo') and status.get('walk_ready') and not self.working
         self.walk_button.configure(text='RL Walk Preview' if status.get('simulation') else 'RL Walk')
         self.walk_button.state(['!disabled'] if can_walk and self.preview_process is None else ['disabled'])
         self.dropdown.state(['disabled'] if self.preview_process is not None else ['!disabled'])
         editable = status.get('servo') and status.get('state') in ('released', 'unknown', 'fault') and not self.working
         for index, button in enumerate(getattr(self, 'setup_buttons', [])):
-            enabled = editable and (index < 4 or status.get('torque') is False)
+            enabled = editable and status.get('torque') is False
             button.state(['!disabled'] if enabled else ['disabled'])
+        imu = status.get('imu') or {}
+        ready = status.get('state') == 'released' and status.get('torque') is False and imu.get('ok')
+        self.imu_zero_button.state(['!disabled'] if ready and not self.working else ['disabled'])
+
+    def zero_imu_level(self):
+        if messagebox.askokcancel('Zero IMU Level',
+                'Is the pelvis physically level and held still? This saves the current level without moving the robot.',
+                parent=self.root, default='cancel'):
+            self.command('imu_zero_level', 'IMU level saved.')
 
     def local_preview_ready(self, selected):
         return isinstance(selected, Path) and selected == self.inspected_checkpoint and self.local_policy_inputs == 49
@@ -526,6 +588,8 @@ class App:
         if value['servo']:
             bus = 'Ready' if value.get('servo_ready', value['torque'] is not None) else 'Unverified'
         self.servo_status.set(f'Servo bus · {bus}')
+        if 'servos' in value:
+            self.servo_status.set(f"Servo bus · {len(value['servos'])}/12 responding")
         torque = {True: 'On', False: 'Off', None: 'Unknown'}[value['torque']]
         self.torque_status.set(f'Torque · {torque}')
         state = self.STATES.get(value['state'], value['state'])
@@ -547,8 +611,9 @@ class App:
             self.notice.set(walking['text'])
         if first:
             self.submit('policies', self.update_policies)
-            if self.show_setup.get():
+            if self.show_setup.get() or self.zeros.active:
                 self.submit('calibration', self.populate_calibration)
+        self.zeros.telemetry()
         self.refresh_controls()
 
     def update_imu_status(self, sample, problem):
@@ -628,6 +693,8 @@ class App:
     def poll_error(self, exc):
         self.polling = False
         self.status = None
+        self.calibration = {}
+        self.zeros.reset('Connection lost. Capture again after reconnecting.')
         self.stop_preview()
         self.robot_view.set_pose()
         label = 'Local Simulation Offline' if self.last_simulation else 'Orange Pi Offline'
@@ -685,11 +752,42 @@ class App:
         if messagebox.askokcancel('Torque On', 'The joints will move slowly to mechanical zero. Confirm the robot is supported.', parent=self.root):
             self.command('torque_on', 'Moving to mechanical zero.')
 
+    def hzw_parameters(self,entry):
+        from hzw_stream import validate_speed, duration_steps
+        try:
+            speed = float(self.vx.get())
+            seconds = float(self.duration.get())
+        except ValueError:
+            raise ValueError('Enter numbers for speed and walk time.') from None
+        validate_speed(speed)
+        duration_steps(seconds)
+        if not self.status.get('adjustable_hzw') and seconds != 1.2:
+            raise ValueError('This Pi service supports only 1.2 s.')
+        return dict(name=entry['name'],forward=speed,seconds=seconds,support=self.support.get().lower())
+
     def walk(self):
         entry = self.options.get(self.selection.get())
         if self.walk_button.instate(['disabled']):
             return
         if isinstance(entry, dict) and not entry['error']:
+            if entry.get('hzw_variant'):
+                try:
+                    fields = self.hzw_parameters(entry)
+                except ValueError as exc:
+                    self.notice.set(str(exc))
+                    return
+                support = fields['support']
+                if entry['hzw_variant']=='with_imu' and support!='ground':
+                    return
+                detail = ('Both feet clear and the suspension secured' if support=='suspended'
+                          else 'Both feet in contact on level ground for the start')
+                if not messagebox.askokcancel('Confirm physical motion',
+                        f'{detail}? Confirm a clear area and a person at the power cutoff.\n'
+                        f'{entry["name"]} · {fields["forward"]:g} m/s · {fields["seconds"]:g} s plus transitions.',
+                        parent=self.root,default='cancel'):
+                    return
+                self.command('walk','HZW velocity trial requested.',**fields)
+                return
             self.command('walk', 'RL Walk started.', name=entry['name'])
         elif self.status and self.status['simulation'] and self.local_preview_ready(entry):
             self.start_preview(entry)
@@ -747,13 +845,140 @@ class App:
         self.root.destroy()
 
 
+class WalkingConsole(App):
+    """Start with the installed suspended-test profile and wait for the operator."""
+    pending_walk = None
+
+    def refresh_controls(self):
+        status = self.status or {}
+        ground = self.support.get() == 'Ground' and status.get('allow_ground')
+        if ground:
+            self.status = {**status, 'start_problem':status.get('ground_start_problem'),
+                           'walk_ready':status.get('ground_walk_ready'),
+                           'walk_problem':status.get('ground_walk_problem')}
+        try:
+            super().refresh_controls()
+        finally:
+            if ground:
+                status_for_mode = self.status
+                self.status = status
+                status = status_for_mode
+        if not status.get('suspended_test'):
+            return
+        entry = self.options.get(self.selection.get())
+        busy = self.pending_walk is not None or self.working or status.get('state') in ('walking','positioning')
+        for widget in (self.dropdown, self.mode_box, self.speed_box, self.duration_box):
+            widget.state(['disabled'] if busy else ['!disabled'])
+        if self.pending_walk:
+            self.walk_button.configure(text='Positioning · Torque Off cancels')
+            self.walk_button.state(['disabled'])
+            return
+        if not isinstance(entry,dict) or entry.get('error') or status.get('simulation'):
+            return
+        self.walk_button.configure(text='Start Ground walking' if ground else 'Start suspended test')
+        reason = ''
+        if status.get('state') == 'fault':
+            reason = status.get('detail') or 'Controller fault.'
+        elif not ground and (entry.get('hzw_variant') != 'without_imu' or self.support.get() != 'Suspended'):
+            reason = 'Suspended requires Without IMU. Select Ground for With IMU.' if status.get('allow_ground') else 'Pi in suspended mode · select Suspended and Without IMU.'
+        elif self.zeros.draft is not None:
+            reason = 'Joint Calibration · save the draft or discard it to use the saved zeros.'
+        elif status.get('state') == 'released':
+            if self.on_button.instate(['disabled']):
+                reason = status.get('start_problem') or self.policy_status.get() or 'Waiting for controller status.'
+        elif not status.get('walk_ready'):
+            reason = status.get('walk_problem') or self.policy_status.get()
+        ready = not busy and not reason and self.preview_process is None
+        self.walk_button.state(['!disabled'] if ready else ['disabled'])
+        if reason:
+            self.policy_status.set(reason)
+        elif ready:
+            self.policy_status.set(f'0.10–0.30 m/s · 0.02–{POL_TMAX:g} s plus transitions. Ends holding zero.')
+
+    def walk(self):
+        if self.pending_walk or self.walk_button.instate(['disabled']):
+            return
+        if not (self.status or {}).get('suspended_test') or self.status.get('simulation'):
+            return super().walk()
+        try:
+            fields = self.hzw_parameters(self.options[self.selection.get()])
+        except ValueError as exc:
+            self.notice.set(str(exc))
+            return
+        if self.status['state'] == 'released':
+            self.pending_walk = fields
+            self.command('torque_on','Moving to zero')
+        elif self.status.get('ground_walk_ready' if fields['support']=='ground' else 'walk_ready'):
+            self.command('walk','Walking requested',**fields)
+
+    def command(self,op,*args,**kwargs):
+        if op=='torque_off':
+            self.pending_walk = None
+        elif op=='torque_on' and (self.status or {}).get('allow_ground') and self.support.get()=='Ground':
+            kwargs['support'] = 'ground'
+        super().command(op,*args,**kwargs)
+
+    def submit(self,op,callback,error_callback=None,**fields):
+        if self.pending_walk and op=='torque_on':
+            def failed(exc):
+                self.pending_walk = None
+                error_callback(exc)
+            return super().submit(op,callback,failed,**fields)
+        return super().submit(op,callback,error_callback,**fields)
+
+    def change_endpoint(self):
+        if not self.pending_walk:
+            super().change_endpoint()
+
+    def poll_error(self,exc):
+        self.pending_walk = None
+        super().poll_error(exc)
+
+    def apply_status(self,value):
+        super().apply_status(value)
+        if not self.pending_walk or self.working:
+            return
+        if value.get('state')=='positioning':
+            return
+        fields, self.pending_walk = self.pending_walk, None
+        ground = fields['support']=='ground'
+        ready = value.get('ground_walk_ready' if ground else 'walk_ready')
+        allowed = value.get('allow_ground') if ground else value.get('suspended_test')
+        if ready and allowed and value.get('torque') is True:
+            self.command('walk','Walking requested',**fields)
+        else:
+            self.refresh_controls()
+            self.notice.set(value.get('detail') or value.get('walk_problem') or 'Positioning cancelled.')
+
+    def inspect(self,path):
+        self.inspected_checkpoint=path
+        self.local_policy_inputs=None
+        self.inspection='Select a Pi policy'
+        self.refresh_controls()
+
+    def update_policies(self, policies, select_local=False):
+        if not policies and not select_local:
+            self.initial_selection=False
+        super().update_policies(policies,select_local)
+        if policies and not select_local and not getattr(self,'initial_selection',False):
+            for name,item in self.options.items():
+                if (isinstance(item,dict) and item.get('hzw_variant')=='without_imu'
+                        and not item.get('error')):
+                    self.initial_selection=True
+                    self.selection.set(name)
+                    self.select_policy()
+                    break
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--endpoint', default=f'127.0.0.1:{PORT}')
     parser.add_argument('--checkpoint', type=Path)
+    parser.add_argument('--control', action='store_true', help='Use the physical I35 walking console')
     args = parser.parse_args()
     root = tk.Tk()
-    App(root, args.endpoint, args.checkpoint or default_checkpoint())
+    console = WalkingConsole if args.control else App
+    console(root, args.endpoint, args.checkpoint or default_checkpoint())
     root.mainloop()
     return 0
 

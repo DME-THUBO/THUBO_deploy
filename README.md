@@ -26,7 +26,7 @@ Recorded from the Tk GUI on a virtual display using the local MuJoCo simulator. 
 | **With IMU** | `POLICY/with_imu/model_2000.pt` | Uses simulated pelvis gyro, gravity, and line feedback |
 | **Without IMU** | `POLICY/without_imu/model_2000.pt` | Uses the training placeholders for those observations and disables controller base feedback |
 
-Both models are 49-input, 12-output HZW actors from run `2026-12-24_12-27-32_thubo_hotload_20261224_122728`. The bundled `.pt` files run in local preview. Orange Pi walking uses a compatible installed 47-input `.npz` and the existing IMU readiness checks.
+Both models are 49-input, 12-output HZW actors from run `2026-12-24_12-27-32_thubo_hotload_20261224_122728`. The bundled `.pt` files run in local preview. The Orange Pi service recognizes the two [HZW velocity exports](docs/hzw49.md) and retains the existing 47-input controller. All hardware modes require live IMU checks. The separate read-only monitoring session cannot drive the robot.
 
 ## Run the local GUI
 
@@ -82,10 +82,10 @@ The fixed address replaces the old subnet-wide discovery sweep. Check that `ip r
 
 Calibration files live under `~/.config/thubo_deploy_phh/` on the Pi. The initial I35 mapping is an uncalibrated template.
 
-1. With torque released and the robot supported, verify the 12 servo IDs and directions. Place each joint at mechanical zero, click **Capture Zeros**, verify the readings, and click **Save Calibration**. **Restore Calibration** reloads the previous saved zeros.
+1. Open **Joint Calibration**. With torque released and the robot supported, check the 12 servo IDs, directions and mechanical zero marks. **Capture Zeros** creates a temporary draft. **Verify Zeros** independently samples all 12 joints and compares them to the draft, or to the saved zeros when there is no draft. Each step uses three fresh readings and a six-count tolerance (about 0.53°). This checks repeatability only. **Save to Pi** confirms alignment, checks the readings again and backs up any previous file. **Discard** cancels the draft. Disconnecting also clears it. The motor read-only monitor supports these steps and keeps movement disabled.
 2. With torque released, hold the robot upright, then click **Record IMU Upright**. Tilt the robot forward and click **Record IMU Forward Tilt**.
 3. **Torque On** ramps from measured positions to mechanical zero and verifies all 12 joints. **Torque Off** interrupts motion, commands release, and checks that the 12 servos report torque off.
-4. Install a deployment `.npz` in `POLICY/` on the Pi, click **Refresh Policies**, and select it. The existing I35 runtime expects 47 observations and 12 outputs. Each RL Walk returns to mechanical zero. A controller disconnect requests an orderly end to the walk with torque held at zero.
+4. The regular console lists installed deployment files under **Refresh Policies**. The 49-input controller has separate support and speed settings. It requires explicit confirmation, returns to mechanical zero on normal completion and requests torque release on a stream fault. See the [HZW hardware limitations](docs/hzw49.md) before considering a trial.
 
 ## Verification
 
@@ -96,3 +96,26 @@ Run the GUI smoke test from a graphical session. It exercises both bundled check
 ```
 
 `checks/check_hzw_actor.py` compares a checkpoint from the original fixed-speed HZW task and its optional export against the training observation and controller. Pass `--checkpoint` for that task and `--policy-npz` for its matching export. The bundled velocity variants use their own training tasks.
+
+
+## Physical I35 console
+
+Generate the two deployment policies from the bundled checkpoints and place
+the resulting NPZ files in the Orange Pi checkout's POLICY directory.
+
+```shell
+python checks/export_hzw49.py
+python thubo_pi.py --port /dev/serial/by-id/<servo-adapter> --suspended-test --allow-ground
+```
+
+The Pi service binds to loopback. With the SSH tunnel to the Pi already open,
+launch the hardware console on the operator computer.
+
+```shell
+python logikTHubo.py --control --endpoint 127.0.0.1:8766
+```
+
+Select Ground for either HZW49 policy, or Suspended with Without IMU.
+Torque On is available. The physical walking issue recorded in this branch
+remains open. Starting the NPZ policy can return to Torque Off after about
+three seconds without walking.

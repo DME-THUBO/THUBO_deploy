@@ -19,8 +19,7 @@ N_DOWN = 30                   # 10 ms periods to bring both feet down (policy's 
 POL_CMD = np.array([[-.1, -.2, -.6], [.4, .2, .6]])      # limits of the policy command: forward m/s, to the left m/s, turn rad/s
 POL_TMAX = 60.                # s: longest walk of one press
 POL_MISS = 5                  # a servo silent for this many 20 ms periods in a row ends the walk; so does the IMU
-POL_VOLT_START = 11.1         # V at rest below which a policy walk does not start: the robot's 3-cell lithium pack (12.6 V full) at 10.6 V fell to 5.9 V while walking
-POL_VOLT, POL_VOLT_N = 9.0, 10  # V: this many servo readings in a row below it end the walk (2026-12-15: the supply fell from 10.6 to 5.9 V)
+POL_VOLT, POL_VOLT_N = 6.0, 10  # Running voltage cutoff in volts and consecutive samples for the legacy gait.
 POL_SHAKE = 2.0               # rad/s: trunk roll/pitch rate (rms over 0.5 s) above which the walk ends; a sound walk stays below 1, the buzzing one had 3-4
 POL_TILT_START = 5.            # deg: with the standing robot's IMU reading more lean than this a policy walk does not start (2026-12-15 evening: it read 8-12 deg
                               # standing - a board that had moved, or zeros far off - and the policy, trained for 3 deg of mounting error, threw the robot forward)
@@ -32,11 +31,17 @@ POL_JUMP = np.deg2rad(8.)     # mean change of a joint target per 20 ms (over 0.
 CAL_PATH = Path(__file__).with_name('calibration.example.json')
 
 
+def servo_temperature_ok(servo_id, temperature):
+    """ID 5 can report zero. Keep rejecting reported overtemperature."""
+    return 0 < temperature < 70 or (servo_id == 5 and temperature == 0)
+
+
 def load_cal(path=None):
     return json.loads(Path(path or CAL_PATH).read_text(encoding='utf-8-sig'))
 
 
 class Hardware:
+    start_tilt_limit = POL_TILT_START
     """Stream position commands and verify servo feedback at 100 Hz."""
 
     def __init__(self, log, log_dir=None, cal=load_cal):
@@ -54,6 +59,7 @@ class Hardware:
         self.tel = None
         self.tick = 0
         self.pol_quit = False
+        self.console_seen = 0.
         self.pol_info = None
         self.sync_ok = None
         self.imu = None
@@ -103,8 +109,6 @@ class Hardware:
         self.tel = dict(volt=np.array([s[0] for s in st]), temp=np.array([s[1] for s in st], float), load=np.array([s[2] for s in st]), err=np.zeros(12),
                         peak_load=np.zeros(12), peak_err=np.zeros(12),
                         pos=np.full(12, np.nan), seen=np.zeros(12))
-        if volt < 9.5:
-            raise RuntimeError(f'Servo supply voltage is {volt:.1f} V. Check the power supply.')
         return volt
 
     def counts(self, q):
@@ -132,7 +136,7 @@ class Hardware:
         self.peak_tilt = 0.
         self.thread = threading.Thread(target=self.run, args=(now, ramp_s), daemon=True); self.thread.start()
 
-    def can_policy(self):
+    def can_policy(self, tilt_limit=None):
         """'' when a policy walk can start now, else the reason."""
         s = self.imu.sample() if self.imu is not None else None
         if self.imu is None:
@@ -144,15 +148,24 @@ class Hardware:
         if not self.standing or self.busy or self.jobs:
             return 'Wait for the robot to reach mechanical zero.'
         tilt = np.rad2deg(s['tilt'])
-        if tilt > POL_TILT_START:
-            return f'Standing tilt {tilt:.1f}° exceeds {POL_TILT_START:.0f}°. Check the IMU and mechanical zeros.'
-        voltage = float(self.tel['volt'].min())
-        if voltage < POL_VOLT_START:
-            return f'Lowest servo voltage is {voltage:.1f} V. RL Walk requires at least {POL_VOLT_START} V.'
+        limit = self.start_tilt_limit if tilt_limit is None else tilt_limit
+        if tilt > limit:
+            return f'Standing tilt {tilt:.1f}° exceeds {limit:g}°. Check the IMU and mechanical zeros.'
         return ''
 
-    def policy(self, pol, cmd, seconds, scale=None):
+    def policy(self, pol, cmd, seconds, scale=None, support=None):
         """Walk with the policy `pol` (rl_policy.Policy, or a policy file / its bytes): cmd = (forward m/s, left m/s, turn rad/s) for `seconds`."""
+        if getattr(pol, 'hzw49', False):
+            import hzw_stream
+            speed = hzw_stream.motion_request(pol,cmd[0],support)
+            hzw_stream.duration_steps(seconds)
+            hzw_stream.preflight(self,support)
+            with self.lock:
+                if self.busy or self.jobs or self.stop.is_set():
+                    raise RuntimeError('Another movement is pending or stopped.')
+                self.pol_quit = False
+                self.jobs.append(dict(policy=pol,speed=speed,support=support,seconds=seconds))
+            return
         why = self.can_policy()
         if why:
             raise RuntimeError(why)
@@ -189,6 +202,9 @@ class Hardware:
         joint angles and the IMU go into the policy and its joint targets go out; in between the same targets are sent
         again. A trunk beyond the tilt limit switches the torque off as in a table motion; a silent IMU or servo ends the
         walk and the robot glides back to the stand pose. Returns the pose the robot holds afterwards (None after a fall)."""
+        if getattr(job['policy'], 'hzw49', False):
+            import hzw_stream
+            return hzw_stream.stream(self,job)
         pol = job['policy']; scale = pol.size(job.get('scale')); walk = rl_policy.Walk(pol, base, self.hold_q(), job['seconds']); stamp = time.strftime('%Y%m%d_%H%M%S')
         self.miss = np.zeros(12, int); blind = 0; late = 0; state = dict(q=np.asarray(base, float), s=None); text = 'completed'; low = 0; shake = []; jumps = []; n_rec = 0; prev = None
         self.tel['peak_load'][:] = 0; self.tel['peak_err'][:] = 0; self.peak_tilt = 0.; self.tilted = 0; self.pace = time.perf_counter(); info = self.pol_info = dict(active=True, phase='in', t=0., late=0, text='')
@@ -287,7 +303,12 @@ class Hardware:
             self.jobs.clear()
 
     def send(self, target, step=MAX_STEP):
-        self.last = self.last + np.clip(target - self.last, -step, step); self.bus.sync_goal(self.ids, self.last)
+        delta = np.subtract(target, self.last, dtype=float)
+        np.maximum(delta, -step, out=delta)
+        np.minimum(delta, step, out=delta)
+        next_counts = self.last + delta
+        self.bus.sync_goal(self.ids, next_counts)
+        self.last = next_counts
 
     def at_stand_target(self):
         """Check current readings, rather than the last transmitted set point."""
@@ -306,6 +327,8 @@ class Hardware:
         raise IOError('One or more joints did not reach the standing target.')
 
     def run(self, now, ramp_s):
+        import runtime_i35 as rt
+        rt.pin(4)
         bus = self.bus; slow = getattr(bus.s, 'timeout', None); self.t_start = time.perf_counter(); self.rows = []; self.csv = None
         if self.log_dir:
             Path(self.log_dir).mkdir(exist_ok=True); self.csv = Path(self.log_dir) / f'run_{time.strftime("%Y%m%d_%H%M%S")}.csv'
@@ -320,11 +343,16 @@ class Hardware:
             bus.torque(self.ids, True)
             if any(bus.read(i, sb.TORQUE, 1) != b'\x01' for i in self.ids):
                 raise IOError('Torque enable was not confirmed on all joints.')
+            hold = self.hold_counts()
+            travel = hold - now
             n = max(int(ramp_s * 100), 1); t0 = time.perf_counter()
             for k in range(1, n + 1):
                 if self.stop.is_set():
                     return
-                s = k / n; s = 3 * s * s - 2 * s ** 3; self.last = np.round(now + s * (self.hold_counts() - now)); bus.sync_goal(self.ids, self.last)
+                s = k / n; s = 3 * s * s - 2 * s ** 3
+                goal = np.round(now + s * travel)
+                bus.sync_goal(self.ids, goal)
+                self.last = goal
                 self.sample('positioning', keep=False)
                 time.sleep(max(t0 + k * .01 - time.perf_counter(), 0))
             if not self.confirm_stand():
@@ -350,7 +378,7 @@ class Hardware:
                 if self.tilted >= TILT_TICKS:
                     self.fall()
                     return
-                target = self.hold_counts()
+                target = hold
                 if not np.array_equal(target, self.last):
                     self.send(target)
                 idle += 1

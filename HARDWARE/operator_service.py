@@ -1,6 +1,7 @@
 """Single-client control service. The serial bus belongs to the Pi."""
 
 import argparse
+from copy import deepcopy
 import json
 import os
 import socketserver
@@ -14,6 +15,7 @@ from zipfile import BadZipFile
 import numpy as np
 
 import bno085
+import joint_zeros
 import operator_policy
 import robot_core as rc
 import servo_bus as sb
@@ -34,6 +36,7 @@ def save_config(path, data):
             file.write('\n')
             file.flush()
             os.fsync(file.fileno())
+            file.close()  # Windows cannot replace an open temporary file.
             if path.exists():
                 backup = path.with_suffix('.previous.json')
                 write_backup(path, backup)
@@ -50,12 +53,15 @@ def write_backup(path, backup):
             file.write(previous)
             file.flush()
             os.fsync(file.fileno())
+            file.close()
             os.replace(temp, backup)
         finally:
             temp.unlink(missing_ok=True)
 
 
 class Operator:
+    suspended_test = False
+    allow_ground = False
     def __init__(self, port, calibration, mount, policies, simulation=False):
         self.port = port
         self.calibration_path = calibration
@@ -68,6 +74,7 @@ class Operator:
         self.torque = None
         self.release_note = ''
         self.policy_cache = {}
+        self.zero_session = joint_zeros.ZeroCalibration()
         self.calibration_problem = ''
         try:
             self.loaded_calibration = rc.load_cal(calibration) if calibration.exists() else self.initial_calibration()
@@ -122,6 +129,7 @@ class Operator:
             raise
 
     def release(self):
+        self.zero_session.clear()
         hw = self.hw
         self.torque = None
         self.release_note = ''
@@ -153,6 +161,7 @@ class Operator:
             raise ValueError('Confirm Torque Off before calibrating.')
 
     def save_calibration(self, rows):
+        self.zero_session.clear()
         if self.hw.alive():
             raise ValueError('Stop motion before calibrating.')
         if set(rows) != set(rc.NAMES):
@@ -214,6 +223,52 @@ class Operator:
         imu.mount = rows
         self.level = None
 
+    def zero_ankle_pitch(self):
+        self.require_released()
+        cal = self.loaded_calibration
+        if not cal.get('calibrated') or self.calibration_problem:
+            raise ValueError('A valid saved joint calibration is required.')
+        if not self.confirm_release(self.ids()):
+            raise ValueError('Torque Off was not confirmed on all 12 servos.')
+        names = ('left_ankle_pitch', 'right_ankle_pitch')
+        positions = joint_zeros.sample_positions(
+            cal, lambda sid: joint_zeros.read_motor(self.hw.bus.s, sid), names)
+        updated = deepcopy(cal)
+        for name, count in zip(names, positions):
+            updated['joints'][name]['zero_count'] = count
+        joint_zeros.validate(updated)
+        save_config(self.calibration_path, updated)
+        self.loaded_calibration = updated
+        self.zero_session.clear()
+        return updated
+
+    def zero_imu_level(self):
+        self.require_released()
+        imu = self.hw.imu
+        if imu is None or imu.mount is None:
+            raise ValueError('Set the IMU mounting axes first.')
+        samples = []
+        for _ in range(21):
+            att = imu.sample()
+            up = imu.up()
+            if (up is None or not att or not att['ok'] or att['age'] > .05
+                    or np.linalg.norm([att[k] for k in ('gx', 'gy', 'gz')]) > .08):
+                raise ValueError('Hold the pelvis level and still, then try again.')
+            samples.append(up)
+            time.sleep(.03)
+        z = np.array(bno085.unit(np.mean(samples, axis=0)))
+        if min(np.array(samples) @ z) < np.cos(np.deg2rad(1.)):
+            raise ValueError('Pelvis moved during calibration. Hold it level and still.')
+        y = np.cross(z, imu.mount[0])
+        if np.linalg.norm(y) < .5:
+            raise ValueError('Check the IMU mounting and level pose.')
+        y = np.array(bno085.unit(y))
+        rows = np.stack((np.cross(y, z), y, z)).tolist()
+        save_config(self.mount_path, dict(pelvis_axes_in_sensor=rows,
+                                          source='Operator-confirmed level pose'))
+        imu.mount = rows
+        self.level = None
+
     def list_policies(self):
         result = []
         for path in sorted(self.policy_dir.glob('*.npz')):
@@ -222,30 +277,46 @@ class Operator:
             if self.policy_cache.get(path, (None,))[0] != revision:
                 error = ''
                 try:
-                    operator_policy.walking_policy(path)
+                    policy, _ = operator_policy.walking_policy(path)
                 except (OSError, ValueError, TypeError, IndexError, KeyError, EOFError, BadZipFile) as exc:
                     error = str(exc)
-                self.policy_cache[path] = (revision, error)
-            result.append(dict(name=path.name, error=self.policy_cache[path][1]))
+                variant = getattr(policy, 'variant', None) if not error else None
+                self.policy_cache[path] = (revision, error, variant)
+            result.append(dict(name=path.name, error=self.policy_cache[path][1],
+                               hzw_variant=self.policy_cache[path][2]))
         return result
 
-    def torque_on(self):
+    def torque_on(self, support=None):
+        if support is not None and (support != "ground" or not self.allow_ground):
+            raise ValueError("Ground mode is unavailable.")
+        self.zero_session.clear()
         if not self.loaded_calibration.get('calibrated'):
             raise ValueError('Confirm the mechanical zero of all 12 joints first.')
         if self.torque is not False or self.hw.alive():
             raise ValueError('Torque Off must be confirmed before enabling torque.')
+        if not self.simulation and any(p['hzw_variant'] for p in self.list_policies()):
+            import hzw_stream
+            hzw_stream.before_stand(self.hw,self.loaded_calibration,support)
         self.hw.pol_info = None
         self.hw.stand()
         self.torque = True  # An enable request is now in progress and must be released on demand.
 
-    def walk(self, name):
+    def walk(self, name, *, forward=None, support=None, seconds=1.2):
         if not self.hw.standing or not self.hw.at_stand_target() or self.hw.busy or self.hw.jobs:
             raise ValueError('Wait for the robot to reach mechanical zero.')
         if Path(name).name != name or Path(name).suffix != '.npz':
             raise ValueError('Select an installed .npz policy.')
         policy, speed = operator_policy.walking_policy(self.policy_dir / name)
+        if self.suspended_test:
+            allowed = ((support == 'suspended' and getattr(policy, 'variant', None) == 'without_imu')
+                       or (support == 'ground' and self.allow_ground))
+            if not getattr(policy, 'hzw49', False) or not allowed:
+                raise ValueError('Choose an allowed HZW49 policy and support mode.')
         if np.any(policy.q0 < self.hw.lo) or np.any(policy.q0 > self.hw.hi):
             raise ValueError('The policy starting posture is outside the robot joint limits.')
+        if getattr(policy, 'hzw49', False):
+            self.hw.policy(policy, (forward,0.,0.), seconds=seconds, support=support)
+            return
         print(f'RL Walk: {name} at {speed:g} m/s', flush=True)
         self.hw.policy(policy, (speed, 0., 0.), seconds=4., scale=min(.1, policy.scale0))
 
@@ -268,25 +339,88 @@ class Operator:
         else:
             state = 'released' if self.torque is False else 'unknown'
         walk_problem = hw.can_policy() if ready else ''
+        extra = {}
+        if self.allow_ground:
+            import hzw_stream
+            ground_limit = hzw_stream.start_tilt_limit(hw,'ground')
+            ground_problem = hw.can_policy(ground_limit) if ready else ''
+            extra.update(ground_walk_ready=ready and not ground_problem,
+                         ground_walk_problem=ground_problem,allow_ground=True)
+        if not self.simulation and hw.bus and not hw.alive() and self.torque is False:
+            readings = []
+            problems = []
+            # Idle telemetry only. The motion thread exclusively owns live reads.
+            ids = self.ids()
+            import hzw_stream
+            read_started = time.monotonic()
+            try:
+                # Run idle USB transactions on the same core tested under load.
+                # The motion thread owns the bus instead once torque is enabled.
+                import runtime_i35 as rt
+                with rt.on_cpu(4):
+                    positions,volts,temps = hzw_stream.feedback(hw.bus,ids,False,idle_retry=True)
+                batch = {sid:dict(id=sid,torque=0,error=0,position=int(q),
+                                  voltage=float(v),temperature=int(t))
+                         for sid,q,v,t in zip(ids,positions,volts,temps)}
+            except (OSError,ValueError) as exc:
+                problems.append(f'Group read failed: {exc}')
+                # Preserve individual diagnostics when any group fails.
+                batch = {}
+            for sid in ids:
+                try:
+                    row = batch.get(sid) or joint_zeros.read_motor(hw.bus.s, sid)
+                except OSError:
+                    row = None
+                if not row:
+                    problems.append(f'ID {sid} offline')
+                    continue
+                readings.append(row)
+                if row['torque'] or row['error']:
+                    problems.append(f'ID {sid} check servo status')
+                if not batch and not rc.servo_temperature_ok(sid, row['temperature']):
+                    problems.append(f"ID {sid} temperature {row['temperature']} °C")
+            if not sample or not sample.get('ok'):
+                problems.append('check IMU')
+            if self.allow_ground:
+                ground_problems = problems.copy()
+                if sample and sample.get('ok') and np.rad2deg(sample['tilt']) > ground_limit:
+                    ground_problems.append(f"tilt {np.rad2deg(sample['tilt']):.1f}° exceeds {ground_limit:g}°")
+                extra['ground_start_problem'] = ' · '.join(ground_problems)
+            if sample and sample.get('ok') and np.rad2deg(sample['tilt']) > hw.start_tilt_limit:
+                problems.append(f"tilt {np.rad2deg(sample['tilt']):.1f}° exceeds {hw.start_tilt_limit:g}°")
+            extra.update(servos=readings, start_problem=' · '.join(problems))
+            extra.update(servo_diagnostics=dict(hw.bus.rx_stats),servo_read_ms=round((time.monotonic()-read_started)*1000,3),
+                         servo_read_mode='grouped' if batch else 'individual fallback')
+            if problems:
+                walk_problem = extra['start_problem']
+            if len(readings)!=12 or any(r['torque'] for r in readings):
+                self.torque = None
+                state = 'unknown'
         angles = None
         if hw.alive() and hw.tel and np.all(hw.tel['seen'] > 0):
             if np.all(hw.tel['seen'] > time.monotonic() - .35):
                 angles = (hw.sign * (hw.tel['pos'] - hw.zero) * (2 * np.pi / 4096)).tolist()
         return dict(
             protocol=PROTOCOL, state=state, simulation=self.simulation,
+            start_tilt_limit=hw.start_tilt_limit, suspended_test=self.suspended_test,
+            adjustable_hzw=True,
+            zero_calibration=self.port is not None and not self.calibration_problem,
+            zero_tolerance=joint_zeros.ZERO_TOLERANCE, zero_problem=self.calibration_problem,
             torque=self.torque if not hw.alive() else True if hw.standing else None,
             servo=bool(hw.bus), servo_ready=bool(hw.bus and (
                 self.torque is False or angles is not None
             )), calibrated=bool(self.loaded_calibration.get('calibrated')),
             joint_angles=angles, imu=sample, imu_problem=self.imu_problem, imu_level=self.level is not None,
-            voltage=float(hw.tel['volt'].min()) if hw.tel else None,
+            voltage=(min(r['voltage'] for r in extra['servos']) if extra.get('servos')
+                     else float(hw.tel['volt'].min()) if hw.tel else None),
             detail=self.release_note or hw.fault or ('Fall detected.' if hw.fell else self.calibration_problem),
-            walk_ready=ready and not walk_problem, walk_problem=walk_problem, walking=hw.pol_info,
+            walk_ready=ready and not walk_problem, walk_problem=walk_problem, walking=hw.pol_info, **extra,
         )
 
     def handle(self, request):
         op = request.get('op')
         if op == 'status':
+            self.hw.console_seen = time.monotonic()
             if self.port is not None and not self.hw.bus:
                 try:
                     self.attach()
@@ -299,14 +433,28 @@ class Operator:
             return self.loaded_calibration
         if self.port is None:
             raise ValueError('This operation is unavailable in IMU-only mode.')
+        if op in joint_zeros.OPERATIONS:
+            if op != 'discard_zeros':
+                if self.calibration_problem:
+                    raise ValueError(self.calibration_problem)
+                self.require_released()
+                if not self.hw.bus:
+                    raise ValueError('Connect the servo bus before calibrating.')
+            result = self.zero_session.handle(
+                request, self.loaded_calibration,
+                lambda sid: joint_zeros.read_motor(self.hw.bus.s, sid), self.calibration_path, save_config)
+            if op == 'save_verified_zeros':
+                self.loaded_calibration = result
+            return result
         if op == 'torque_off':
             self.release()
         else:
             self.attach()
             if op == 'torque_on':
-                self.torque_on()
+                self.torque_on(request.get('support'))
             elif op == 'walk':
-                self.walk(request['name'])
+                self.walk(request['name'],forward=request.get('forward'),support=request.get('support'),
+                          seconds=request.get('seconds',1.2))
             elif op == 'joints':
                 if self.hw.alive():
                     raise ValueError('Stop motion before reading the calibration counts.')
@@ -319,11 +467,16 @@ class Operator:
                 self.mount_imu(forward=False)
             elif op == 'imu_forward':
                 self.mount_imu(forward=True)
+            elif op == 'imu_zero_level':
+                self.zero_imu_level()
+            elif op == 'zero_ankle_pitch':
+                return self.zero_ankle_pitch()
             else:
                 raise ValueError('Unknown console command.')
         return self.status()
 
     def disconnect(self):
+        self.zero_session.clear()
         self.hw.clear()
         self.hw.policy_stop()
         self.level = None
@@ -382,6 +535,9 @@ def main():
     mode.add_argument('--sim', action='store_true', help='Use simulated servos and IMU')
     mode.add_argument('--imu-only', action='store_true', help='Read the IMU without opening or commanding servos')
     parser.add_argument('--tcp', type=int, default=PORT)
+    parser.add_argument('--suspended-test', action='store_true',
+                        help='Allow up to 10 degrees at startup for the bounded suspended trial only')
+    parser.add_argument('--allow-ground', action='store_true', help='Allow Ground HZW49 trials alongside suspended trials')
     parser.add_argument('--calibration', type=Path, default=CONFIG / 'calibration.json')
     parser.add_argument('--imu-mount', type=Path, default=CONFIG / 'imu_mount.json')
     parser.add_argument('--policies', type=Path, default=ROOT / 'POLICY')
@@ -395,7 +551,17 @@ def main():
             args.port = sb.SIM_PORT
             args.calibration = temp / 'calibration.json'
             args.imu_mount = temp / 'imu_mount.json'
+        if not args.sim:
+            import runtime_i35 as rt
+            stack.enter_context(rt.singleton(ROOT))
+            rt.configure()
+            import signal
+            signal.signal(signal.SIGTERM,signal.default_int_handler)
         operator = Operator(args.port, args.calibration, args.imu_mount, args.policies, args.sim)
+        operator.suspended_test = args.suspended_test
+        operator.allow_ground = args.allow_ground
+        if args.suspended_test:
+            operator.hw.start_tilt_limit = 10.
         server = stack.enter_context(ConsoleServer(args.tcp, operator))
         if args.sim:
             operator.hw.imu = simulated_imu(stack)
