@@ -1,8 +1,10 @@
 """The single THUBO I35 operator window."""
 
 import argparse
+from datetime import datetime
 import json
 import math
+import os
 import queue
 import socket
 import subprocess
@@ -11,17 +13,15 @@ import threading
 import tkinter as tk
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from tkinter import filedialog, font, messagebox, ttk
-from zipfile import BadZipFile
+from tkinter import font, messagebox, ttk
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE / 'HARDWARE'))
 
-from operator_policy import (
-    HZW_WOIMU_EXPERIMENT, checkpoint_experiment, default_checkpoint, default_no_imu_checkpoint, inspect_actor,
-)
+from operator_policy import walking_policy
 from operator_service import PORT, PROTOCOL
 from robot_core import NAMES
+import safety_switches as switches
 from robot_view import RobotView
 
 
@@ -78,7 +78,7 @@ class App:
         'imu_only': 'IMU readout only',
     }
 
-    def __init__(self, root, endpoint, checkpoint):
+    def __init__(self, root, endpoint, policy_dir, ssh_target=None, remote_dir=None):
         self.root = root
         self.root.title('THUBO I35')
         self.root.minsize(720, 480)
@@ -91,17 +91,25 @@ class App:
         self.pending = []
         self.polling = False
         self.working = False
+        self.torque_on_pending = False
+        self.torque_on_moving = False
         self.closed = False
+        self.walk_log = None
+        self.walk_log_path = None
+        self.walk_log_id = None
+        self.walk_log_seen = False
+        self.walk_sync_started = False
+        self.ssh_target = ssh_target or os.environ.get('THUBO_SSH_TARGET') or 'orangepi@192.168.68.68'
+        self.remote_dir = remote_dir or os.environ.get('THUBO_REMOTE_DIR') or 'workspace/RAINBOW_I35_deploy_phh'
         self.status = None
         self.installed = {}
         self.options = {}
-        self.checkpoint = checkpoint
-        self.with_imu_checkpoint = default_checkpoint()
-        self.no_imu_checkpoint = default_no_imu_checkpoint()
-        self.inspected_checkpoint = None
-        self.inspection = ''
-        self.inspection_results = queue.SimpleQueue()
-        self.local_policy_inputs = None
+        self.policy_dir = Path(policy_dir).expanduser().resolve()
+        self.policy_details = {}
+        self.execution_mode = tk.StringVar(value='Dry Run')
+        self.support_mode = tk.StringVar(value='Ground')
+        self.speed = tk.StringVar(value='0.10')
+        self.duration = tk.StringVar(value='1.20')
         self.preview_process = None
         self.preview_results = queue.SimpleQueue()
 
@@ -121,6 +129,8 @@ class App:
         self.calibration = {}
         self.fields = {}
         self.build()
+        self.speed.trace_add('write', lambda *_: self.refresh_controls())
+        self.duration.trace_add('write', lambda *_: self.refresh_controls())
         self.root.bind('<Configure>', self.resize_fonts)
         self.update_policies([])
         self.root.after(50, self.drain)
@@ -208,11 +218,45 @@ class App:
         self.dropdown = ttk.Combobox(policy, state='readonly', textvariable=self.selection,
                                      exportselection=False, width=27, font=self.fonts['body'])
         self.dropdown.grid(row=1, sticky='ew')
-        self.dropdown.bind('<<ComboboxSelected>>', lambda event: self.select_policy())
-        self.walk_button = ttk.Button(policy, text='RL Walk', command=self.walk, style='Primary.TButton')
-        self.walk_button.grid(row=2, sticky='ew', pady=(6, 0))
+        self.dropdown.bind('<<ComboboxSelected>>', lambda event: self.select_policy(log=True))
+        mode_row = ttk.Frame(policy, style='Card.TFrame')
+        mode_row.grid(row=2, sticky='ew', pady=(7, 0))
+        mode_row.columnconfigure(1, weight=1)
+        ttk.Label(mode_row, text='Mode', style='Card.TLabel').grid(row=0, column=0, sticky='w', padx=(0, 6))
+        self.mode_dropdown = ttk.Combobox(
+            mode_row, state='readonly', textvariable=self.execution_mode,
+            values=('Dry Run', 'Live Robot'), width=12, font=self.fonts['body'],
+        )
+        self.mode_dropdown.grid(row=0, column=1, sticky='ew')
+        self.mode_dropdown.bind('<<ComboboxSelected>>', lambda event: self.execution_mode_changed())
+
+        controls = ttk.Frame(policy, style='Card.TFrame')
+        controls.grid(row=3, sticky='ew', pady=(6, 0))
+        controls.columnconfigure(1, weight=1)
+        controls.columnconfigure(3, weight=1)
+        ttk.Label(controls, text='Support', style='Card.TLabel').grid(row=0, column=0, sticky='w', padx=(0, 5))
+        self.support_dropdown = ttk.Combobox(
+            controls, state='readonly', textvariable=self.support_mode,
+            values=('Ground', 'Suspended'), width=10, font=self.fonts['body'],
+        )
+        self.support_dropdown.grid(row=0, column=1, sticky='ew', padx=(0, 8))
+        self.support_dropdown.bind('<<ComboboxSelected>>', lambda event: self.refresh_controls())
+        ttk.Label(controls, text='m/s', style='Card.TLabel').grid(row=0, column=2, sticky='e', padx=(0, 4))
+        self.speed_input = ttk.Spinbox(
+            controls, from_=.10, to=.30, increment=.01, format='%.2f',
+            textvariable=self.speed, width=5, font=self.fonts['body'],
+        )
+        self.speed_input.grid(row=0, column=3, sticky='ew')
+        ttk.Label(controls, text='Seconds', style='Card.TLabel').grid(row=1, column=0, sticky='w', pady=(5, 0))
+        self.duration_input = ttk.Spinbox(
+            controls, from_=.02, to=60, increment=.02, format='%.2f',
+            textvariable=self.duration, width=7, font=self.fonts['body'],
+        )
+        self.duration_input.grid(row=1, column=1, sticky='ew', pady=(5, 0))
+        self.walk_button = ttk.Button(policy, text='Dry Run Preview', command=self.walk, style='Primary.TButton')
+        self.walk_button.grid(row=4, sticky='ew', pady=(7, 0))
         policy_label = ttk.Label(policy, textvariable=self.policy_status, style='Muted.TLabel', wraplength=240)
-        policy_label.grid(row=3, sticky='w', pady=(6, 0))
+        policy_label.grid(row=5, sticky='w', pady=(6, 0))
         wrapping_labels.append(policy_label)
         ttk.Checkbutton(side, text='Connection and Calibration', variable=self.show_setup,
                         command=self.toggle_setup).grid(row=4, sticky='w', pady=6)
@@ -283,8 +327,6 @@ class App:
             side='left', fill='x', expand=True, padx=(0, 6))
         connection_text(text='Direct Ethernet · PC 192.168.68.x/24 · Pi 192.168.68.68/24')
         connection_text(text='ssh -N -L 127.0.0.1:8766:127.0.0.1:8766 orangepi@192.168.68.68')
-        ttk.Button(connection, text='Open Local Policy', command=self.choose_file,
-                   style='Small.TButton').pack(anchor='w', pady=(0, 4))
         ttk.Button(connection, text='Refresh Policies', command=lambda: self.submit('policies', self.update_policies),
                    style='Small.TButton').pack(anchor='w')
 
@@ -417,95 +459,128 @@ class App:
 
         self.submit('restore_calibration', restored)
 
-    def choose_file(self):
-        if self.preview_process is not None:
-            return
-        path = filedialog.askopenfilename(parent=self.root, filetypes=[('Policy', '*.pt *.npz')])
-        if path:
-            self.checkpoint = Path(path)
-            self.update_policies(list(self.installed.values()), select_local=True)
-
-    def select_policy(self):
-        selected = self.options.get(self.selection.get())
-        if isinstance(selected, Path) and selected != self.inspected_checkpoint:
-            self.inspect(selected)
-        else:
-            self.refresh_controls()
-
-    def inspect(self, path):
-        self.inspected_checkpoint = path
-        self.local_policy_inputs = None
-        self.inspection = 'Reading local policy.'
-        self.refresh_controls()
-
-        def run():
-            inputs = None
-            try:
-                inputs, iteration, peak = inspect_actor(path)
-                step = '' if iteration is None else f' · Iteration {iteration}'
-                purpose = 'Local training checkpoint' if path.suffix == '.pt' else 'Local policy'
-                message = f'{purpose} · {inputs} → 12{step}\nZero-input output peak {peak:.3f}'
-            except (OSError, ValueError, RuntimeError, TypeError, KeyError, ImportError, IndexError, EOFError, BadZipFile) as exc:
-                message = f'Unable to read policy · {exc}'
-            self.inspection_results.put((path, message, inputs))
-
-        threading.Thread(target=run, daemon=True, name='thubo-policy').start()
-
-    def update_policies(self, policies, select_local=False):
+    def update_policies(self, policies):
         selected = self.selection.get()
-        self.installed = {entry['name']: entry for entry in policies}
+        self.installed = {}
         self.options = {}
-        for path in (self.checkpoint, self.with_imu_checkpoint, self.no_imu_checkpoint):
-            if path is not None:
-                mode = 'Without IMU' if checkpoint_experiment(path) == HZW_WOIMU_EXPERIMENT else 'With IMU'
-                self.options.setdefault(f'{mode} · {path.name} · Local', path)
-        self.options.update({f'With IMU · {entry["name"]}': entry for entry in policies})
+        self.policy_details = {}
+        for entry in policies:
+            name = entry.get('name', '')
+            if Path(name).name != name or Path(name).suffix != '.npz':
+                continue
+            path = self.policy_dir / name
+            variant = entry.get('hzw_variant')
+            error = entry.get('error', '')
+            if path.is_file():
+                try:
+                    policy, _ = walking_policy(path)
+                    variant = getattr(policy, 'variant', variant)
+                except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
+                    error = error or str(exc)
+            if variant not in ('with_imu', 'without_imu'):
+                continue
+            mode = 'With IMU' if variant == 'with_imu' else 'Without IMU'
+            label = f'{mode} · {name}'
+            self.options[label] = dict(name=name, path=path if path.is_file() else None,
+                                       variant=variant, error=error, remote=True)
+            self.installed[name] = entry
+            self.policy_details[name] = variant
         self.dropdown.configure(values=list(self.options))
-        if select_local or selected not in self.options:
-            selected = next(iter(self.options), 'No local policy')
+        if selected not in self.options:
+            selected = next(iter(self.options), '')
         self.selection.set(selected)
-        if select_local:
-            self.inspected_checkpoint = None
-        self.select_policy()
+        self.select_policy(log=False)
 
     def refresh_controls(self):
         status = self.status or {}
         selected = self.options.get(self.selection.get())
+        if (switches.CHECK_REQUEST_CONSTRAINTS and selected
+                and selected['variant'] == 'with_imu'):
+            self.support_mode.set('Ground')
         if self.preview_process is not None:
-            message = 'Local HZW preview is running.'
-        elif isinstance(selected, Path):
-            message = self.inspection if selected == self.inspected_checkpoint else 'Reading local policy.'
-            if self.local_preview_ready(selected) and status.get('simulation'):
-                message += '\nPreview starts at mechanical zero.'
-            elif status and not status.get('simulation'):
-                message += '\nFor robot walking, select an installed deployment .npz.'
+            message = 'Dry Run is running in the local MuJoCo simulator.'
         elif selected is None:
-            message = 'Open a local policy or select an installed deployment .npz.'
+            message = 'Refresh Orange Pi policies to load the With IMU and Without IMU .npz files.'
         elif selected['error']:
             message = selected['error']
-        elif status.get('state') == 'walking':
+        elif self.execution_mode.get() == 'Dry Run' and selected['path'] is None:
+            message = 'This .npz is installed on the Orange Pi but is not cached locally for Dry Run.'
+        elif self.execution_mode.get() == 'Live Robot' and status.get('state') == 'walking':
             message = 'A walk is in progress.'
-        elif status.get('walk_ready'):
-            message = f'{selected["name"]} ready.'
-        else:
-            message = status.get('walk_problem', '') or 'RL Walk requires mechanical zero, IMU, and sufficient battery voltage.'
+        elif self.execution_mode.get() == 'Live Robot':
+            message = status.get('walk_problem', '') or 'Live Walk requires mechanical zero and the hardware interlocks.'
+            if selected['variant'] == 'with_imu' and self.support_mode.get() != 'Ground':
+                message = 'With IMU requires Ground support.'
+            elif status.get('walk_ready'):
+                message = (f'{selected["name"]} · {self.support_mode.get()} · '
+                           f'{self.speed.get()} m/s · {self.duration.get()} s · start tilt ≤ 15°')
+        elif selected['path'] is not None:
+            message = (f'{selected["variant"].replace("_", " ").title()} · local MuJoCo Dry Run · '
+                       f'{self.speed.get()} m/s · {self.duration.get()} s')
         self.policy_status.set(message)
         self.on_button.state(['!disabled'] if status.get('servo') and status.get('torque') is False
                              and status.get('calibrated') and not self.working else ['disabled'])
         self.off_button.state(['!disabled'] if status.get('servo') else ['disabled'])
-        deployable = isinstance(selected, dict) and not selected['error']
-        local_preview = status.get('simulation') and self.local_preview_ready(selected)
-        can_walk = (deployable or local_preview) and status.get('servo') and status.get('walk_ready') and not self.working
-        self.walk_button.configure(text='RL Walk Preview' if status.get('simulation') else 'RL Walk')
-        self.walk_button.state(['!disabled'] if can_walk and self.preview_process is None else ['disabled'])
-        self.dropdown.state(['disabled'] if self.preview_process is not None else ['!disabled'])
+        valid_speed, valid_duration = self.valid_walk_parameters()
+        if self.execution_mode.get() == 'Dry Run':
+            can_walk = bool(selected and not selected['error'] and selected['path'] and valid_speed and valid_duration)
+            self.walk_button.configure(text='Dry Run Preview')
+        else:
+            can_walk = bool(
+                selected and not selected['error'] and not status.get('simulation')
+                and status.get('servo') and status.get('walk_ready') and not self.working
+                and valid_speed and valid_duration
+                and (not switches.CHECK_REQUEST_CONSTRAINTS or selected['variant'] != 'with_imu'
+                     or self.support_mode.get() == 'Ground')
+            )
+            self.walk_button.configure(text='RL Walk')
+        if self.preview_process is not None or not valid_speed or not valid_duration:
+            can_walk = False
+        self.walk_button.state(['!disabled'] if can_walk else ['disabled'])
+        self.dropdown.state(['disabled'] if self.preview_process is not None or self.working else ['!disabled'])
+        self.mode_dropdown.state(['disabled'] if self.preview_process is not None or self.working else ['!disabled'])
+        self.support_dropdown.state(['disabled'] if self.preview_process is not None or self.working else ['!readonly'])
+        for control in (self.speed_input, self.duration_input):
+            control.state(['disabled'] if self.preview_process is not None or self.working else ['!disabled'])
+        if (switches.CHECK_REQUEST_CONSTRAINTS and selected
+                and selected['variant'] == 'with_imu'):
+            self.support_dropdown.state(['disabled'])
         editable = status.get('servo') and status.get('state') in ('released', 'unknown', 'fault') and not self.working
         for index, button in enumerate(getattr(self, 'setup_buttons', [])):
             enabled = editable and (index < 4 or status.get('torque') is False)
             button.state(['!disabled'] if enabled else ['disabled'])
 
-    def local_preview_ready(self, selected):
-        return isinstance(selected, Path) and selected == self.inspected_checkpoint and self.local_policy_inputs == 49
+    def valid_walk_parameters(self):
+        try:
+            speed = float(self.speed.get())
+            seconds = float(self.duration.get())
+        except ValueError:
+            return False, False
+        valid_speed = math.isfinite(speed) and (
+            not switches.CHECK_REQUEST_CONSTRAINTS or .10 <= speed <= .30
+        )
+        steps = round(seconds / .02) if math.isfinite(seconds) else 0
+        valid_duration = steps >= 1 and (
+            not switches.CHECK_REQUEST_CONSTRAINTS or
+            (steps <= 3000 and math.isclose(steps * .02, seconds, abs_tol=1e-8))
+        )
+        return valid_speed, valid_duration
+
+    def select_policy(self, log=False):
+        selected = self.options.get(self.selection.get())
+        if selected and log and self.execution_mode.get() == 'Dry Run':
+            line = (f'Dry Run selected · {selected["variant"]} · {selected["name"]} · '
+                    f'{self.speed.get()} m/s · {self.duration.get()} s')
+            print(line, flush=True)
+            self.notice.set(line)
+        self.refresh_controls()
+
+    def execution_mode_changed(self):
+        selected = self.options.get(self.selection.get())
+        if selected:
+            mode = 'Dry Run' if self.execution_mode.get() == 'Dry Run' else 'Live Robot'
+            print(f'{mode} selected · {selected["name"]}', flush=True)
+        self.refresh_controls()
 
     def apply_status(self, value):
         if value.get('protocol') != PROTOCOL:
@@ -516,8 +591,6 @@ class App:
         self.status = value
         if first and self.notice.get() != 'Support the robot before enabling torque.':
             self.notice.set('')
-        if not value['simulation'] or value['state'] != 'standing':
-            self.stop_preview()
         if self.preview_process is None:
             self.robot_view.set_pose(value.get('joint_angles'), value['simulation'])
         self.last_simulation = value['simulation']
@@ -530,6 +603,26 @@ class App:
         self.torque_status.set(f'Torque · {torque}')
         state = self.STATES.get(value['state'], value['state'])
         walking = value.get('walking') or {}
+        if self.walk_log is not None and walking.get('run_id') == self.walk_log_id:
+            if walking.get('active'):
+                self.walk_log_seen = True
+                self.write_walk_log('status', {
+                    'state': value.get('state'), 'walking': walking,
+                    'imu': value.get('imu'), 'voltage': value.get('voltage'),
+                    'torque': value.get('torque'), 'joint_angles': value.get('joint_angles'),
+                    'detail': value.get('detail'),
+                })
+            elif self.walk_log_seen or walking.get('text'):
+                self.write_walk_log('finished', {
+                    'state': value.get('state'), 'walking': walking,
+                    'detail': value.get('detail'),
+                })
+                self.sync_remote_walk_log(self.walk_log_id, walking.get('log_file'))
+                self.close_walk_log()
+        elif self.walk_log is not None and value.get('state') == 'fault' and value.get('detail'):
+            self.write_walk_log('fault', {'detail': value.get('detail'), 'walking': walking})
+            self.sync_remote_walk_log(self.walk_log_id)
+            self.close_walk_log()
         if value['state'] == 'walking' and walking.get('active'):
             phase = {'in': 'Preparing', 'walk': 'Running policy', 'out': 'Returning to zero'}.get(walking['phase'])
             if phase:
@@ -545,6 +638,8 @@ class App:
             self.notice.set(value['detail'])
         elif previous_walk.get('active') and not walking.get('active') and walking.get('text'):
             self.notice.set(walking['text'])
+        if self.torque_on_pending:
+            self.handle_torque_on_status(value)
         if first:
             self.submit('policies', self.update_policies)
             if self.show_setup.get():
@@ -576,19 +671,13 @@ class App:
     def drain(self):
         if self.closed:
             return
-        while not self.inspection_results.empty():
-            path, message, inputs = self.inspection_results.get_nowait()
-            if path == self.inspected_checkpoint:
-                self.inspection = message
-                self.local_policy_inputs = inputs
-                self.refresh_controls()
         while not self.preview_results.empty():
             source, frame = self.preview_results.get_nowait()
             if self.preview_process is not source:
                 continue
             if 'joints' in frame:
                 self.robot_view.set_pose(frame['joints'], simulated=True, base=frame['base'])
-                self.robot_state.set(f'Local HZW preview · {frame["time"]:.1f} s')
+                self.robot_state.set(f'Dry Run · {frame["time"]:.1f} s')
                 forward, lateral = frame['distance']
                 self.notice.set(f'Forward {forward:+.2f} m · Lateral {lateral:+.3f} m')
             else:
@@ -638,6 +727,12 @@ class App:
         self.telemetry.set('IMU unavailable')
         self.imu_readings.set('Waiting for the Orange Pi service')
         self.notice.set(str(exc))
+        if self.walk_log is not None:
+            self.write_walk_log('connection_lost', {'error': str(exc)})
+            self.close_walk_log()
+        if self.torque_on_pending:
+            self.torque_on_pending = False
+            self.report_torque_on(f'Confirmation lost · {exc}')
         self.refresh_controls()
 
     def change_endpoint(self):
@@ -663,55 +758,198 @@ class App:
             return
         if op == 'torque_off':
             self.stop_preview()
+            if self.torque_on_pending:
+                self.torque_on_pending = False
+                self.report_torque_on('Interrupted by Torque Off request.')
+        elif op == 'torque_on':
+            self.torque_on_moving = False
+            self.report_torque_on('Request sent · waiting for the Orange Pi.')
         self.working = True
         self.refresh_controls()
 
         def done(status):
             self.working = False
+            if op == 'walk':
+                self.write_walk_log('accepted', {
+                    'state': status.get('state'), 'detail': status.get('detail'),
+                    'walking': status.get('walking'),
+                })
+            if op == 'torque_on':
+                self.torque_on_pending = True
             self.notice.set(message or ('Torque release confirmed on all 12 servos.' if op == 'torque_off' and status['torque'] is False else ''))
             self.apply_status(status)
 
         def failed(exc):
             self.working = False
-            if isinstance(exc, (OSError, ValueError)):
+            if op == 'walk':
+                self.write_walk_log('request_failed', {'error': str(exc)})
+                self.sync_remote_walk_log(self.walk_log_id)
+                self.close_walk_log()
+            if isinstance(exc, OSError):
                 self.poll_error(exc)
             else:
                 self.notice.set(str(exc))
                 self.refresh_controls()
+            if op == 'torque_on':
+                result = 'Unconfirmed' if isinstance(exc, OSError) else 'Failed'
+                self.report_torque_on(f'{result} · {exc}')
 
         self.submit(op, done, failed, **fields)
 
     def torque_on(self):
-        if messagebox.askokcancel('Torque On', 'The joints will move slowly to mechanical zero. Confirm the robot is supported.', parent=self.root):
-            self.command('torque_on', 'Moving to mechanical zero.')
+        if messagebox.askokcancel(
+            'Torque On',
+            'The joints will move slowly to mechanical zero. Confirm the robot is supported '
+            'and the mounted IMU tilt is within 15°.', parent=self.root,
+        ):
+            self.command('torque_on')
+
+    def report_torque_on(self, text):
+        message = f'Torque On · {text}'
+        self.notice.set(message)
+        print(message, flush=True)
+
+    def handle_torque_on_status(self, status):
+        state = status['state']
+        if state == 'positioning':
+            message = 'Moving to mechanical zero.'
+            if not self.torque_on_moving:
+                self.report_torque_on(message)
+            elif not status.get('detail'):
+                self.notice.set(f'Torque On · {message}')
+            self.torque_on_moving = True
+            return
+        self.torque_on_pending = False
+        if state == 'standing' and status['torque'] is True:
+            self.report_torque_on('Confirmed · standing at mechanical zero.')
+        else:
+            detail = status.get('detail') or self.STATES.get(state, state)
+            self.report_torque_on(f'Could not confirm standing · {detail}')
 
     def walk(self):
         entry = self.options.get(self.selection.get())
         if self.walk_button.instate(['disabled']):
             return
-        if isinstance(entry, dict) and not entry['error']:
-            self.command('walk', 'RL Walk started.', name=entry['name'])
-        elif self.status and self.status['simulation'] and self.local_preview_ready(entry):
-            self.start_preview(entry)
+        if entry is None:
+            return
+        speed = float(self.speed.get())
+        seconds = float(self.duration.get())
+        support = self.support_mode.get().lower()
+        if self.execution_mode.get() == 'Dry Run':
+            self.start_preview(entry, speed, seconds)
+            return
+        if (switches.CHECK_REQUEST_CONSTRAINTS and entry['variant'] == 'with_imu'
+                and support != 'ground'):
+            self.notice.set('With IMU requires Ground support.')
+            return
+        if not messagebox.askokcancel(
+            'Start Live RL Walk',
+            f'Run {entry["name"]} on the robot at {speed:.2f} m/s for {seconds:.2f} s?\n'
+            f'Support mode: {self.support_mode.get()}. Confirm the robot is supported, '
+            'standing at mechanical zero, and the mounted IMU tilt is within 15°.',
+            parent=self.root,
+        ):
+            return
+        line = (f'RL Walk request · {entry["name"]} · support={support} · '
+                f'speed={speed:.2f} m/s · duration={seconds:.2f} s')
+        print(line, flush=True)
+        run_id = datetime.now().astimezone().strftime('%Y%m%d_%H%M%S_%f')
+        self.open_walk_log(run_id, {
+            'policy': entry['name'], 'variant': entry['variant'], 'support': support,
+            'speed_m_s': speed, 'duration_s': seconds, 'endpoint': self.endpoint,
+        })
+        self.notice.set('RL Walk · Request sent · waiting for Orange Pi preflight.')
+        self.command(
+            'walk', 'RL Walk accepted by Orange Pi.',
+            name=entry['name'], support=support, forward=speed, seconds=seconds, run_id=run_id,
+        )
 
-    def start_preview(self, checkpoint):
+    def open_walk_log(self, run_id, request):
+        self.close_walk_log()
+        directory = HERE / 'LOGS'
+        directory.mkdir(parents=True, exist_ok=True)
+        self.walk_log_path = directory / f'rl_walk_{run_id}.jsonl'
+        self.walk_log_id = run_id
+        self.walk_log_seen = False
+        self.walk_sync_started = False
+        self.walk_log = self.walk_log_path.open('a', encoding='utf-8', buffering=1)
+        self.write_walk_log('request', request)
+        print(f'RL Walk local log · {self.walk_log_path}', flush=True)
+
+    def write_walk_log(self, event, data):
+        if self.walk_log is None:
+            return
+        record = {
+            'timestamp_local': datetime.now().astimezone().isoformat(timespec='milliseconds'),
+            'run_id': self.walk_log_id, 'event': event, 'data': data,
+        }
+        try:
+            self.walk_log.write(json.dumps(record, ensure_ascii=False, default=str) + '\n')
+            self.walk_log.flush()
+        except OSError as exc:
+            print(f'RL Walk local log write failed: {exc}', flush=True)
+            self.close_walk_log()
+
+    def close_walk_log(self):
+        if self.walk_log is not None:
+            self.walk_log.close()
+        self.walk_log = None
+
+    def sync_remote_walk_log(self, run_id, csv_path=None):
+        if self.walk_sync_started or not run_id:
+            return
+        self.walk_sync_started = True
+        local_dir = HERE / 'LOGS'
+        target = self.ssh_target
+        remote_dir = self.remote_dir
+        if not remote_dir.startswith('/'):
+            remote_dir = '~/' + remote_dir.lstrip('/')
+        sources = [f'{remote_dir}/LOGS/policy_{run_id}_events.jsonl']
+        if csv_path:
+            sources.insert(0, csv_path)
+
+        def copy_logs():
+            for source in sources:
+                destination = local_dir / Path(source).name
+                try:
+                    result = subprocess.run(
+                        ['scp', '-q', '-o', 'BatchMode=yes', f'{target}:{source}', str(destination)],
+                        capture_output=True, text=True, timeout=20,
+                    )
+                    if result.returncode:
+                        raise OSError(result.stderr.strip() or f'scp exited {result.returncode}')
+                    print(f'Orange Pi policy log copied · {destination}', flush=True)
+                except (OSError, subprocess.TimeoutExpired) as exc:
+                    print(f'Orange Pi policy log copy failed · {source} · {exc}', flush=True)
+
+        threading.Thread(target=copy_logs, name=f'walk-log-copy-{run_id}', daemon=True).start()
+
+    def start_preview(self, entry, speed, seconds):
+        path = entry['path']
+        if path is None or not path.is_file():
+            self.notice.set('The selected .npz is not cached locally for Dry Run.')
+            return
+        line = (f'Dry Run started · {entry["name"]} · '
+                f'{speed:.2f} m/s · {seconds:.2f} s · actuator output disabled')
+        print(line, flush=True)
         try:
             process = subprocess.Popen(
-                [sys.executable, '-u', str(HERE / 'hzw_preview.py'), str(checkpoint.resolve())],
+                [sys.executable, '-u', str(HERE / 'hzw_preview.py'), str(path.resolve()),
+                 '--speed', f'{speed:.2f}', '--seconds', f'{seconds:.2f}'],
                 cwd=HERE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
             )
         except OSError as exc:
-            self.notice.set(f'Unable to start HZW preview: {exc}')
+            self.notice.set(f'Unable to start Dry Run: {exc}')
             return
         self.preview_process = process
-        self.robot_state.set('Loading HZW preview')
-        self.notice.set('Using the local training simulator.')
+        self.robot_state.set('Loading Dry Run')
+        self.notice.set(line)
         self.refresh_controls()
         threading.Thread(target=self.read_preview, args=(process,), daemon=True,
                          name='thubo-hzw-preview').start()
 
     def read_preview(self, process):
-        result = {'error': 'The HZW preview exited before producing a result.'}
+        result = {'error': 'The Dry Run exited before producing a result.'}
         prefix = 'THUBO_PREVIEW '
         try:
             with process.stdout:
@@ -724,7 +962,7 @@ class App:
                     else:
                         result = frame
         except (OSError, ValueError) as exc:
-            result = {'error': f'Unable to read HZW preview: {exc}'}
+            result = {'error': f'Unable to read Dry Run: {exc}'}
         finally:
             process.wait()
         self.preview_results.put((process, result))
@@ -740,6 +978,9 @@ class App:
 
     def close(self):
         self.closed = True
+        if self.walk_log is not None:
+            self.write_walk_log('gui_closed', {'note': 'Local monitoring ended.'})
+            self.close_walk_log()
         self.stop_preview()
         self.robot_view.close()
         self.worker.submit(self.link.close)
@@ -750,10 +991,12 @@ class App:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--endpoint', default=f'127.0.0.1:{PORT}')
-    parser.add_argument('--checkpoint', type=Path)
+    parser.add_argument('--policy-dir', type=Path, default=HERE / 'POLICY')
+    parser.add_argument('--ssh-target', default=os.environ.get('THUBO_SSH_TARGET') or 'orangepi@192.168.68.68')
+    parser.add_argument('--remote-dir', default=os.environ.get('THUBO_REMOTE_DIR') or 'workspace/RAINBOW_I35_deploy_phh')
     args = parser.parse_args()
     root = tk.Tk()
-    App(root, args.endpoint, args.checkpoint or default_checkpoint())
+    App(root, args.endpoint, args.policy_dir, args.ssh_target, args.remote_dir)
     root.mainloop()
     return 0
 

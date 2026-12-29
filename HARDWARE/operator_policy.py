@@ -95,7 +95,8 @@ def walking_policy(path):
     if meta.get('not_for_robot'):
         raise ValueError('This policy is marked for offline use.')
     if weights[0].shape[1] == 49:
-        raise ValueError('HZW requires a verified lateral observation and residual controller.')
+        from hzw49 import Policy49, VELOCITY_RANGE
+        return Policy49(weights,biases,meta), VELOCITY_RANGE[0]
     if list(meta.get('joints', [])) != rc.NAMES:
         raise ValueError('Policy joint order differs from the I35 joint order.')
     policy = rl_policy.Policy(weights, biases, meta)

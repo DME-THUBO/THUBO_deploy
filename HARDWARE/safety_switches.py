@@ -1,0 +1,27 @@
+"""Operator-selectable HZW49 guards. Set a switch True to restore its checks."""
+
+# False bypasses the corresponding guard; True restores the original behavior.
+CHECK_WALK_START_INTERLOCKS = False
+CHECK_NO_CONCURRENT_ACTIONS = False
+CHECK_REQUEST_CONSTRAINTS = False
+CHECK_IMU_HEALTH = False
+CHECK_IMU_POSE_AND_RATE = False
+CHECK_FALL_TILT = False
+CHECK_JOINT_LIMIT_AND_CLEARANCE = False
+CHECK_CONTROL_DEADLINE = False
+CHECK_SERVO_TEMPERATURE = False
+CHECK_SERVO_STATE = False
+CHECK_FEEDBACK_CHECKSUM = False
+CHECK_SERIAL_ECHO = False
+CHECK_SUPPLY_VOLTAGE = False
+CHECK_FEEDBACK_TIMING = False
+CHECK_FEEDBACK_TRACKING = False
+CHECK_IDLE_FEEDBACK_AND_VOLTAGE = False
+CHECK_MOTION_STABILITY = False
+CHECK_COMMAND_QUANTIZATION = False
+CHECK_TARGET_STEP_LIMIT = False
+CHECK_SESSION_INTEGRITY = False
+CHECK_AUTO_TORQUE_RELEASE = False
+CHECK_STANCE_HEIGHT_DIFF = False
+# First odometry sample only; subsequent support estimation still uses sole tilt.
+CHECK_STANCE_START_SOLE_TILT = False

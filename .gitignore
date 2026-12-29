@@ -2,6 +2,8 @@ __pycache__/
 .venv/
 LOGS/
 POLICY/*.npz
+!POLICY/hzw49_with_imu_2000.npz
+!POLICY/hzw49_without_imu_2000.npz
 MUJOCO_LOG.TXT
 *.pt
 !/POLICY/with_imu/model_2000.pt

@@ -238,6 +238,8 @@ class BNO085:
         """Reader thread. It also keeps the sensor alive: after a restart of the sensor (power dip when the servos pull
         current, watchdog) the reports are switched on again, and that is repeated until data really flows - a command sent
         while the sensor is still starting is lost without an error (2026-12-15: the robot stood blind for minutes)."""
+        import runtime_i35 as rt
+        rt.pin(5)
         wake = 0.; tries = 0; ask = False; WHY = {1: 'power interruption', 2: 'internal reset', 3: 'watchdog', 4: 'reset pin'}
         while not self.stop.is_set():
             try:

@@ -19,7 +19,7 @@ class HzwObservation:
             raise ValueError('HZW needs a positive gait period.')
 
     def build(self, joint_position, joint_velocity, body_gyro, pelvis_quaternion,
-              lateral_m, last_action, step):
+              lateral_m, last_action, step, *, command=FORWARD_COMMAND):
         """Use WXYZ orientation and lateral position relative to the start line."""
         joints, velocity, gyro, action = (
             np.asarray(values, dtype=np.float32)
@@ -44,7 +44,7 @@ class HzwObservation:
         line = np.clip((lateral_m / .05, yaw / .10), -3., 3.)
 
         observation = np.concatenate((
-            joints - self.neutral_joints, velocity, gyro, gravity, action, FORWARD_COMMAND,
+            joints - self.neutral_joints, velocity, gyro, gravity, action, command,
             (np.sin(angle), np.cos(angle)), line,
         )).astype(np.float32)
         if observation.shape != (49,) or not np.isfinite(observation).all():

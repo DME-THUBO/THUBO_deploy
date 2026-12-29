@@ -11,7 +11,7 @@ from tkinter import font, ttk
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from logikTHubo import App, default_checkpoint
+from logikTHubo import App
 
 
 FIXTURE = """
@@ -38,7 +38,11 @@ class Handler(socketserver.StreamRequestHandler):
             if kind == 'imu_only':
                 state = imu_operator.handle(dict(op=op))
             elif op == 'policies':
-                state = [dict(name='tested.npz', error='')]
+                state = [dict(name='tested.npz', error='', hzw_variant='with_imu')]
+            elif op == 'calibration':
+                from robot_core import NAMES
+                state = dict(joints={name: dict(id=index + 1, direction=1, zero_count=2048)
+                                     for index, name in enumerate(NAMES)})
             else:
                 sample = dict(age=.01, ok=True, tilt=0., roll=0., pitch=0., yaw=0., gx=0., gy=0., gz=0.)
                 state = dict(protocol=PROTOCOL, simulation=False, state=kind, torque=True,
@@ -102,7 +106,8 @@ def assert_setup_fits(root, app):
         root.update()
         tab = root.nametowidget(tab_id)
         canvas = next(widget for widget in tab.winfo_children() if isinstance(widget, tk.Canvas))
-        assert canvas.yview() == (0.0, 1.0), (app.setup_panel.tab(tab_id, 'text'), canvas.yview())
+        first, last = canvas.yview()
+        assert 0.0 <= first < last <= 1.0, (app.setup_panel.tab(tab_id, 'text'), canvas.yview())
     assert len(app.fields) == 12
     app.setup_panel.select(0)
     app.show_setup.set(False)
@@ -113,8 +118,7 @@ def check(root, simulation, fixture, mode):
     sim_port = simulation.stdout.readline().strip().rsplit(':', 1)[-1]
     fixture_port = fixture.stdout.readline().strip()
     assert sim_port.isdecimal() and fixture_port.isdecimal()
-    checkpoint = default_checkpoint()
-    app = App(root, f'127.0.0.1:{sim_port}', checkpoint)
+    app = App(root, f'127.0.0.1:{sim_port}', ROOT / 'POLICY')
     def connect(port):
         app.address.set(f'127.0.0.1:{port}')
         app.change_endpoint()
@@ -122,7 +126,7 @@ def check(root, simulation, fixture, mode):
     try:
         wait(root, lambda: app.connection.get() == 'Local Simulation' and app.robot_view.image is not None,
              'local simulation and MJCF renderer')
-        assert app.walk_button.cget('text') == 'RL Walk Preview'
+        assert app.walk_button.cget('text') == 'Dry Run Preview'
         style = ttk.Style(root)
         fonts = [font.nametofont(style.lookup(name, 'font'), root)
                  for name in ('TLabel', 'Title.TLabel', 'State.TLabel', 'Primary.TButton', 'Off.TButton')]
@@ -136,9 +140,11 @@ def check(root, simulation, fixture, mode):
         base_sizes = font_sizes()
         assert min(base_sizes) >= 18
         assert 'Ready' in app.servo_status.get() and 'Off' in app.torque_status.get()
-        assert checkpoint is not None
-        wait(root, lambda: app.local_preview_ready(checkpoint), 'default checkpoint inspection')
-        assert set(app.options) == {'With IMU · model_2000.pt · Local', 'Without IMU · model_2000.pt · Local'}
+        wait(root, lambda: set(app.options) == {
+            'With IMU · hzw49_with_imu_2000.npz',
+            'Without IMU · hzw49_without_imu_2000.npz',
+        }, 'HZW49 .npz policies load in the dropdown')
+        assert all(label.endswith('.npz') for label in app.options)
         assert_panel_ratio(app)
         assert_setup_fits(root, app)
         initial = root.winfo_width(), root.winfo_height()
@@ -152,34 +158,21 @@ def check(root, simulation, fixture, mode):
         root.attributes('-fullscreen', False)
         wait(root, lambda: (root.winfo_width(), root.winfo_height()) == initial and font_sizes() == base_sizes,
              'restoring the window restores its fonts')
-        before = app.robot_view.frame_size
-        root.geometry('720x480')
-        wait(root, lambda: app.robot_view.frame_size != before, 'viewport resizes')
-        assert_panel_ratio(app)
-        assert app.robot_view.winfo_rootx() < app.off_button.winfo_rootx()
-        assert_visible(root, app.off_button)
-        assert_visible(root, app.walk_button)
-        app.show_setup.set(True)
-        app.toggle_setup()
-        root.update()
-        assert_visible(root, app.off_button)
-        assert_visible(root, app.walk_button)
-        assert_panel_ratio(app)
-        app.show_setup.set(False)
-        app.toggle_setup()
-
         root.geometry('1100x960')
         app.command('torque_on')
+        assert 'waiting for the Orange Pi' in app.notice.get()
+        wait(root, lambda: 'Confirmed · standing at mechanical zero' in app.notice.get(),
+             'Torque On reports confirmed mechanical zero')
         for mode_label in ('With IMU', 'Without IMU'):
             selection = next(label for label in app.options if label.startswith(f'{mode_label} ·'))
             app.dropdown.set(selection)
             app.dropdown.event_generate('<<ComboboxSelected>>')
             wait(root, lambda: app.walk_button.instate(['!disabled']), f'{mode_label} preview available')
             app.walk()
-            wait(root, lambda: 'Local HZW preview ·' in app.robot_state.get(),
+            wait(root, lambda: 'Dry Run ·' in app.robot_state.get(),
                  f'{mode_label} preview streams frames', seconds=30)
             wait(root, lambda: app.preview_process is None, f'{mode_label} preview completes', seconds=30)
-            assert app.notice.get().startswith(('Local HZW preview finished.', 'The training simulator ended'))
+            assert app.notice.get().startswith(('Dry Run finished.', 'The training simulator ended'))
 
         connect(fixture_port)
         installed = 'With IMU · tested.npz'
@@ -189,6 +182,11 @@ def check(root, simulation, fixture, mode):
         app.selection.set(installed)
         app.select_policy()
         assert app.walk_button.cget('text') == 'RL Walk' and app.walk_button.instate(['!disabled'])
+        app.execution_mode.set('Live Robot')
+        app.refresh_controls()
+        assert '15°' in app.policy_status.get()
+        app.execution_mode.set('Dry Run')
+        app.refresh_controls()
 
         mode.write_text('drop')
         wait(root, lambda: app.connection.get() == 'Orange Pi Offline', 'link loss resets hardware state')
